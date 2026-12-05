@@ -11,7 +11,7 @@
 <h1 align="center">vapor-diagrams</h1>
 
 <p align="center">
-  Draws the architecture diagrams in the <a href="https://github.com/hraness/vapor">Vapor</a> READMEs and on vapor.town.
+  Draws the architecture diagrams in the <a href="https://github.com/vaportown/vapor">Vapor</a> READMEs and on vapor.town.
   <br />
   A small TypeScript library and CLI: a JSON spec in, matching light and dark SVGs out, no dependencies.
   <br />
@@ -82,10 +82,10 @@ const inlineSvg = renderDiagram(DIAGRAM_CATALOG.vapor, {
 
 | ID | Shows |
 | --- | --- |
-| `vapor` | [Vapor](https://github.com/hraness/vapor): a terminal or the menu bar, the local service that chooses accounts, your signed-in accounts, and plugins |
-| `vapor-mac` | [Vapor for Mac](https://github.com/hraness/vapor-mac): the menu bar app, the local service, and the Rex panes or terminals where agents run |
-| `vapor-browser` | [Vapor Browser](https://github.com/hraness/vapor-browser): agents on one side, separate browser profiles on the other |
-| `claude-reset` | The [Claude reset helper](https://github.com/hraness/vapor-plugin-claude-reset): the three steps of a claim |
+| `vapor` | [Vapor](https://github.com/vaportown/vapor): a terminal or the menu bar, the local service that chooses accounts, your signed-in accounts, and plugins |
+| `vapor-mac` | [Vapor for Mac](https://github.com/vaportown/vapor-mac): the menu bar app, the local service, and the Rex panes or terminals where agents run |
+| `vapor-browser` | [Vapor Browser](https://github.com/vaportown/vapor-browser): agents on one side, separate browser profiles on the other |
+| `claude-reset` | The [Claude reset helper](https://github.com/vaportown/vapor-plugin-claude-reset): the three steps of a claim |
 | `vaportown-auth` | [vapor.town](https://vapor.town) sign-in and how it is checked |
 
 ## Development

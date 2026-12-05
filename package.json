@@ -7,7 +7,7 @@
   "homepage": "https://vapor.town",
   "repository": {
     "type": "git",
-    "url": "https://github.com/hraness/vapor-diagrams.git"
+    "url": "https://github.com/vaportown/vapor-diagrams.git"
   },
   "engines": {
     "node": ">=24.0.0"

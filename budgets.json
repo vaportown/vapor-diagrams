@@ -1,5 +1,5 @@
 {
-  "description": "Code-enforced render latency & SVG size budgets for hraness/vapor-diagrams.",
+  "description": "Code-enforced render latency & SVG size budgets for vaportown/vapor-diagrams.",
   "ratchetHeadroomRatio": 0.2,
   "budgets": {
     "render_all_ms": {
