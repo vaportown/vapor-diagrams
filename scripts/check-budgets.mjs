@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Code-enforced render performance & SVG size budget gate for hraness/vapor-diagrams.
+ * Code-enforced render performance & SVG size budget gate for vaportown/vapor-diagrams.
  */
 import { appendFileSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
