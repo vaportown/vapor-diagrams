@@ -7,9 +7,7 @@
 <h1 align="center">Vapor Diagrams</h1>
 
 <p align="center">
-  Zero-dependency TypeScript library and CLI that renders light and dark SVG architecture diagrams for the Vapor repositories and vapor.town.
-  <br />
-  Runs in Node.js 24+, browsers, and Cloudflare Workers under the MIT License.
+  Render matching light and dark SVG architecture diagrams from JSON specs in Node.js 24+, browsers, and Cloudflare Workers, with zero runtime dependencies (MIT).
   <br /><br />
   <a href="#quickstart">Quickstart</a>
   ·
@@ -59,7 +57,7 @@ vaportown-auth	VAPOR.TOWN AUTH & VERIFICATION  ·  vapor.town
 Additional CLI commands:
 
 ```bash
-# Render a custom JSON spec with OpenMono Nerd glyphs
+# Render a custom JSON spec using OpenMono Nerd font characters
 node src/cli.ts render ./my-diagram.json --out docs --icon-mode nerd-font
 
 # Render all five built-in catalog diagrams (dark and light)
@@ -71,8 +69,8 @@ node src/cli.ts render-all --out docs
 Each Vapor repository and [vapor.town](https://vapor.town) guide renders its architecture diagrams from typed JSON specifications defined in this package:
 
 - **Zero runtime dependencies.** Pure TypeScript module that executes identically in browsers, Cloudflare Workers, server renderers, and Node.js 24+.
-- **Deterministic XML output.** Identical specs emit byte-identical, XML-escaped SVGs that diff predictably in Git.
-- **Two icon modes.** `vector` draws 16×16 stroke paths for standalone README files under GitHub's image CSP; `nerd-font` emits `OpenMono Nerd` glyphs for pages that load the font.
+- **Repeatable SVG output.** Identical specs emit identical SVG bytes on every run, so diagrams can be committed to Git and reviewed in pull-request diffs.
+- **Two icon modes.** `vector` draws inline 16×16 SVG stroke icons so standalone diagram files render on GitHub, which blocks external web fonts inside `<img>` tags. `nerd-font` emits `OpenMono Nerd` icon characters for web pages that load that font directly.
 - **Matched dark and light palettes.** Shares foundation hex tokens (`#121212` dark canvas, `#ededeb` light paper, and `#e85d2a` accent) with `vapor.town`.
 - **Verified label geometry.** `clippedLabels(spec)` reports any label that exceeds its card width, and the test suite fails if any built-in catalog diagram clips text.
 
@@ -81,13 +79,13 @@ Each Vapor repository and [vapor.town](https://vapor.town) guide renders its arc
 ```ts
 import { DIAGRAM_CATALOG, clippedLabels, renderDiagram } from "vapor-diagrams";
 
-// Standalone vector SVG for GitHub READMEs
+// Standalone vector-icon SVG that renders inside GitHub READMEs
 const darkSvg = renderDiagram(DIAGRAM_CATALOG["vapor-browser"], {
   theme: "dark",
   iconMode: "vector",
 });
 
-// Inline SVG with OpenMono Nerd glyphs for vapor.town
+// Inline SVG using OpenMono Nerd font characters for web pages
 const inlineSvg = renderDiagram(DIAGRAM_CATALOG.vapor, {
   theme: "light",
   iconMode: "nerd-font",
@@ -102,8 +100,8 @@ const clipped = clippedLabels(DIAGRAM_CATALOG.vapor, { iconMode: "vector" });
 | ID | Diagram subject |
 | --- | --- |
 | `vapor` | [Vapor](https://github.com/vaportown/vapor): terminal wrapper, `vapord` coordinator, local provider sign-ins, and plugins |
-| `vapor-mac` | [Vapor for Mac](https://github.com/vaportown/vapor-mac): menu bar and session window, `vapord`, and Rex task panes |
-| `vapor-browser` | [Vapor Browser](https://github.com/vaportown/vapor-browser): CLI and MCP clients, request admission, and isolated WebKit profiles |
+| `vapor-mac` | [Vapor for Mac](https://github.com/vaportown/vapor-mac): menu bar and session window, `vapord`, and [Rex](https://www.superlogical.com/rex) programmable terminal panes |
+| `vapor-browser` | [Vapor Browser](https://github.com/vaportown/vapor-browser): CLI and MCP clients, local request checks, and isolated WebKit profiles |
 | `claude-reset` | [Claude reset helper](https://github.com/vaportown/vapor-plugin-claude-reset): isolated WebKit store, journal lock, and `Reset for free` click |
 | `vaportown-auth` | [vapor.town](https://vapor.town): magic-link sign-in, device pairing, and Cloud Relay session verification |
 
@@ -124,12 +122,13 @@ const clipped = clippedLabels(DIAGRAM_CATALOG.vapor, { iconMode: "vector" });
 
 ## Vapor suite
 
-- **[vapor](https://github.com/vaportown/vapor)**: CLI wrapper (`vapor claude`, `vapor codex`, `vapor agy`) and local `vapord` service
-- **[vapor-mac](https://github.com/vaportown/vapor-mac)**: macOS menu bar app (`⌘⇧V`), session browser window (`⌘O`), and iOS companion
-- **[vapor-browser](https://github.com/vaportown/vapor-browser)**: isolated WebKit browser with named profiles, sign-in handoff, and workflows
+- **[vapor](https://github.com/vaportown/vapor)**: pools your coding subscriptions and rotates sessions in place at a quota limit
+- **[vapor-mac](https://github.com/vaportown/vapor-mac)**: macOS menu bar app (`⌘⇧V`), desktop session window (`⌘O`), and iOS companion
+- **[vapor-trail](https://github.com/vaportown/vapor-trail)**: prices local coding transcripts in cents (`fuel`) and forecasts quota runway
+- **[vapor-browser](https://github.com/vaportown/vapor-browser)**: shared, isolated WebKit profiles with sign-in handoff and workflows
 - **[vapor-plugin-claude-reset](https://github.com/vaportown/vapor-plugin-claude-reset)**: optional helper that claims Claude's free resets
-- **[vapor-music](https://github.com/vaportown/vapor-music)**: URL-encoded ASCII score language, pure-JavaScript synthesizer, and generative composer
-- **[vapor-forum](https://github.com/vaportown/vapor-forum)**: planned architecture of local-first SQLite channels, task claims, and decisions for agents
+- **[vapor-music](https://github.com/vaportown/vapor-music)**: text music scores that fit in a shareable URL, with a pure-JavaScript synthesizer and composer
+- **[vapor-forum](https://github.com/vaportown/vapor-forum)**: architecture blueprints for shared project threads, task claims, and saved decisions
 
 ## Development
 
