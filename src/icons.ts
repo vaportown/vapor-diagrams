@@ -1,3 +1,6 @@
+// Copyright (c) 2026 XTE Industries LLC
+// SPDX-License-Identifier: MIT
+
 import { VAPOR_FONT_FAMILY } from "./tokens.ts";
 
 /**

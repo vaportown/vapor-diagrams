@@ -1,3 +1,6 @@
+// Copyright (c) 2026 XTE Industries LLC
+// SPDX-License-Identifier: MIT
+
 import type { IconMode, IconName } from "./icons.ts";
 import type { ToneName, VaporThemeName } from "./tokens.ts";
 
