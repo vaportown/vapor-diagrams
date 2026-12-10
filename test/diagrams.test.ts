@@ -593,6 +593,31 @@ describe("Work system diagrams", () => {
     });
   }
 
+  it("identifies each step when cards share a title", () => {
+    const spec: DiagramSpec = {
+      id: "reviews", eyebrow: "Review twice", ariaLabel: "Two sequential reviews before release.",
+      columns: [
+        { id: "first", cards: [{ id: "code", title: "Review" }] },
+        { id: "second", cards: [{ id: "docs", title: "Review" }] },
+        { id: "finish", cards: [{ id: "ship", title: "Release" }] },
+      ],
+      arrows: [{ from: "first", to: "docs" }, { from: "docs", to: "ship" }],
+    };
+    const dir = mkdtempSync(join(tmpdir(), "vapor-text-"));
+    try {
+      const source = join(dir, "reviews.json");
+      writeFileSync(source, JSON.stringify(spec));
+      const text = execFileSync(process.execPath, [CLI_PATH, "text", source], { encoding: "utf8" });
+      assert.equal(text, renderDiagramText(spec) + "\n");
+      const lines = text.split("\n");
+      for (const part of ["Review [code]", "Review [docs]", "Release", "Review [code] -> Review [docs]", "Review [docs] -> Release"]) {
+        assert.ok(lines.includes(part), part);
+      }
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
   it("keeps text, bidirectional connections and footer accessible without terminal controls", () => {
     const spec: DiagramSpec = {
       id: "text", eyebrow: "Summary", ariaLabel: "One round", headerBadge: "Demo",

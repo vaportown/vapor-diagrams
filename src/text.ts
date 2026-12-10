@@ -1,7 +1,7 @@
 // Copyright (c) 2026 XTE Industries LLC
 // SPDX-License-Identifier: MIT
 
-import type { DiagramSpec } from "./types.ts";
+import type { DiagramCard, DiagramSpec } from "./types.ts";
 
 // Keep labels on one line and prevent their control characters from reaching a terminal.
 function label(...fields: (string | undefined)[]): string {
@@ -11,12 +11,22 @@ function label(...fields: (string | undefined)[]): string {
 /** A single-column text alternative. The terminal controls line wrapping. */
 export function renderDiagramText(spec: DiagramSpec): string {
   const lines = [label(spec.eyebrow, spec.headerBadge), label(spec.ariaLabel)];
+  const counts = new Map<string, number>();
+  for (const card of spec.columns.flatMap(column => column.cards)) {
+    const title = label(card.title);
+    counts.set(title, (counts.get(title) ?? 0) + 1);
+  }
+  function heading(card: DiagramCard): string {
+    const title = label(card.title);
+    return counts.get(title) === 1 ? title : title + " [" + label(card.id) + "]";
+  }
   const names = new Map<string, string>();
   for (const column of spec.columns) {
-    names.set(column.id, column.cards.map(card => label(card.title)).join(" / ") || label(column.id));
+    names.set(column.id, column.cards.map(heading).join(" / ") || label(column.id));
     for (const card of column.cards) {
-      names.set(card.id, label(card.title));
-      lines.push("", label(card.eyebrow, card.title));
+      const name = heading(card);
+      names.set(card.id, name);
+      lines.push("", label(card.eyebrow, name));
       if (card.subtitle) lines.push("  " + label(card.subtitle));
       for (const subcard of card.subcards ?? []) {
         lines.push("  " + label(subcard.badge, subcard.title));
