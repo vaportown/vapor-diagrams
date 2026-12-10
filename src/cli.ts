@@ -10,6 +10,7 @@ import { CATALOG_IDS, DIAGRAM_CATALOG } from "./catalog.ts";
 import type { CatalogDiagramId } from "./catalog.ts";
 import type { IconMode } from "./icons.ts";
 import { renderDiagram } from "./render.ts";
+import { renderDiagramText } from "./text.ts";
 import type { DiagramSpec } from "./types.ts";
 
 const VERSION = "0.1.0";
@@ -19,12 +20,14 @@ Zero-dependency Swiss-grid SVG architecture diagram engine for the Vapor ecosyst
 
 Usage:
   vapor-diagrams list
+  vapor-diagrams text <id|spec.json>
   vapor-diagrams render <id|spec.json> --out <dir> [--name <stem>] [--icon-mode vector|nerd-font]
   vapor-diagrams render-all --out <dir> [--icon-mode vector|nerd-font]
   vapor-diagrams --help | --version
 
 Commands:
   list         List built-in canonical Vapor diagram IDs
+  text         Print the diagram as a single-column outline with its connections
   render       Render a built-in diagram ID or JSON spec file to <stem>-dark.svg & <stem>-light.svg
   render-all   Render all built-in catalog diagrams to <dir>/<id>-dark.svg & <dir>/<id>-light.svg
 
@@ -159,6 +162,13 @@ function main(argv: readonly string[]): number {
       const spec = DIAGRAM_CATALOG[id];
       process.stdout.write(`${id}\t${spec.eyebrow}\n`);
     }
+    return 0;
+  }
+
+  if (command === "text") {
+    const [target] = rest;
+    if (!target || rest.length !== 1) throw new Error("text requires one <id|spec.json>.");
+    process.stdout.write(renderDiagramText(loadSpec(target)) + "\n");
     return 0;
   }
 

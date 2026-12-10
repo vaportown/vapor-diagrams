@@ -19,6 +19,7 @@ import {
   clippedLabels,
   escapeXml,
   renderDiagram,
+  renderDiagramText,
   renderIcon,
 } from "../src/index.ts";
 import type {
@@ -561,5 +562,52 @@ describe("built-in diagrams fit their labels", () => {
     assert.equal(found.length, 1);
     assert.equal(found[0]!.text, title);
     assert.ok(found[0]!.maxChars < found[0]!.text.length);
+  });
+});
+
+describe("Work system diagrams", () => {
+  for (const id of ["dependency-gate", "compare-items"]) {
+    it(`renders ${id} in either theme and as terminal text`, () => {
+      const source = resolve(__dirname, `../examples/systems/${id}.json`);
+      const spec: DiagramSpec = JSON.parse(readFileSync(source, "utf8"));
+      const text = execFileSync(process.execPath, [CLI_PATH, "text", source], { encoding: "utf8" });
+      assert.equal(text, renderDiagramText(spec) + "\n");
+      assert.ok(text.includes(spec.ariaLabel));
+      const cards = new Map(spec.columns.flatMap(col => col.cards.map(card => [card.id, card.title] as const)));
+      for (const title of cards.values()) assert.ok(text.includes(title));
+      for (const arrow of spec.arrows ?? []) {
+        assert.ok(cards.has(arrow.from) && cards.has(arrow.to));
+        assert.ok(text.includes(`${cards.get(arrow.from)} -> ${cards.get(arrow.to)}`));
+      }
+      for (const iconMode of ["vector", "nerd-font"] as const) {
+        assert.deepEqual(clippedLabels(spec, { iconMode }), []);
+        for (const theme of ["light", "dark"] as const) {
+          const svg = renderDiagram(spec, { theme, iconMode });
+          assertWellFormedSvg(svg, id);
+          if (iconMode === "vector") {
+            const path = resolve(__dirname, `../examples/systems/${id}-${theme}.svg`);
+            assert.equal(readFileSync(path, "utf8"), svg + "\n");
+          }
+        }
+      }
+    });
+  }
+
+  it("keeps text, bidirectional connections and footer accessible without terminal controls", () => {
+    const spec: DiagramSpec = {
+      id: "text", eyebrow: "Summary", ariaLabel: "One round", headerBadge: "Demo",
+      columns: [
+        { id: "left", cards: [{ id: "a", title: "A", subcards: [{ title: "Child", lines: ["Detail"] }] }] },
+        { id: "right", cards: [{ id: "b", title: "B", rows: [{ label: "Rows", meta: "2" }] }] },
+      ],
+      arrows: [{ from: "left", to: "b", label: "Ack", sublabel: "per round", bidirectional: true }],
+      footer: { eyebrow: "Input", items: [{ label: "Batch\u001b\u009b\n\u202e", detail: "Items" }] },
+    };
+    const output = renderDiagramText(spec);
+    for (const field of ["Summary · Demo", "A <-> B · Ack · per round", "Rows · 2", "Child\n    Detail", "Input", "Items"]) {
+      assert.ok(output.includes(field), field);
+    }
+    assert.doesNotMatch(output, /[\x1b\x9b\u202e]/);
+    assert.ok(!output.includes("Batch\n"));
   });
 });
