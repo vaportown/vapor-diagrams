@@ -566,7 +566,7 @@ describe("built-in diagrams fit their labels", () => {
 });
 
 describe("Work system diagrams", () => {
-  for (const id of ["dependency-gate", "compare-items"]) {
+  for (const id of ["release-guide", "dependency-gate", "compare-items"]) {
     it(`renders ${id} in either theme and as terminal text`, () => {
       const source = resolve(__dirname, `../examples/systems/${id}.json`);
       const spec: DiagramSpec = JSON.parse(readFileSync(source, "utf8"));
