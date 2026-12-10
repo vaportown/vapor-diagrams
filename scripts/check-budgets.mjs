@@ -1,4 +1,7 @@
 #!/usr/bin/env node
+// Copyright (c) 2026 XTE Industries LLC
+// SPDX-License-Identifier: MIT
+
 /**
  * Code-enforced render performance & SVG size budget gate for vaportown/vapor-diagrams.
  */

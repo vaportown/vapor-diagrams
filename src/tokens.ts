@@ -1,3 +1,6 @@
+// Copyright (c) 2026 XTE Industries LLC
+// SPDX-License-Identifier: MIT
+
 /**
  * Exact Vapor Town design system tokens (https://vapor.town).
  * Zero runtime dependencies; safe for browser, Cloudflare Workers, SSR, and Node 24.
