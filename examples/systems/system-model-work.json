@@ -1,0 +1,12 @@
+{
+  "id":"system-model-work",
+  "eyebrow":"Share small-model work",
+  "ariaLabel":"A finished turn offers one job. Its cap and eligible models decide whether it waits or reserves capacity. A final usage reading settles the reservation.",
+  "columns":[
+    {"id":"origin","cards":[{"id":"input","title":"Finished turn","subtitle":"One source revision."}]},
+    {"id":"admit","cards":[{"id":"reserve","title":"Reserve Fuel","subtitle":"Next eligible model."},{"id":"wait","title":"Keep pending","subtitle":"Recheck on change."}]},
+    {"id":"settle","cards":[{"id":"usage","title":"Settle usage","subtitle":"Return unused Fuel."}]}
+  ],
+  "arrows":[{"from":"input","to":"reserve"},{"from":"input","to":"wait"},{"from":"reserve","to":"usage"}],
+  "footer":{"items":[{"label":"Observe and replay","detail":"The example records proposed work without starting a model."}]}
+}
