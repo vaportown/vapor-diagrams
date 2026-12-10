@@ -13,7 +13,7 @@ The same JSON describes the steps and connections in both outputs. Use the light
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="release-guide-dark.svg">
-  <img src="release-guide-light.svg" alt="A release wakes the guide check. Its checkpoint waits for another release or a person’s answer.">
+  <img src="release-guide-light.svg" alt="A release wakes the guide check. Its checkpoint selects one next wake, either another release or the answer to its question.">
 </picture>
 
 A project maintainer wants the first exercise in a guide to keep working. Create the Mission once from the project directory on a host with Vapor, Rex and an eligible subscription. The brief tells the agent what to check, when to ask a person, and which event to wait for after a pass. [Host setup and checkpoints](https://github.com/vaportown/vapor/blob/35c266f5f6b604c68f6ef58ba058bd35f567330b/docs/missions.md)
@@ -28,7 +28,7 @@ vapor mission show guide
 vapor mission passes guide
 ```
 
-If the publishing script retries, send the same release ID. The history records the result and measured Fuel as the pass settles. An unanswered question waits for its linked answer. A host with too little Fuel retains the wake until it can fund the next pass. [Editable diagram](release-guide.json) · [Mission CLI and limits](https://github.com/vaportown/vapor/blob/35c266f5f6b604c68f6ef58ba058bd35f567330b/docs/missions.md)
+If the publishing script retries, send the same release ID. Several releases arriving during one pass can share a follow-up for the latest ID. The history records the result and measured Fuel as the pass settles. An unanswered question waits for its linked answer. If the Mission cannot cover its estimate, its host keeps the wake until refill or a grant covers it. [Editable diagram](release-guide.json) · [Mission CLI and limits](https://github.com/vaportown/vapor/blob/35c266f5f6b604c68f6ef58ba058bd35f567330b/docs/missions.md)
 
 To replay those transitions without a subscription, unpack the macOS arm64 release on a Mac and run the command below from a checkout of Vapor at its `v0.7.12` tag. Supply the directory containing the unpacked executables. The journey uses the release CLI, daemon and bundled Trail binary with local stand-ins for Rex and Claude. It exercises a daemon restart, a Forum answer, a duplicate named event, and a measured overrun followed by one grant. [Host binaries](https://github.com/vaportown/vapor/releases/tag/v0.7.12) · [Executable replay](https://github.com/vaportown/vapor/blob/35c266f5f6b604c68f6ef58ba058bd35f567330b/scripts/test-mission-lifecycle.py)
 
