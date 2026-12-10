@@ -1,0 +1,63 @@
+# Work systems
+
+A Mission program processes one mailbox entry at a time. These examples show how the program coordinates work across sessions. Render an example from the root of this repository.
+
+```sh
+node src/cli.ts text examples/systems/dependency-gate.json
+node src/cli.ts render examples/systems/dependency-gate.json --out /tmp/work-systems
+```
+
+The same JSON describes the steps and connections in both outputs. Use the light and dark SVG files in READMEs, websites, and native image views. The text command prints the steps and their connections in one column. A terminal or screen reader can follow their order without color or a font download.
+
+## Review a change
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="dependency-gate-dark.svg">
+  <img src="dependency-gate-light.svg" alt="A build branches into testing and review. Both must pass before the summary.">
+</picture>
+
+Start the build. A successful build releases testing and review to run independently. The summary waits for both. A failed check skips the summary while the other check can finish. With a cycle in the prerequisites, the example program asks for a decision. [Editable diagram](dependency-gate.json) · [Scheduler program](https://github.com/vaportown/vapor/blob/95c5588dc48d8db1c47018914e1b52029649c55a/crates/vapor-program/tests/programs/tasks/t12_scheduler.js)
+
+The scheduler accepts a `plan` entry. Its `body.tasks` names the prerequisites of each task. For this diagram the body is:
+
+```json
+{"tasks":{"build":[],"tests":["build"],"review":["build"],"summarize":["tests","review"]}}
+```
+
+A `task.done` entry names the task and reports success or failure. The scheduler returns proposed session starts, up to its concurrency limit. The engine test exercises a five-task graph with a shared prerequisite, a failed check, and a skipped dependent. [Scheduler replay](https://github.com/vaportown/vapor/blob/95c5588dc48d8db1c47018914e1b52029649c55a/crates/vapor-program/tests/engine/tasks.rs#L399)
+
+## Compare items in a batch
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="compare-items-dark.svg">
+  <img src="compare-items-light.svg" alt="One session runs per item. The collector returns one ordered report for the current round.">
+</picture>
+
+Give the program a list of distinct item names, such as `["alpha","beta"]`, in a `fanout.start` entry's `body.items`. It requests one session per item. Results may arrive in any order. The collector emits a report in input order once every item in the current round has a result. A new start replaces the round. The collector ignores late results from previous rounds and duplicate results for the same item. [Editable diagram](compare-items.json) · [Batch program](https://github.com/vaportown/vapor/blob/95c5588dc48d8db1c47018914e1b52029649c55a/crates/vapor-program/tests/programs/tasks/t08_fan_out_in.js)
+
+The replay uses small, nonempty lists with distinct, trusted keys. A reusable template also needs input validation, a maximum batch size, and an explicit outcome for a missing result. A production version should write a completed report to the Mission and honor the person's completion notification preference. [Batch replay](https://github.com/vaportown/vapor/blob/95c5588dc48d8db1c47018914e1b52029649c55a/crates/vapor-program/tests/engine/tasks.rs#L227)
+
+## Control flow
+
+Classify each decision by what it controls. A work system can compose any number of these operations. The rows describe common decisions in the Mission fixtures. They do not enumerate every workflow pattern.
+
+| Operation | Decision | Example in the engine suite |
+| --- | --- | --- |
+| Sequence | Which step follows a successful step? | Plan, build, then review (T10). |
+| Choice | Which one of the alternative paths applies? | Route each approval request by its command prefix (T05). |
+| Parallel branches and join | Which separately defined tasks may run together, and which results must arrive before the next task? | Run test and review once their shared prerequisite finishes (T12). |
+| For each | How many instances of the same task does this input create? | Start one session per item in a round (T08). |
+| Bounded repetition | When should this attempt repeat, and when must it stop? | Retry a failed build up to the limit, then ask for a decision (T04). |
+| Wait for an event | Which incoming signal permits progress? | Wait for the current debounce timer and ignore superseded timers (T09). |
+
+A Fuel ceiling, maximum concurrency, and effect deduplication constrain these operations. Record those limits on the system that uses them. Record the failure outcome beside each join or retry. The distinction between named parallel branches and item-driven repetition also appears in the parallel and map states of the Amazon States Language. SCXML describes event-driven transitions and parallel regions. The Workflow Patterns research catalog covers more specialized joins and cancellation. [Amazon States Language](https://states-language.net/spec.html) · [W3C SCXML](https://www.w3.org/TR/scxml/) · [Workflow control-flow patterns](https://pure.tue.nl/ws/files/2456784/710796038377571.pdf)
+
+## Replay the programs
+
+From a checkout of `vaportown/vapor` at `95c5588dc48d8db1c47018914e1b52029649c55a`, run:
+
+```sh
+cargo test --locked -p vapor-program --test engine tasks::
+```
+
+The tests execute JavaScript on Vapor's pinned engine and assert the effects it returns. The checked revision exposes the engine as a library. Live dispatch needs the confined worker and daemon integration. A diagram file is presentation data. Importing a work system, persisting it, and starting sessions from the app require separate implementation. [Program contract and runtime status](https://github.com/vaportown/vapor/blob/95c5588dc48d8db1c47018914e1b52029649c55a/docs/programs.md)

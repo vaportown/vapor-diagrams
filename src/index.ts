@@ -37,6 +37,7 @@ export type {
   RenderDiagramOptions,
 } from "./types.ts";
 
+export { renderDiagramText } from "./text.ts";
 export { clippedLabels, escapeXml, renderDiagram } from "./render.ts";
 
 export {

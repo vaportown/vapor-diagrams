@@ -64,6 +64,17 @@ node src/cli.ts render ./my-diagram.json --out docs --icon-mode nerd-font
 node src/cli.ts render-all --out docs
 ```
 
+## Work systems
+
+Render a Mission's steps and connections from one diagram spec. Use the SVG pair for documents and apps or the single-column text for a terminal.
+
+```sh
+node src/cli.ts render examples/systems/dependency-gate.json --out /tmp/work-systems
+node src/cli.ts text examples/systems/dependency-gate.json
+```
+
+The examples include a review with two independent checks and a batch that collects one result per item. [Work systems and engine replays](examples/systems/README.md)
+
 ## How it works
 
 Each Vapor repository and [vapor.town](https://vapor.town) guide renders its architecture diagrams from typed JSON specifications defined in this package:
