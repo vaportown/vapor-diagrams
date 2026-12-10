@@ -1,0 +1,153 @@
+{
+  "schema": 1,
+  "budget": 12,
+  "callCap": 6,
+  "events": [
+    {
+      "kind": "offer",
+      "source": "e_000000000000000000000001",
+      "revision": 1,
+      "purpose": "turn-digest",
+      "eligible": [
+        "sonnet",
+        "terra",
+        "hydrogen",
+        "sonnet"
+      ],
+      "cap": 5,
+      "origin": "user"
+    },
+    {
+      "kind": "offer",
+      "source": "e_000000000000000000000001",
+      "revision": 1,
+      "purpose": "turn-digest",
+      "eligible": [
+        "sonnet",
+        "terra",
+        "hydrogen"
+      ],
+      "cap": 5,
+      "origin": "user"
+    },
+    {
+      "kind": "result",
+      "source": "e_000000000000000000000001",
+      "revision": 1,
+      "purpose": "turn-digest",
+      "family": "sonnet",
+      "spent": 3,
+      "outcome": "completed"
+    },
+    {
+      "kind": "offer",
+      "source": "e_000000000000000000000002",
+      "revision": 1,
+      "purpose": "turn-digest",
+      "eligible": [
+        "sonnet",
+        "terra",
+        "hydrogen"
+      ],
+      "cap": 5,
+      "origin": "user"
+    },
+    {
+      "kind": "result",
+      "source": "e_000000000000000000000002",
+      "revision": 1,
+      "purpose": "turn-digest",
+      "family": "terra",
+      "spent": null,
+      "outcome": "completed"
+    },
+    {
+      "kind": "offer",
+      "source": "e_000000000000000000000003",
+      "revision": 1,
+      "purpose": "turn-digest",
+      "eligible": [
+        "sonnet",
+        "terra",
+        "hydrogen"
+      ],
+      "cap": 5,
+      "origin": "user"
+    },
+    {
+      "kind": "result",
+      "source": "e_000000000000000000000002",
+      "revision": 1,
+      "purpose": "turn-digest",
+      "family": "terra",
+      "spent": 2,
+      "outcome": "completed"
+    },
+    {
+      "kind": "offer",
+      "source": "e_000000000000000000000003",
+      "revision": 1,
+      "purpose": "turn-digest",
+      "eligible": [
+        "sonnet",
+        "terra",
+        "hydrogen"
+      ],
+      "cap": 5,
+      "origin": "user"
+    },
+    {
+      "kind": "result",
+      "source": "e_000000000000000000000003",
+      "revision": 1,
+      "purpose": "turn-digest",
+      "family": "hydrogen",
+      "spent": 4,
+      "outcome": "completed"
+    },
+    {
+      "kind": "result",
+      "source": "e_000000000000000000000003",
+      "revision": 1,
+      "purpose": "turn-digest",
+      "family": "hydrogen",
+      "spent": 4,
+      "outcome": "completed"
+    },
+    {
+      "kind": "offer",
+      "source": "e_000000000000000000000004",
+      "revision": 1,
+      "purpose": "turn-digest",
+      "eligible": [
+        "sonnet",
+        "terra",
+        "hydrogen"
+      ],
+      "cap": null,
+      "origin": "user"
+    },
+    {
+      "kind": "offer",
+      "source": "e_000000000000000000000005",
+      "revision": 1,
+      "purpose": "turn-digest",
+      "eligible": [],
+      "cap": 5,
+      "origin": "user"
+    },
+    {
+      "kind": "offer",
+      "source": "e_000000000000000000000006",
+      "revision": 1,
+      "purpose": "turn-digest",
+      "eligible": [
+        "sonnet",
+        "terra",
+        "hydrogen"
+      ],
+      "cap": 5,
+      "origin": "system"
+    }
+  ]
+}

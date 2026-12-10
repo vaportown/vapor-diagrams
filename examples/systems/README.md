@@ -64,6 +64,25 @@ Give the program a list of distinct item names, such as `["alpha","beta"]`, in a
 
 The replay uses small, nonempty lists with distinct, trusted keys. A reusable template also needs input validation, a maximum batch size, and an explicit outcome for a missing result. A production version should write a completed report to the Mission and honor the person's completion notification preference. [Batch replay](https://github.com/vaportown/vapor/blob/95c5588dc48d8db1c47018914e1b52029649c55a/crates/vapor-program/tests/engine/tasks.rs#L227)
 
+## Share short model jobs
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="system-model-work-dark.svg">
+  <img src="system-model-work-light.svg" alt="Each finished turn can reserve Fuel on the next eligible small model or wait until its constraints change.">
+</picture>
+
+A turn digest needs one model and a small share of the host's budget. This offline example reads a synthetic journal on Node 24. It records which small model would take each job and accounts for its measured cost. [Editable diagram](system-model-work.json) · [Replay program](system-model-work.mjs) · [Example journal](system-model-work.fixture.json)
+
+```sh
+node examples/systems/system-model-work.mjs examples/systems/system-model-work.fixture.json
+```
+
+The three completed jobs use Sonnet, Terra, and Hydrogen in order. They spend 3, 2, and 4 microfuel out of 12. One job waits for a known cost limit and another for an eligible model. A duplicate offer and a duplicate result leave the ledger unchanged. A system-generated turn creates no further job.
+
+To adapt the fixture, offer a new opaque source ID and revision with a purpose, an eligible family list, and a hard per-call limit. Multiple logins for one model give its family one place in the order. A result must identify the same source, revision, purpose, and selected family. Uncertain usage keeps the reservation until a later reading settles it. The output identifies the synthetic price basis and records no prompt or output text.
+
+This reference uses the eligibility and limits supplied by the fixture. A live host needs to verify vendor and tool permissions, lease a harness, enforce spending limits, and persist its decision before starting a short-lived Rex pane. The example makes no provider calls or changes to the host.
+
 ## Control flow
 
 Classify each decision by what it controls. A work system can compose any number of these operations. The rows describe common decisions in the Mission fixtures. They do not enumerate every workflow pattern.

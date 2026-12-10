@@ -566,7 +566,7 @@ describe("built-in diagrams fit their labels", () => {
 });
 
 describe("Work system diagrams", () => {
-  for (const id of ["release-guide", "dependency-gate", "compare-items"]) {
+  for (const id of ["release-guide", "dependency-gate", "compare-items", "system-model-work"]) {
     it(`renders ${id} in either theme and as terminal text`, () => {
       const source = resolve(__dirname, `../examples/systems/${id}.json`);
       const spec: DiagramSpec = JSON.parse(readFileSync(source, "utf8"));
@@ -592,6 +592,35 @@ describe("Work system diagrams", () => {
       }
     });
   }
+
+  it("replays equal family turns, reserves uncertain spend, and preserves pending jobs", () => {
+    const script = resolve(__dirname, "../examples/systems/system-model-work.mjs");
+    const input = resolve(__dirname, "../examples/systems/system-model-work.fixture.json");
+    const data = JSON.parse(readFileSync(input, "utf8"));
+    const run = (source = input) => execFileSync(process.execPath, [script, source], { encoding: "utf8" });
+    const result = run();
+    assert.equal(result, run());
+    const output = JSON.parse(result);
+    assert.deepEqual(output.receipts.map((row: { family: string }) => row.family), ["sonnet", "terra", "hydrogen"]);
+    assert.deepEqual(output.receipts.map((row: { microfuel: number }) => row.microfuel), [3, 2, 4]);
+    assert.equal(output.remaining, 3);
+    assert.deepEqual(output.pending.map((row: { reason: string }) => row.reason), ["unknown_cap", "no_family"]);
+
+    const dir = mkdtempSync(join(tmpdir(), "system-work-"));
+    try {
+      const copy = join(dir, "journal.json");
+      writeFileSync(copy, JSON.stringify({ ...data, events: data.events.slice(0, 6) }));
+      const partial = JSON.parse(run(copy));
+      assert.equal(partial.remaining, 4);
+      assert.equal(partial.receipts[1].usageReason, "unsettled");
+      assert.equal(partial.pending[0].reason, "budget");
+      const wrongFamily = { ...data.events[2], family: "hydrogen" };
+      writeFileSync(copy, JSON.stringify({ ...data, events: [data.events[0], wrongFamily] }));
+      assert.throws(() => run(copy));
+    } finally {
+      rmSync(dir, { force: true, recursive: true });
+    }
+  });
 
   it("identifies each step when cards share a title", () => {
     const spec: DiagramSpec = {
