@@ -113,7 +113,7 @@ const clipped = clippedLabels(DIAGRAM_CATALOG.vapor, { iconMode: "vector" });
 | `vapor` | [Vapor](https://github.com/vaportown/vapor): terminal wrapper, `vapord` coordinator, local provider sign-ins, and plugins |
 | `vapor-mac` | [Vapor for Mac](https://github.com/vaportown/vapor-mac): menu bar and session window, `vapord`, and [Rex](https://www.superlogical.com/rex) programmable terminal panes |
 | `vapor-browser` | [Vapor Browser](https://github.com/vaportown/vapor-browser): CLI and MCP clients, local request checks, and isolated WebKit profiles |
-| `claude-reset` | [Claude reset helper](https://github.com/vaportown/vapor-plugin-claude-reset): isolated WebKit store, journal lock, and `Reset for free` click |
+| `claude-reset` | [Reset claiming](https://vapor.town/docs/reset-claiming): isolated WebKit store, journal lock, and `Reset for free` click |
 | `vaportown-auth` | [vapor.town](https://vapor.town): magic-link sign-in, device pairing, and Cloud Relay session verification |
 
 ## Limits
@@ -137,7 +137,7 @@ const clipped = clippedLabels(DIAGRAM_CATALOG.vapor, { iconMode: "vector" });
 - **[vapor-mac](https://github.com/vaportown/vapor-mac)**: macOS menu bar app (`⌘⇧V`), desktop session window (`⌘O`), and iOS companion
 - **[vapor-trail](https://github.com/vaportown/vapor-trail)**: prices local coding transcripts in cents (`fuel`) and forecasts quota runway
 - **[vapor-browser](https://github.com/vaportown/vapor-browser)**: shared, isolated WebKit profiles with sign-in handoff and workflows
-- **[vapor-plugin-claude-reset](https://github.com/vaportown/vapor-plugin-claude-reset)**: optional helper that claims Claude's free resets
+- **[Reset claiming](https://vapor.town/docs/reset-claiming)**: automated Codex reset redemption and isolated macOS Claude reset claiming
 - **[vapor-music](https://github.com/vaportown/vapor-music)**: text music scores that fit in a shareable URL, with a pure-JavaScript synthesizer and composer
 - **[vapor-forum](https://github.com/vaportown/vapor-forum)**: architecture blueprints for shared project threads, task claims, and saved decisions
 
