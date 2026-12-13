@@ -62,8 +62,10 @@
       "statement": "Vapor uses remaining quota, time to reset, and session load to rank harnesses. A held harness is ineligible.",
       "review": "Run ranking and lease tests. Follow the ranking and eligibility filters that run before lease creation. Compare the routing cards in both diagrams.",
       "sources": [
+        {"repository": "vapor", "path": "crates/vapor-core/src/ranking.rs", "range": {"start": "pub struct RankKey {", "end": "pub account_id: AccountId,"}},
+        {"repository": "vapor", "path": "crates/vapor-core/src/ranking.rs", "range": {"start": "pub fn rank_accounts<'a>(accounts: &'a [AccountRecord], now_secs: u64) -> Vec<&'a AccountRecord> {", "end": "keyed.into_iter().map(|(_, acc)| acc).collect()"}},
         {"repository": "vapor", "path": "crates/vapor-core/src/ranking.rs", "range": {"start": "fn project_window(", "end": "(bucket, score, remaining_bps)"}},
-        {"repository": "vapor", "path": "crates/vapor-core/src/ranking.rs", "range": {"start": "pub fn rank_key(account: &AccountRecord, now_secs: u64) -> RankKey {", "end": "active_sessions: account.active_sessions,"}},
+        {"repository": "vapor", "path": "crates/vapor-core/src/ranking.rs", "range": {"start": "pub fn rank_key(account: &AccountRecord, now_secs: u64) -> RankKey {", "end": "account_id: account.id.clone(),"}},
         {"repository": "vapor", "path": "crates/vapor-core/src/ranking.rs", "range": {"start": "pub fn is_account_eligible(", "end": "!(has_queued_images && !account.supports_images)"}},
         {"repository": "vapor", "path": "crates/vapor-core/src/lease.rs", "range": {"start": "let mut ranked = if health.is_empty() && strategy == vapor_proto::DrainStrategy::Spread {", "end": ".map(|acc| (acc.id.clone(), acc.provider, ModelTier::Standard))"}}
       ],
@@ -153,6 +155,8 @@
       "statement": "By default, ⌘⇧V opens the Vapor menu. ⌘O opens the session window from that menu, and ⌘↩ submits the prompt from the composer.",
       "review": "Check the default key and modifiers, how the global shortcut binds, and which local handlers submit the prompt and open the session window.",
       "sources": [
+        {"repository": "mac", "path": "Sources/VaporApp/AppDelegate.swift", "line": "showPanel(source: \"hotkey\", focusPrompt: true)"},
+        {"repository": "mac", "path": "Sources/VaporApp/VaporComposer.swift", "line": "event.keyCode == 36 || event.keyCode == 76"},
         {"repository": "mac", "path": "Sources/VaporMacCore/PanelShortcut.swift", "line": "public static let `default` = ShortcutBinding(keyCode: ShortcutKeys.v, modifiers: [.command, .shift], key: \"V\")"},
         {"repository": "mac", "path": "Sources/VaporMacCore/PanelShortcut.swift", "line": "public static let `default` = PanelShortcutSetting.binding(.default)"},
         {"repository": "mac", "path": "Sources/VaporMacCore/PanelShortcut.swift", "line": "public static let v: UInt32 = 0x09"},
@@ -213,6 +217,7 @@
       "statement": "Tabs in one named profile can share persistent WebKit data. A separate name gets its own store. An ephemeral tab gets a nonpersistent store.",
       "review": "Trace tab allocation and profile normalization through the WebKit store cache. Compare two tabs in one profile, two names, and an ephemeral tab.",
       "sources": [
+        {"repository": "browser", "path": "Sources/VaporBrowserCore/StoreId.swift", "range": {"start": "var hasher = Insecure.SHA1()", "end": "return UUID(uuid: bytes)"}},
         {"repository": "browser", "path": "Sources/VaporBrowserCore/SessionState.swift", "range": {"start": "let preValidatedProfile: String?", "end": "tabProfiles[tabId] = profile"}},
         {"repository": "browser", "path": "Sources/VaporBrowser/WebKitEngine.swift", "range": {"start": "let store: WKWebsiteDataStore", "end": "store = dataStore(for: record.profile)"}},
         {"repository": "browser", "path": "Sources/VaporBrowser/WebKitEngine.swift", "range": {"start": "private func dataStore(for normalizedProfile: String) -> WKWebsiteDataStore {", "end": "dataStores[normalizedProfile] = store"}},
@@ -247,6 +252,9 @@
       "statement": "show --wait opens a handoff window. Choosing Return to agent ends the wait.",
       "review": "Trace the wait flag from the CLI through window presentation and check the label on the completion button.",
       "sources": [
+        {"repository": "browser", "path": "Sources/VaporBrowser/main.swift", "line": "let wait = hasFlag([\"--wait\"], in: args)"},
+        {"repository": "browser", "path": "Sources/VaporBrowserUI/HandoffFooter.swift", "line": "(doneButton, #selector(handleDoneClick)),"},
+        {"repository": "browser", "path": "Sources/VaporBrowserUI/HandoffFooter.swift", "line": "onDone?()"},
         {"repository": "browser", "path": "Sources/VaporBrowser/main.swift", "line": "command: .showWindow(tabId: tabId, visible: !hide, message: message, wait: wait ? true : nil),"},
         {"repository": "browser", "path": "Sources/VaporBrowser/WebKitEngine.swift", "range": {"start": "public func showWindowAndWait(tabId: String?, message: String?) async throws -> HandoffResult {", "end": "return await handle.waitForHandoff()"}},
         {"repository": "browser", "path": "Sources/VaporBrowserUI/HandoffFooter.swift", "line": "doneButton = BrowserActionButton(title: \"Return to agent\", variant: .inverted)"},
@@ -379,6 +387,8 @@
       "statement": "The built-in flow combines the harness ID with the weekly reset time or a fallback UTC day. It records the key under a local lock before clicking and skips a saved key.",
       "review": "Trace the daemon timestamp fallback, duplicate check, lock file, and atomic save. Verify the repeated-window test and inspect the failed-click branch for a rollback. Keep the claim scoped to one journal and key.",
       "sources": [
+        {"repository": "vapor", "path": "crates/vapor-providers/src/claude_reset.rs", "range": {"start": "fn load(path: &Path) -> Result<Self, String> {", "end": "Err(err) if err.kind() == io::ErrorKind::NotFound => Ok(Self::default()),"}},
+        {"repository": "vapor", "path": "crates/vapor-providers/src/claude_reset.rs", "range": {"start": "fn record(", "end": "recorded_at_secs,"}},
         {"repository": "vapor", "path": "crates/vapord/src/state.rs", "line": "let journal_path = state_dir.join(\"claude-resets.json\");"},
         {"repository": "vapor", "path": "crates/vapord/src/state.rs", "range": {"start": "let window_key = account", "end": ".unwrap_or_else(|| (now / 86_400).to_string());"}},
         {"repository": "vapor", "path": "crates/vapord/src/state.rs", "line": "&window_key,"},

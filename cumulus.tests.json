@@ -1,6 +1,114 @@
 {
   "version": 1,
   "cases": {
+    "mac.hotkey": {
+      "repository": "mac", "path": "Sources/VaporApp/AppDelegate.swift",
+      "before": "showPanel(source: \"hotkey\", focusPrompt: true)",
+      "after": "showMainWindow(pane: .newSession)",
+      "expect": ["mac.shortcuts"], "expectBroken": ["mac.shortcuts"]
+    },
+    "mac.enter": {
+      "repository": "mac", "path": "Sources/VaporApp/VaporComposer.swift",
+      "before": "event.keyCode == 36 || event.keyCode == 76",
+      "after": "event.keyCode == 48",
+      "expect": ["mac.shortcuts"], "expectBroken": ["mac.shortcuts"]
+    },
+    "browser.wait-flag": {
+      "repository": "browser", "path": "Sources/VaporBrowser/main.swift",
+      "before": "let wait = hasFlag([\"--wait\"], in: args)",
+      "after": "let wait = hasFlag([\"--handoff\"], in: args)",
+      "expect": ["browser.handoff"], "expectBroken": ["browser.handoff"]
+    },
+    "browser.done": {
+      "repository": "browser", "path": "Sources/VaporBrowserUI/HandoffFooter.swift",
+      "before": "(doneButton, #selector(handleDoneClick)),",
+      "after": "(doneButton, #selector(handleCancelClick)),",
+      "expect": ["browser.handoff"], "expectBroken": ["browser.handoff"]
+    },
+    "browser.return": {
+      "repository": "browser", "path": "Sources/VaporBrowserUI/HandoffFooter.swift",
+      "before": "onDone?()",
+      "after": "onCancel?()",
+      "expect": ["browser.handoff"], "expectBroken": ["browser.handoff"]
+    },
+    "browser.hash": {
+      "repository": "browser", "path": "Sources/VaporBrowserCore/StoreId.swift",
+      "before": "hasher.update(data: nameData)",
+      "after": "hasher.update(data: Data())",
+      "expect": ["browser.profiles"], "expectBroken": []
+    },
+    "browser.uuid": {
+      "repository": "browser", "path": "Sources/VaporBrowserCore/StoreId.swift",
+      "before": "bytes.6 = (bytes.6 & 0x0F) | 0x50",
+      "after": "bytes.6 = (bytes.6 & 0x0F) | 0x40",
+      "expect": ["browser.profiles"], "expectBroken": []
+    },
+    "cli.order": {
+      "repository": "vapor", "path": "crates/vapor-core/src/ranking.rs",
+      "before": "ka.cmp(kb)",
+      "after": "std::cmp::Ordering::Equal",
+      "expect": ["cli.ranking"], "expectBroken": []
+    },
+    "cli.time": {
+      "repository": "vapor", "path": "crates/vapor-core/src/ranking.rs",
+      "before": "(rank_key(acc, now_secs), acc)",
+      "after": "(rank_key(acc, 0), acc)",
+      "expect": ["cli.ranking"], "expectBroken": []
+    },
+    "cli.tiebreak": {
+      "repository": "vapor", "path": "crates/vapor-core/src/ranking.rs",
+      "before": "remaining_bps: Reverse(remaining_bps),",
+      "after": "remaining_bps: Reverse(0),",
+      "expect": ["cli.ranking"], "expectBroken": []
+    },
+    "cli.key": {
+      "repository": "vapor", "path": "crates/vapor-core/src/ranking.rs",
+      "before": "pub spare_score: Reverse<i128>,",
+      "after": "pub spare_score: i128,",
+      "expect": ["cli.ranking"], "expectBroken": []
+    },
+    "cli.disconnected": {
+      "repository": "vapor", "path": "crates/vapor-core/src/ranking.rs",
+      "before": "pub fn rank_accounts<",
+      "after": "pub fn rank_others<",
+      "expect": ["cli.ranking"], "expectBroken": ["cli.ranking"]
+    },
+    "cli.unrelated": {
+      "repository": "vapor", "path": "crates/vapor-core/src/ranking.rs",
+      "before": "pub current_tier: ModelTier,",
+      "after": "pub other_tier: ModelTier,",
+      "expect": [], "expectBroken": []
+    },
+    "reset.discard": {
+      "repository": "vapor", "path": "crates/vapor-providers/src/claude_reset.rs",
+      "before": "if raw.trim().is_empty() {",
+      "after": "if !raw.trim().is_empty() {",
+      "expect": ["reset.journal"], "expectBroken": []
+    },
+    "reset.record": {
+      "repository": "vapor", "path": "crates/vapor-providers/src/claude_reset.rs",
+      "before": "if self.contains(idempotency_key) {",
+      "after": "if !self.contains(idempotency_key) {",
+      "expect": ["reset.journal"], "expectBroken": []
+    },
+    "reset.wrong-key": {
+      "repository": "vapor", "path": "crates/vapor-providers/src/claude_reset.rs",
+      "before": "idempotency_key: idempotency_key.to_string(),",
+      "after": "idempotency_key: account_id.to_string(),",
+      "expect": ["reset.journal"], "expectBroken": []
+    },
+    "reset.read-path": {
+      "repository": "vapor", "path": "crates/vapor-providers/src/claude_reset.rs",
+      "before": "fn load(path: &Path)",
+      "after": "fn load(other: &Path)",
+      "expect": ["reset.journal"], "expectBroken": ["reset.journal"]
+    },
+    "reset.append": {
+      "repository": "vapor", "path": "crates/vapor-providers/src/claude_reset.rs",
+      "before": "fn record(",
+      "after": "fn append(",
+      "expect": ["reset.journal"], "expectBroken": ["reset.journal"]
+    },
     "rotation.claude-screen": {
       "repository": "vapor", "path": "crates/vapor/src/swap.rs",
       "before": "ScreenClassification::ClaudeCode(ClaudeCodeState::LimitDialog) => {",

@@ -2,8 +2,8 @@
   "browser.handoff": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Vapor Browser 0.9.2. main.swift forwards wait to showWindow. WebKitEngine presents the window and awaits the handoff. HandoffFooter labels the completion button Return to agent, matching the card.",
-    "fingerprint": "64dd7113395f1656ee32f1afbc11050a73cc78063ad0058fe2541725ef110dde"
+    "evidence": "Vapor Browser 0.9.2. main.swift forwards wait to showWindow. WebKitEngine presents the window and awaits the handoff. HandoffFooter labels the completion button Return to agent, matching the card. Followed the wait flag through showWindowAndWait. Verified the footer binds Return to agent to handleDoneClick and onDone. Redirecting either callback or renaming the flag fails the corresponding check.",
+    "fingerprint": "eb74a4e3875de7ba988b3110e774b45f9400c07283b4dffe7008db60c1f23dd0"
   },
   "browser.mcp": {
     "assessment": "supported",
@@ -14,8 +14,8 @@
   "browser.profiles": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Vapor Browser 0.9.2. SessionState assigns IDs per tab. WebKitEngine caches the UUIDv5 store by normalized name and uses nonPersistent for ephemeral tabs. The labels reflect shared sign-ins within a profile.",
-    "fingerprint": "b97d01b1720ecd0a62c8e091714e669d4ef30fe5ad747b7a2b6f552bd6fa65a2"
+    "evidence": "Vapor Browser 0.9.2. SessionState assigns IDs per tab. WebKitEngine caches the UUIDv5 store by normalized name and uses nonPersistent for ephemeral tabs. The labels reflect shared sign-ins within a profile. Read the UUID inputs and version calculation. Omitting the normalized name from the hash or changing the UUID version opens a review.",
+    "fingerprint": "8a4cd814aebceca20e0e510a000999073f63a837f60ff806872ad281d6d1274f"
   },
   "browser.snapshot": {
     "assessment": "supported",
@@ -68,8 +68,8 @@
   "cli.ranking": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Vapor 0.7.25. project_window uses remaining basis points, time, and active sessions. is_account_eligible requires Ready. The ranking tests passed for deterministic order and five-hour demotion. The lease tests passed.",
-    "fingerprint": "fc469b58fdfa346863e7a03271e4f0d5657e819ea484cad3a58deea0349abf1a"
+    "evidence": "Vapor 0.7.25. project_window uses remaining basis points, time, and active sessions. is_account_eligible requires Ready. The ranking tests passed for deterministic order and five-hour demotion. The lease tests passed. Traced the derived RankKey field order, construction, and comparator. Ignoring time or returning Equal for every comparison opened a review. Changing the tier field in LimitContext left it closed.",
+    "fingerprint": "69d214dca5482125cdb3528b5528e24069fd19f596edddb3383a1c0d80259570"
   },
   "cli.rotation": {
     "assessment": "supported",
@@ -116,8 +116,8 @@
   "mac.shortcuts": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Vapor for Mac 0.14.27. The global controller binds Command-Shift-V by default. AppDelegate opens the main window on Command-O in the panel. VaporComposer submits editable input on Command-Return. Both themes name the menu and composer.",
-    "fingerprint": "695ca9c0f8316dca65db8e6643b4875acfda59148e210a66b4194f4fc3c240b7"
+    "evidence": "Vapor for Mac 0.14.27. The global controller binds Command-Shift-V by default. AppDelegate opens the main window on Command-O in the panel. VaporComposer submits editable input on Command-Return. Both themes name the menu and composer. The default shortcut handler calls showPanel with prompt focus. The composer accepts Return and keypad Enter. Both steps have direct checks.",
+    "fingerprint": "a16a99459831c578732fb197c3cce8cee2147b61bf8b860a4aa84a4bea151ae0"
   },
   "mac.updates": {
     "assessment": "supported",
@@ -134,8 +134,8 @@
   "reset.journal": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Vapor d63828e pairs the harness ID with the weekly reset timestamp or UTC day. The lock covers duplicate lookup and saving before the first click. Click failure leaves the entry. The offline repeated-window test passed and the retry warning renders in both themes.",
-    "fingerprint": "e4891195581255741de553608e94f15402e81943de016573b8a9d9a7006feba9"
+    "evidence": "Vapor d63828e pairs the harness ID with the weekly reset timestamp or UTC day. The lock covers duplicate lookup and saving before the first click. Click failure leaves the entry. The offline repeated-window test passed and the retry warning renders in both themes. Traced the file read, entry lookup, record, and save. Discarding a nonempty journal, reversing the insert guard, or storing only the harness ID reopened the review.",
+    "fingerprint": "a3ab0deb4a9a78b1ca708c2d9de5f806e43de61806aff307faf0cb6d115dea0b"
   },
   "reset.offer": {
     "assessment": "supported",
