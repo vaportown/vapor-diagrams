@@ -170,8 +170,8 @@
   "review.commands": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "With Vapor 9cbb130, Mac b74be10, Browser ae34a5e, and the site at 1b543bf, Cumulus 0.9.0 and 0.9.1 located the labels, ran 239 cases, and accepted the reviews. Adding “on a trial plan” in the README reopened cli.credit and failed the required review. The source filter omitted that edit.",
-    "fingerprint": "4a1e9ccac276949e7219cacff2f9bde2dda31217656832ef7ebb0e4b56aac5c2"
+    "evidence": "Matched 40 source files at the four CI revisions. Full and registry lookups returned the same 16 Vapor claims. The full scan located 106 passages. A wrong checkout failed validation. On both 0.10.0 and 0.10.1, limiting the warning to a trial plan reopened cli.credit. A file edit produced the same result and the required check failed. Compared all 241 simulated edits with fresh disk scans using the 0.10.1 release.",
+    "fingerprint": "cae0baa848513a719abd486ba41679c7761e1135549d78734ba85adc1b900bff"
   },
   "site.links": {
     "assessment": "supported",

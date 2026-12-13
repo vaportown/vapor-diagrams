@@ -34,7 +34,7 @@ When TypeScript `tsc` is installed in the environment, also run `npx tsc --noEmi
 
 ## Review diagram claims
 
-Use [Cumulus](https://github.com/vaportown/cumulus) 0.9 or later to find the diagrams that a release might affect. Choose `vapor`, `mac`, `browser`, or `site`. The first command reads only the [registry](cumulus.json). The second locates labels and README passages. Neither needs a checkout of the upstream repository.
+Use [Cumulus](https://github.com/vaportown/cumulus) 0.10 or later to find the diagrams that a release might affect. Choose `vapor`, `mac`, `browser`, or `site`. The first command reads only the [registry](cumulus.json). The second locates labels and README passages. Neither needs a checkout of the upstream repository.
 
 <!-- watch[review.commands] -->
 ```sh
@@ -54,7 +54,18 @@ cumulus test "$@"
 cumulus check "$@" --require-reviews
 ```
 
-In a disposable checkout, add ` on a trial plan` after `won’t apply a late confirmation` in `README.md`. Rerun the block above. Expect `affected` to list `cli.credit`. The test cases pass, but the required review fails.
+<!-- watch[review.commands] -->
+In the same shell, narrow the README warning in memory using the four bindings above.
+
+<!-- watch[review.commands] -->
+```sh
+cumulus probe README.md "$@" \
+  --before 'won’t apply a late confirmation' \
+  --after 'won’t apply a late confirmation on a trial plan' --json
+```
+
+<!-- watch[review.commands] -->
+Expect exit 0 and `cli.credit` in `document`. If you save the edit, `affected` lists the claim and `check --require-reviews` rejects the stale review.
 
 When advancing a pin, use a checkout with both revisions. Run `cumulus affected "$@" --in vapor --since PREVIOUS_SHA --changes-only --selectors` with the corresponding name and previous commit. Keep the sparse file list in CI in sync with the registry.
 
