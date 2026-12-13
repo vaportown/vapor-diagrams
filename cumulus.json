@@ -3,6 +3,7 @@
   "documents": ["src/catalog.ts"],
   "claims": {
     "cli.rotation": {
+      "maxAgeDays": 180,
       "statement": "At a Claude Code or Codex usage limit, Vapor can switch harnesses in the same pane if a replacement is ready and the original has not resumed.",
       "review": "Compare the quota screens in swap.rs with the limit card. Trace a ready replacement and an original that resumes in rotation.rs. Render both themes and check the labels in the two icon modes.",
       "sources": [
@@ -23,6 +24,7 @@
         }
       ],
       "targets": [
+        { "path": "src/catalog.ts", "quote": "At a limit" },
         { "path": "src/catalog.ts", "quote": "Claude Code or Codex" },
         { "path": "src/catalog.ts", "quote": "Can switch harnesses" }
       ]

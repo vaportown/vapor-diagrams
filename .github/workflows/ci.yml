@@ -63,4 +63,4 @@ jobs:
 
       - uses: vaportown/cumulus@b698067ba6b4e47f7c8be0d29ef7161b4a8dd7c2 # v0.2.0 installer
       - name: Check diagram claims against the signed CLI release
-        run: cumulus check --repo vapor=.evidence/vapor
+        run: cumulus check --require-reviews --repo vapor=.evidence/vapor
