@@ -233,7 +233,7 @@
       "repository": "vapor", "path": "crates/vapor/src/command.rs",
       "before": "\"harness\" | \"harnesses\" => parse_pool_args(iter),",
       "after": "\"pool\" | \"harnesses\" => parse_pool_args(iter),",
-      "expect": ["cli.inspect", "reset.request"]
+      "expect": ["cli.inspect", "reset.request"], "expectBroken": ["cli.inspect", "reset.request"]
     },
     "cli.daemon": {
       "repository": "vapor", "path": "crates/vapor/src/command.rs",
@@ -246,12 +246,6 @@
       "before": "\"agy\" | \"antigravity\" => Ok(Command::RunProvider {\n            provider: ProviderKind::Antigravity,",
       "after": "\"agy\" | \"antigravity\" => Ok(Command::RunProvider {\n            provider: ProviderKind::Codex,",
       "expect": ["cli.launch"]
-    },
-    "reset.key": {
-      "repository": "vapor", "path": "crates/vapord/src/state.rs",
-      "before": "idempotency_key: format!(\"claim-{}-{}\", account.id.0, Self::now_secs()),",
-      "after": "idempotency_key: format!(\"claim-{}-{}\", account.id.0, 0),",
-      "expect": ["reset.request"]
     },
     "reset.button": {
       "repository": "mac", "path": "Sources/VaporApp/AccountsSection.swift",
@@ -269,73 +263,169 @@
       "repository": "mac", "path": "Sources/VaporApp/PoolStore.swift",
       "before": "hostId: (peer ?? target).hostID, selection: selection)",
       "after": "hostId: nil, selection: selection)",
-      "expect": ["reset.request"]
+      "expect": ["reset.request"], "expectBroken": []
     },
-    "reset.action": {
+    "cli.reset-action": {
       "repository": "vapor", "path": "crates/vapor-proto/src/lib.rs",
       "before": "#[serde(tag = \"action\", rename_all = \"snake_case\")]",
       "after": "#[serde(tag = \"action\", rename_all = \"camelCase\")]",
-      "expect": ["cli.plugins", "reset.request"]
+      "expect": ["cli.plugins"], "expectBroken": ["cli.plugins"]
     },
-    "reset.enabled": {
-      "repository": "reset", "path": "Sources/ClaudeResetCore/PageInspection.swift",
-      "before": "guard candidate.visible, !candidate.disabled else {",
-      "after": "guard candidate.visible, candidate.disabled else {",
-      "expect": ["reset.offer"]
+    "reset.menu": {
+      "repository": "mac", "path": "Sources/VaporApp/AccountsSection.swift",
+      "before": "title: \"Check for reset\"",
+      "after": "title: \"Check for quota\"",
+      "expect": ["reset.request"], "expectBroken": ["reset.request"]
     },
-    "reset.email": {
-      "repository": "reset", "path": "Sources/ClaudeResetCore/PageInspection.swift",
-      "before": "if expectedRaw.lowercased() != actualRaw.lowercased() {",
-      "after": "if expectedRaw.lowercased() == actualRaw.lowercased() {",
-      "expect": ["reset.offer"]
+    "reset.route": {
+      "repository": "vapor", "path": "crates/vapord/src/state.rs",
+      "before": "if has_runnable_plugin",
+      "after": "if !has_runnable_plugin",
+      "expect": ["reset.route"], "expectBroken": ["reset.route"]
     },
-    "reset.offer": {
-      "repository": "reset", "path": "Sources/ClaudeResetCore/PageInspection.swift",
-      "before": "let matches = observation.candidates.filter(isEligibleResetControl)",
-      "after": "let matches = observation.candidates",
-      "expect": ["reset.offer"]
+    "reset.absolute": {
+      "repository": "vapor", "path": "crates/vapord/src/state.rs",
+      "before": "|| Path::new(bin).exists()",
+      "after": "&& Path::new(bin).exists()",
+      "expect": ["reset.route"], "expectBroken": []
+    },
+    "reset.plugin-key": {
+      "repository": "vapor", "path": "crates/vapord/src/state.rs",
+      "before": "idempotency_key: format!(\"claim-{}-{}\", account.id.0, Self::now_secs()),",
+      "after": "idempotency_key: account.id.0.clone(),",
+      "expect": [], "expectBroken": []
     },
     "reset.url": {
-      "repository": "reset", "path": "Sources/ClaudeResetCore/Protocol.swift",
-      "before": "public static let defaultClaimURL = \"https://claude.ai/settings/usage\"",
-      "after": "public static let defaultClaimURL = \"https://claude.ai/settings\"",
-      "expect": ["reset.store"]
+      "repository": "vapor", "path": "crates/vapor-providers/src/claude_reset.rs",
+      "before": "https://claude.ai/settings/usage\";",
+      "after": "https://claude.ai/settings\";",
+      "expect": ["reset.store"], "expectBroken": ["reset.store"]
     },
     "reset.profile": {
-      "repository": "reset", "path": "Sources/VaporPluginClaudeReset/HeadlessClaimer.swift",
-      "before": "let storeId = StoreId.uuid(for: request.account.id)",
-      "after": "let storeId = StoreId.uuid(for: \"default\")",
-      "expect": ["reset.store"]
+      "repository": "vapor", "path": "crates/vapor-providers/src/claude_reset.rs",
+      "before": "open_tab(DEFAULT_CLAUDE_USAGE_URL, account_id,",
+      "after": "open_tab(DEFAULT_CLAUDE_USAGE_URL, \"default\",",
+      "expect": ["reset.store"], "expectBroken": ["reset.store"]
+    },
+    "reset.connection": {
+      "repository": "vapor", "path": "crates/vapor-providers/src/browser.rs",
+      "before": "persisted || open_tabs > 0",
+      "after": "persisted && open_tabs > 0",
+      "expect": ["reset.store"], "expectBroken": ["reset.store"]
+    },
+    "reset.browser": {
+      "repository": "browser", "path": "Sources/VaporBrowser/WebKitEngine.swift",
+      "before": "\"persisted\": .bool(persistedSet.contains(uuid))",
+      "after": "\"persisted\": .bool(true)",
+      "expect": ["reset.store"], "expectBroken": ["reset.store"]
+    },
+    "reset.login": {
+      "repository": "vapor", "path": "crates/vapord/src/state.rs",
+      "before": "Some(&payer.email),",
+      "after": "None,",
+      "expect": ["reset.identity"], "expectBroken": ["reset.identity"]
+    },
+    "reset.email": {
+      "repository": "vapor", "path": "crates/vapor-providers/src/claude_reset.rs",
+      "before": "!expected.eq_ignore_ascii_case(actual)",
+      "after": "expected.eq_ignore_ascii_case(actual)",
+      "expect": ["reset.identity"], "expectBroken": ["reset.identity"]
+    },
+    "reset.ambiguous": {
+      "repository": "vapor", "path": "crates/vapor-providers/src/claude_reset.rs",
+      "before": "emailsFound.size === 1",
+      "after": "emailsFound.size > 0",
+      "expect": ["reset.identity"], "expectBroken": ["reset.identity"]
+    },
+    "reset.missing": {
+      "repository": "vapor", "path": "crates/vapor-providers/src/claude_reset.rs",
+      "before": ".filter(|s| !s.is_empty())\n        else {",
+      "after": ".filter(|s| !s.is_empty()).or(Some(expected))\n        else {",
+      "expect": ["reset.identity"], "expectBroken": []
+    },
+    "reset.last-email": {
+      "repository": "vapor", "path": "crates/vapor-providers/src/claude_reset.rs",
+      "before": "emails.size !== 1",
+      "after": "emails.size > 1",
+      "expect": ["reset.identity"], "expectBroken": ["reset.identity"]
+    },
+    "reset.eligible": {
+      "repository": "vapor", "path": "crates/vapor-providers/src/claude_reset.rs",
+      "before": "!candidate.visible || candidate.disabled",
+      "after": "!candidate.visible && candidate.disabled",
+      "expect": ["reset.offer"], "expectBroken": ["reset.offer"]
+    },
+    "reset.offer": {
+      "repository": "vapor", "path": "crates/vapor-providers/src/claude_reset.rs",
+      "before": "1 => InspectionDecision::Click",
+      "after": "2 => InspectionDecision::Click",
+      "expect": ["reset.offer"], "expectBroken": ["reset.offer"]
+    },
+    "reset.dialog": {
+      "repository": "vapor", "path": "crates/vapor-providers/src/claude_reset.rs",
+      "before": "if matches.len() == 1",
+      "after": "if !matches.is_empty()",
+      "expect": ["reset.offer"], "expectBroken": []
+    },
+    "reset.ttl": {
+      "repository": "vapor", "path": "crates/vapor-providers/src/claude_reset.rs",
+      "before": "CONFIRM_WAIT: Duration = Duration::from_secs(3)",
+      "after": "CONFIRM_WAIT: Duration = Duration::from_secs(4)",
+      "expect": [], "expectBroken": []
+    },
+    "reset.window": {
+      "repository": "vapor", "path": "crates/vapord/src/state.rs",
+      "before": "(now / 86_400).to_string()",
+      "after": "(now / 3_600).to_string()",
+      "expect": ["reset.journal"], "expectBroken": ["reset.journal"]
+    },
+    "reset.key": {
+      "repository": "vapor", "path": "crates/vapor-providers/src/claude_reset.rs",
+      "before": "format!(\"{account_id}:{window_key}\")",
+      "after": "format!(\"{account_id}\")",
+      "expect": ["reset.journal"], "expectBroken": []
     },
     "reset.lock": {
-      "repository": "reset", "path": "Sources/ClaudeResetCore/Journal.swift",
-      "before": "guard flock(fd, LOCK_EX) == 0 else {",
-      "after": "guard flock(fd, LOCK_SH) == 0 else {",
-      "expect": ["reset.journal"]
+      "repository": "vapor", "path": "crates/vapor-providers/src/claude_reset.rs",
+      "before": "JournalLockGuard::acquire(journal_path, deadline)",
+      "after": "JournalLockGuard::acquire(&journal_path.with_extension(\"other\"), deadline)",
+      "expect": ["reset.journal"], "expectBroken": ["reset.journal"]
     },
     "reset.repeat": {
-      "repository": "reset", "path": "Sources/VaporPluginClaudeReset/HeadlessClaimer.swift",
-      "before": "guard recorded else {",
-      "after": "guard !recorded else {",
-      "expect": ["reset.journal"]
+      "repository": "vapor", "path": "crates/vapor-providers/src/claude_reset.rs",
+      "before": "if journal.contains(&idempotency_key)",
+      "after": "if !journal.contains(&idempotency_key)",
+      "expect": ["reset.journal"], "expectBroken": ["reset.journal"]
+    },
+    "reset.save": {
+      "repository": "vapor", "path": "crates/vapor-providers/src/claude_reset.rs",
+      "before": "if let Err(err) = journal.save_atomic(journal_path)",
+      "after": "if let Err(err) = journal.save_atomic(&journal_path.with_extension(\"other\"))",
+      "expect": ["reset.journal"], "expectBroken": ["reset.journal"]
+    },
+    "reset.click": {
+      "repository": "vapor", "path": "crates/vapor-providers/src/claude_reset.rs",
+      "before": "if !clicked {",
+      "after": "if clicked {",
+      "expect": ["reset.journal", "reset.submitted"], "expectBroken": []
     },
     "reset.status": {
       "repository": "vapor", "path": "crates/vapord/src/state.rs",
-      "before": "if resp.status == ClaimResetStatus::Submitted {",
-      "after": "if resp.status == ClaimResetStatus::Restored {",
-      "expect": ["reset.submitted"]
+      "before": "if outcome.status == ClaimResetStatus::Submitted",
+      "after": "if outcome.status == ClaimResetStatus::Restored",
+      "expect": ["reset.submitted"], "expectBroken": ["reset.submitted"]
     },
     "reset.probe": {
       "repository": "vapor", "path": "crates/vapord/src/state.rs",
-      "before": "                            if let Err(err) = state.probe_local_usage().await {\n                                eprintln!(\n                                    \"vapord: follow-up probe after claim_reset failed: {err}\"",
-      "after": "                            if let Err(err) = state.skip_probe().await {\n                                eprintln!(\n                                    \"vapord: follow-up probe after claim_reset failed: {err}\"",
-      "expect": ["reset.submitted"]
+      "before": "tokio::time::sleep(Duration::from_secs(2)).await;\n                    if let Err(err) = state.probe_local_usage().await",
+      "after": "tokio::time::sleep(Duration::from_secs(2)).await;\n                    if let Err(err) = state.skip_probe().await",
+      "expect": ["reset.submitted"], "expectBroken": []
     },
-    "reset.version": {
-      "repository": "reset", "path": "Sources/ClaudeResetCore/Protocol.swift",
-      "before": "public static let pluginVersion = \"0.1.1\"",
-      "after": "public static let pluginVersion = \"1.0.0\"",
-      "expect": []
+    "reset.plugin-status": {
+      "repository": "vapor", "path": "crates/vapord/src/state.rs",
+      "before": "if resp.status == ClaimResetStatus::Submitted",
+      "after": "if resp.status == ClaimResetStatus::Restored",
+      "expect": [], "expectBroken": []
     },
     "site.origin": {
       "repository": "site", "path": "packages/domain/src/webauthn.ts",
@@ -704,38 +794,87 @@
         "reset.request"
       ]
     },
-    "doc.offer": {
+    "doc.reset-mac": {
       "kind": "document",
       "path": "src/catalog.ts",
-      "before": "Require one eligible reset button",
-      "after": "Require one eligible reset button per subscription",
+      "before": "Both can redeem",
+      "after": "Both only inspect",
       "expect": [
-        "reset.offer"
+        "reset.request"
       ]
     },
-    "doc.email": {
+    "doc.reset-route": {
       "kind": "document",
       "path": "src/catalog.ts",
-      "before": "Compare emails if both are known",
-      "after": "Compare emails on every request",
+      "before": "A runnable reset plugin",
+      "after": "Any installed plugin",
       "expect": [
-        "reset.offer"
+        "reset.route"
+      ]
+    },
+    "doc.reset-default": {
+      "kind": "document",
+      "path": "src/catalog.ts",
+      "before": "Built-in browser flow",
+      "after": "Optional plugin flow",
+      "expect": [
+        "reset.route"
+      ]
+    },
+    "doc.reset-aria": {
+      "kind": "document",
+      "path": "src/catalog.ts",
+      "before": "unless a runnable plugin",
+      "after": "only when a runnable plugin",
+      "expect": [
+        "reset.identity",
+        "reset.journal",
+        "reset.offer",
+        "reset.route",
+        "reset.submitted"
       ]
     },
     "doc.store": {
       "kind": "document",
       "path": "src/catalog.ts",
-      "before": "One WebKit store per harness ID",
-      "after": "One WebKit store per machine",
+      "before": "Use the harness ID as the profile",
+      "after": "Use the host ID as the profile",
       "expect": [
         "reset.store"
+      ]
+    },
+    "doc.email": {
+      "kind": "document",
+      "path": "src/catalog.ts",
+      "before": "Require a matching email",
+      "after": "Compare emails if both are known",
+      "expect": [
+        "reset.identity"
+      ]
+    },
+    "doc.email-footer": {
+      "kind": "document",
+      "path": "src/catalog.ts",
+      "before": "Missing or different",
+      "after": "Different when known",
+      "expect": [
+        "reset.identity"
+      ]
+    },
+    "doc.offer": {
+      "kind": "document",
+      "path": "src/catalog.ts",
+      "before": "One eligible Reset for free button",
+      "after": "Any reset button",
+      "expect": [
+        "reset.offer"
       ]
     },
     "doc.journal": {
       "kind": "document",
       "path": "src/catalog.ts",
-      "before": "Lock and write the request key",
-      "after": "Lock and write the request key after clicking",
+      "before": "Record before clicking",
+      "after": "Record after clicking",
       "expect": [
         "reset.journal"
       ]
@@ -743,11 +882,76 @@
     "doc.submitted": {
       "kind": "document",
       "path": "src/catalog.ts",
-      "before": "A click returns submitted",
-      "after": "A click returns restored",
+      "before": "Vapor reports submitted",
+      "after": "Vapor reports restored",
       "expect": [
         "reset.submitted"
       ]
+    },
+    "doc.reset-usage": {
+      "kind": "document",
+      "path": "src/catalog.ts",
+      "before": "Quota can stay unchanged",
+      "after": "Quota always returns",
+      "expect": [
+        "reset.submitted"
+      ]
+    },
+    "doc.reset-table": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "requires a matching email",
+      "after": "skips the email comparison",
+      "expect": [
+        "reset.identity",
+        "reset.journal",
+        "reset.offer",
+        "reset.route",
+        "reset.store"
+      ]
+    },
+    "doc.reset-override": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "takes precedence over the built-in path",
+      "after": "runs after the built-in path",
+      "expect": [
+        "reset.request",
+        "reset.route"
+      ]
+    },
+    "doc.reset-day": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "the UTC day",
+      "after": "the local date",
+      "expect": [
+        "reset.journal",
+        "reset.submitted"
+      ]
+    },
+    "doc.reset-title": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "CLAUDE RESET  ·",
+      "after": "PLUGIN RESET  ·",
+      "expect": [
+        "diagrams.catalog"
+      ]
+    },
+    "doc.reset-layout": {
+      "kind": "document",
+      "path": "src/catalog.ts",
+      "before": "id: \"step-browser\",",
+      "after": "id: \"step-browser-1\",",
+      "expect": []
+    },
+    "doc.reset-color": {
+      "kind": "document",
+      "path": "src/catalog.ts",
+      "before": "icon: \"extensions\",\n              badge: \"Route\"",
+      "after": "icon: \"sync\",\n              badge: \"Route\"",
+      "expect": []
     },
     "doc.passkey": {
       "kind": "document",

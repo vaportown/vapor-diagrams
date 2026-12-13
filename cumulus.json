@@ -260,92 +260,167 @@
     },
     "reset.request": {
       "maxAgeDays": 180,
-      "statement": "The CLI and Mac app can request a Claude reset. The service sends claim_reset, a harness, and a request key to the installed plugin.",
-      "review": "Compare the CLI arguments and Mac button with the target and selection check, daemon request, serialized action tag, and accepted provider. Inspect the key construction.",
+      "statement": "The CLI accepts a harness ID. On Mac, both Claim reset and Check for reset can request redemption.",
+      "review": "Trace the CLI command and both Mac actions to the person request. Check the selected harness and host before submission. Distinguish the Mac menu action from a background offer check.",
       "sources": [
         {"repository": "vapor", "path": "crates/vapor/src/command.rs", "line": "\"harness\" | \"harnesses\" => parse_pool_args(iter),"},
         {"repository": "vapor", "path": "crates/vapor/src/command.rs", "range": {"start": "\"claim-reset\" | \"renew\" => {", "end": "Command::PoolClaimReset { account_id }"}},
-        {"repository": "vapor", "path": "crates/vapor-proto/src/lib.rs", "range": {"start": "#[serde(tag = \"action\", rename_all = \"snake_case\")]", "end": "idempotency_key: String,"}},
-        {"repository": "vapor", "path": "crates/vapord/src/state.rs", "range": {"start": "let capability = format!(\"claim_reset:{}\", account.provider.as_str());", "end": ".invoke_action(&capability, &request)"}},
-        {"repository": "reset", "path": "Sources/ClaudeResetCore/Protocol.swift", "line": "public static let supportedAction = \"claim_reset\""},
-        {"repository": "reset", "path": "Sources/ClaudeResetCore/Protocol.swift", "line": "public static let supportedProvider = \"claude\""},
+        {"repository": "vapor", "path": "crates/vapor/src/command.rs", "line": "let resp = client.claim_reset_by_person(&AccountId(account_id)).await?;"},
         {"repository": "mac", "path": "Sources/VaporApp/AccountsSection.swift", "range": {"start": "Button(\"Claim reset\") {", "end": "} else if detailed, hasUsage {"}},
+        {"repository": "mac", "path": "Sources/VaporApp/AccountsSection.swift", "range": {"start": "if isWeeklyExhausted && account.usage?.earnedResetAvailable != true {", "end": "} else if account.provider == .claude,"}},
+        {"repository": "mac", "path": "Sources/VaporApp/AccountsSection.swift", "line": "title: \"Check for reset\","},
         {"repository": "mac", "path": "Sources/VaporApp/PoolStore.swift", "range": {"start": "func claimReset(_ target: AccountActionTarget, via peer: AccountActionTarget? = nil) async {", "end": "var resp = try await targetClient.claimReset(accountId: accountId, hostId: targetHostId, requester: .person)"}}
       ],
       "mentions": [
-        "A Claude reset request", "Via the CLI or Mac", "vapor harness claim-reset", "Pass the harness ID",
-        "vapord sends JSON", "Action name is claim_reset", "Harness and request key"
+        "title: \"Claude reset\"", "From the CLI or Mac", "vapor harness claim-reset",
+        "Pass the harness ID", "Both can redeem", "\"Claim reset\"",
+        "\"Check for reset\""
       ],
       "targets": [
+        {"path": "README.md", "quote": "A runnable `claim_reset:claude` plugin", "context": "line"},
         {"path": "README.md", "quote": "covers banked Codex", "context": "line"}
       ],
-      "terms": ["claim-reset", "claim_reset"]
+      "terms": ["claim-reset", "Check for reset"]
     },
-    "reset.offer": {
+    "reset.route": {
       "maxAgeDays": 180,
-      "statement": "The plugin requires one visible, enabled Reset for free control. It rejects a login page or a mismatch when it knows both email addresses.",
-      "review": "Compare the eligibility filter and the zero, one, and many branches. Run the Swift page inspection tests and check how an absent email differs from a mismatch.",
+      "statement": "Vapor uses the built-in browser path for Claude unless a runnable claim_reset:claude plugin takes precedence.",
+      "review": "Compare the capability lookup and executable check with the native branch. Trace the early return on plugin failure. Keep the built-in flow distinct from the JSON action a plugin receives.",
       "sources": [
-        {"repository": "reset", "path": "Sources/ClaudeResetCore/PageInspection.swift", "line": "public static let exactOfferLabel = \"reset for free\""},
-        {"repository": "reset", "path": "Sources/ClaudeResetCore/PageInspection.swift", "range": {"start": "public static func isEligibleResetControl(_ candidate: CandidateControl) -> Bool {", "end": "return normalized == exactOfferLabel"}},
-        {"repository": "reset", "path": "Sources/ClaudeResetCore/PageInspection.swift", "range": {"start": "public static func decideAction(", "end": "reason: \"Ambiguous page state: found \\(matches.count) 'Reset for free' controls\""}},
-        {"repository": "reset", "path": "Sources/ClaudeResetCore/Protocol.swift", "range": {"start": "public var expectedEmail: String? {", "end": "public static func looksLikeEmail(_ value: String) -> Bool {"}},
-        {"repository": "reset", "path": "Sources/VaporPluginClaudeReset/HeadlessClaimer.swift", "range": {"start": "let decision = PageInspection.decideAction(", "end": "expectedEmail: request.account.expectedEmail"}}
+        {"repository": "vapor", "path": "crates/vapord/src/state.rs", "range": {"start": "let capability = format!(\"claim_reset:{}\", account.provider.as_str());", "end": "&& let Some(manifest) = self.inner.plugins.capability_provider(&capability)"}},
+        {"repository": "vapor", "path": "crates/vapord/src/state.rs", "line": "if has_runnable_plugin"},
+        {"repository": "vapor", "path": "crates/vapord/src/state.rs", "line": ".invoke_action(&capability, &request)"},
+        {"repository": "vapor", "path": "crates/vapord/src/state.rs", "range": {"start": "source: format!(\"plugin:{resolved_name}\"),", "end": "let browser_url = vapor_providers::claude_reset::resolve_browser_url();"}},
+        {"repository": "vapor", "path": "crates/vapord/src/state.rs", "line": "vapor_providers::claude_reset::claim_claude_reset_via_browser("},
+        {"repository": "vapor", "path": "crates/vapord/src/state.rs", "line": "source: \"native:claude-browser\".to_string(),"}
       ],
       "mentions": [
-        "checks the offer", "Check before clicking", "Compare emails", "Require one eligible",
-        "Login page detected", "Known emails differ", "Missing or ambiguous"
+        "Built-in browser flow", "Plugin override", "A runnable reset plugin",
+        "\"takes precedence\"", "02 · Built-in path", "title: \"Vapor Browser\"",
+        "When the built-in path"
       ],
       "targets": [
+        {"path": "src/catalog.ts", "quote": "Vapor uses Vapor Browser"},
+        {"path": "README.md", "quote": "A runnable `claim_reset:claude` plugin", "context": "line"},
         {"path": "README.md", "quote": "| `claude-reset` |", "context": "line"}
       ],
-      "terms": ["Reset for free", "weekly", "98%"]
+      "terms": ["plugin override", "claim_reset:claude", "built-in path"]
     },
     "reset.store": {
       "maxAgeDays": 180,
-      "statement": "By default, the plugin opens the Claude usage page with a WebKit data store keyed by harness ID.",
-      "review": "Follow the default URL from vapord through the plugin. Compare two harness IDs in StoreId and the WebKit configuration.",
+      "statement": "The built-in path opens Claude usage in Vapor Browser with a connected profile named for the harness ID.",
+      "review": "Follow the ID to GET /profiles and the tab request. Check that either a persisted store or an open tab qualifies. Compare the profile fields and tab allocation with the Browser release bundled on Mac.",
       "sources": [
-        {"repository": "vapor", "path": "crates/vapord/src/state.rs", "line": "claim_url: None,"},
-        {"repository": "reset", "path": "Sources/VaporPluginClaudeReset/HeadlessClaimer.swift", "range": {"start": "let storeId = StoreId.uuid(for: request.account.id)", "end": "config.websiteDataStore = dataStore"}},
-        {"repository": "reset", "path": "Sources/ClaudeResetCore/StoreId.swift", "line": "public static let namespace = UUID(uuidString: \"7B6E3A40-9C2D-4F18-B5A1-3E8D7C6B5A49\")!"},
-        {"repository": "reset", "path": "Sources/ClaudeResetCore/StoreId.swift", "range": {"start": "public static func uuid(for accountId: String) -> UUID {", "end": "return uuidV5(namespace: namespace, name: normalized)"}},
-        {"repository": "reset", "path": "Sources/ClaudeResetCore/Protocol.swift", "line": "public static let defaultClaimURL = \"https://claude.ai/settings/usage\""},
-        {"repository": "reset", "path": "Sources/ClaudeResetCore/Protocol.swift", "range": {"start": "public var resolvedClaimURL: String {", "end": "return parsed.absoluteString"}},
-        {"repository": "reset", "path": "Sources/VaporPluginClaudeReset/main.swift", "line": "let claimURL = request.resolvedClaimURL"}
+        {"repository": "vapor", "path": "crates/vapord/src/state.rs", "line": "let account_id_str = account.id.0.clone();"},
+        {"repository": "vapor", "path": "crates/vapord/src/state.rs", "line": "&account_id_str,"},
+        {"repository": "vapor", "path": "crates/vapor-providers/src/claude_reset.rs", "line": "pub const DEFAULT_CLAUDE_USAGE_URL: &str = \"https://claude.ai/settings/usage\";"},
+        {"repository": "vapor", "path": "crates/vapor-providers/src/claude_reset.rs", "range": {"start": "if !profiles.iter().any(|p| p == account_id) {", "end": "let tab_id = match client.open_tab(DEFAULT_CLAUDE_USAGE_URL, account_id, deadline) {"}},
+        {"repository": "vapor", "path": "crates/vapor-providers/src/browser.rs", "range": {"start": "fn list_connected_profiles(&self, deadline: Instant) -> Result<Vec<String>, String> {", "end": "Ok(names)"}},
+        {"repository": "vapor", "path": "crates/vapor-providers/src/browser.rs", "line": "if (persisted || open_tabs > 0)"},
+        {"repository": "vapor", "path": "crates/vapor-providers/src/browser.rs", "range": {"start": "fn open_tab(&self, url: &str, profile: &str, deadline: Instant) -> Result<String, String> {", "end": "\"profile\": profile,"}},
+        {"repository": "browser", "path": "Sources/VaporBrowser/HttpServer.swift", "range": {"start": "case (\"GET\", \"/profiles\"):", "end": "let fallback = await dispatcher.dispatchDaemonCommand(.listTabs(profile: nil))"}},
+        {"repository": "browser", "path": "Sources/VaporBrowser/WebKitEngine.swift", "range": {"start": "public func profilesSummary() async -> JSONValue {", "end": "\"persisted\": .bool(persistedSet.contains(uuid)),"}},
+        {"repository": "browser", "path": "Sources/VaporBrowser/WebKitEngine.swift", "line": "record = try ledger.openTab(profile: normalizedProfile, url: targetURL.absoluteString, ephemeral: false)"}
       ],
-      "mentions": ["own WebKit data store", "Claude usage page", "One WebKit store", "Opens claude.ai"],
-      "terms": ["per harness ID", "settings/usage"]
-    },
-    "reset.journal": {
-      "maxAgeDays": 180,
-      "statement": "The plugin records the request key under a lock before clicking. A repeated key stops the click.",
-      "review": "Check that both click paths use the journal before the first click. Run the Swift journal and simulation tests with duplicate keys.",
-      "sources": [
-        {"repository": "reset", "path": "Sources/ClaudeResetCore/Journal.swift", "range": {"start": "return try withExclusiveLock(in: directory) {", "end": "try writeAtomically(doc, in: directory)"}},
-        {"repository": "reset", "path": "Sources/ClaudeResetCore/Journal.swift", "line": "guard flock(fd, LOCK_EX) == 0 else {"},
-        {"repository": "reset", "path": "Sources/ClaudeResetCore/Journal.swift", "line": "if rename(tempURL.path, fileURL.path) != 0 {"},
-        {"repository": "reset", "path": "Sources/VaporPluginClaudeReset/HeadlessClaimer.swift", "range": {"start": "switch decision {", "end": "if observation.isLoginPage && (navigationFinished || observation.hydrated) {"}},
-        {"repository": "reset", "path": "Sources/VaporPluginClaudeReset/HeadlessClaimer.swift", "range": {"start": "switch lastDecision {", "end": "private func recordAndClick(selector: String) async -> PluginActionResponse {"}},
-        {"repository": "reset", "path": "Sources/VaporPluginClaudeReset/HeadlessClaimer.swift", "range": {"start": "private func recordAndClick(selector: String) async -> PluginActionResponse {", "end": "let clicked = await click(selector: selector)"}}
-      ],
-      "mentions": ["offer and records", "Record before clicking", "Lock and write", "Skip a key", "Key already recorded"],
+      "mentions": ["Claude usage page", "Use the harness ID as", "Open claude.ai", "Sign-in needed"],
       "targets": [
         {"path": "README.md", "quote": "| `claude-reset` |", "context": "line"}
       ],
-      "terms": ["request key", "idempotency"]
+      "terms": ["profile", "claude.ai/settings/usage"]
+    },
+    "reset.identity": {
+      "maxAgeDays": 180,
+      "statement": "The built-in request needs a unique local Claude profile and a matching page email. Missing or different addresses block the click.",
+      "review": "Trace the local payer email into both page inspection and the last check at the click. Verify rejection of missing, multiple, and mismatched addresses with synthetic inputs.",
+      "sources": [
+        {"repository": "vapor", "path": "crates/vapord/src/state.rs", "range": {"start": "let unique_local = crate::trail::local_enrollment(&account, self.host_id())", "end": "let Some(payer) = payer else {"}},
+        {"repository": "vapor", "path": "crates/vapord/src/state.rs", "line": "Some(&payer.email),"},
+        {"repository": "vapor", "path": "crates/vapord/src/probe.rs", "range": {"start": "pub(crate) fn claude_reset_payer(status: &Value, profile: &Path) -> Option<ClaudeResetPayer> {", "end": "email: email.to_ascii_lowercase(),"}},
+        {"repository": "vapor", "path": "crates/vapor-providers/src/claude_reset.rs", "range": {"start": "if let Some(expected) = expected_email.map(str::trim).filter(|s| !s.is_empty()) {", "end": "reason: \"Signed-in account does not match the expected account\".into(),"}},
+        {"repository": "vapor", "path": "crates/vapor-providers/src/claude_reset.rs", "line": "if !expected.eq_ignore_ascii_case(actual) {"},
+        {"repository": "vapor", "path": "crates/vapor-providers/src/claude_reset.rs", "range": {"start": "const emailRegex = /\\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}\\b/g;", "end": "signedInEmail = Array.from(emailsFound)[0];"}},
+        {"repository": "vapor", "path": "crates/vapor-providers/src/claude_reset.rs", "line": "if (emailsFound.size === 1) {"},
+        {"repository": "vapor", "path": "crates/vapor-providers/src/claude_reset.rs", "range": {"start": "const expected = {email};", "end": "if (emails.size !== 1 || !emails.has(expected.trim().toLowerCase())) return false;"}},
+        {"repository": "vapor", "path": "crates/vapor-providers/src/claude_reset.rs", "line": "let selector = match poll_for_decision(client, &tab_id, expected_email, deadline) {"}
+      ],
+      "mentions": ["vapord checks the Claude account", "Require a matching email", "Missing or different"],
+      "targets": [
+        {"path": "src/catalog.ts", "quote": "Vapor uses Vapor Browser"},
+        {"path": "README.md", "quote": "| `claude-reset` |", "context": "line"}
+      ],
+      "terms": ["matching email", "Claude account"]
+    },
+    "reset.offer": {
+      "maxAgeDays": 180,
+      "statement": "The built-in flow requires one visible, enabled Reset for free control on Claude’s usage page. A dialog can request another click.",
+      "review": "Run the offline Claude reset tests. Trace the URL check, control count, label match, and separate confirmation path. Inspect the click script for a second label and visibility check.",
+      "sources": [
+        {"repository": "vapor", "path": "crates/vapor-providers/src/claude_reset.rs", "line": "pub const EXACT_OFFER_LABEL: &str = \"reset for free\";"},
+        {"repository": "vapor", "path": "crates/vapor-providers/src/claude_reset.rs", "line": "pub const EXCLUDED_KEYWORDS: [&str; 4] = [\"upgrade\", \"buy\", \"billing\", \"extra usage\"];"},
+        {"repository": "vapor", "path": "crates/vapor-providers/src/claude_reset.rs", "range": {"start": "pub fn is_eligible_reset_control(candidate: &CandidateControl) -> bool {", "end": "normalized == EXACT_OFFER_LABEL"}},
+        {"repository": "vapor", "path": "crates/vapor-providers/src/claude_reset.rs", "line": "if !candidate.visible || candidate.disabled {"},
+        {"repository": "vapor", "path": "crates/vapor-providers/src/claude_reset.rs", "range": {"start": "if observation.is_challenge_page {", "end": "reason: \"Claude redirected away from the supported usage page\".into(),"}},
+        {"repository": "vapor", "path": "crates/vapor-providers/src/claude_reset.rs", "range": {"start": "let matches: Vec<&CandidateControl> = observation", "end": "reason: format!(\"Ambiguous page state: found {n} 'Reset for free' controls\"),"}},
+        {"repository": "vapor", "path": "crates/vapor-providers/src/claude_reset.rs", "line": "1 => InspectionDecision::Click {"},
+        {"repository": "vapor", "path": "crates/vapor-providers/src/claude_reset.rs", "range": {"start": "pub fn decide_confirm_action(candidates: &[CandidateControl]) -> Option<String> {", "end": "Some(matches[0].selector.clone())"}},
+        {"repository": "vapor", "path": "crates/vapor-providers/src/claude_reset.rs", "line": "if (location.origin !== 'https://claude.ai' || !['/settings/usage','/settings/usage/'].includes(location.pathname)) return false;"},
+        {"repository": "vapor", "path": "crates/vapor-providers/src/claude_reset.rs", "range": {"start": "const el = document.querySelector(selector);", "end": "el.click();"}},
+        {"repository": "vapor", "path": "crates/vapor-providers/src/claude_reset.rs", "range": {"start": "let confirm_deadline = deadline.min(client.now() + CONFIRM_WAIT);", "end": "&click_for_account_js(&confirm_selector, expected_email),"}}
+      ],
+      "mentions": ["Check before clicking", "One eligible Reset", "Missing or ambiguous", "A dialog may need"],
+      "targets": [
+        {"path": "src/catalog.ts", "quote": "Vapor uses Vapor Browser"},
+        {"path": "README.md", "quote": "| `claude-reset` |", "context": "line"}
+      ],
+      "terms": ["Reset for free", "eligible offer"]
+    },
+    "reset.journal": {
+      "maxAgeDays": 180,
+      "statement": "The built-in flow combines the harness ID with the weekly reset time or a fallback UTC day. It records the key under a local lock before clicking and skips a saved key.",
+      "review": "Trace the daemon timestamp fallback, duplicate check, lock file, and atomic save. Verify the repeated-window test and inspect the failed-click branch for a rollback. Keep the claim scoped to one journal and key.",
+      "sources": [
+        {"repository": "vapor", "path": "crates/vapord/src/state.rs", "line": "let journal_path = state_dir.join(\"claude-resets.json\");"},
+        {"repository": "vapor", "path": "crates/vapord/src/state.rs", "range": {"start": "let window_key = account", "end": ".unwrap_or_else(|| (now / 86_400).to_string());"}},
+        {"repository": "vapor", "path": "crates/vapord/src/state.rs", "line": "&window_key,"},
+        {"repository": "vapor", "path": "crates/vapor-providers/src/claude_reset.rs", "range": {"start": "let _lock = match JournalLockGuard::acquire(journal_path, deadline) {", "end": "if journal.contains(&idempotency_key) {"}},
+        {"repository": "vapor", "path": "crates/vapor-providers/src/claude_reset.rs", "line": "if journal.contains(&idempotency_key) {"},
+        {"repository": "vapor", "path": "crates/vapor-providers/src/claude_reset.rs", "range": {"start": "journal.record(", "end": "let confirm_deadline = deadline.min(client.now() + CONFIRM_WAIT);"}},
+        {"repository": "vapor", "path": "crates/vapor-providers/src/claude_reset.rs", "line": "let click_expr = click_for_account_js(&selector, expected_email);"},
+        {"repository": "vapor", "path": "crates/vapor-providers/src/claude_reset.rs", "line": "if let Err(err) = journal.save_atomic(journal_path) {"},
+        {"repository": "vapor", "path": "crates/vapor-providers/src/claude_reset.rs", "range": {"start": "let mut os = journal_path.as_os_str().to_os_string();", "end": ".open(&lock_path)"}},
+        {"repository": "vapor", "path": "crates/vapor-providers/src/claude_reset.rs", "range": {"start": "fn contains(&self, idempotency_key: &str) -> bool {", "end": ".any(|e| e.idempotency_key == idempotency_key)"}},
+        {"repository": "vapor", "path": "crates/vapor-providers/src/claude_reset.rs", "range": {"start": "fn save_atomic(&self, path: &Path) -> Result<(), String> {", "end": "fs::rename(&tmp_path, path).map_err(|err| {"}}
+      ],
+      "mentions": [
+        "Record before clicking", "Save the window key", "Skip a key",
+        "Key already recorded", "The key can block"
+      ],
+      "targets": [
+        {"path": "src/catalog.ts", "quote": "Vapor uses Vapor Browser"},
+        {"path": "README.md", "quote": "| `claude-reset` |", "context": "line"},
+        {"path": "README.md", "quote": "On the built-in path, Vapor pairs", "context": "line"}
+      ],
+      "terms": ["window key", "before clicking", "journal"]
     },
     "reset.submitted": {
       "maxAgeDays": 180,
-      "statement": "After a submitted response, vapord requests a fresh usage probe. The click alone does not establish that quota recovered.",
-      "review": "Follow the plugin response into the daemon. Check probe failure handling and the distinction between submission and quota recovery.",
+      "statement": "On the built-in path, submitted reports the first click. Vapor schedules a usage check that can fail. The response does not confirm restored quota.",
+      "review": "Trace the click result, optional confirmation, and returned status to the daemon’s background probe. Check the failure path. Keep the result distinct from the journal entry written before the click.",
       "sources": [
-        {"repository": "vapor", "path": "crates/vapord/src/state.rs", "range": {"start": "if resp.status == ClaimResetStatus::Submitted {", "end": "\"vapord: follow-up probe after claim_reset failed: {err}\""}},
-        {"repository": "reset", "path": "Sources/VaporPluginClaudeReset/HeadlessClaimer.swift", "range": {"start": "let clicked = await click(selector: selector)", "end": "return .submitted("}}
+        {"repository": "vapor", "path": "crates/vapor-providers/src/claude_reset.rs", "range": {"start": "let clicked = match client.eval_js(&tab_id, &click_expr, deadline) {", "end": "reason: Some(\"Failed to click 'Reset for free' button\".to_string()),"}},
+        {"repository": "vapor", "path": "crates/vapor-providers/src/claude_reset.rs", "range": {"start": "let _ = client.eval_js(", "end": "reason: Some(\"Clicked 'Reset for free' on Claude usage page\".to_string()),"}},
+        {"repository": "vapor", "path": "crates/vapor-providers/src/claude_reset.rs", "line": "status: ClaimResetStatus::Submitted,"},
+        {"repository": "vapor", "path": "crates/vapord/src/state.rs", "range": {"start": "if outcome.status == ClaimResetStatus::Submitted {", "end": "\"vapord: follow-up probe after claude browser claim_reset failed: {err}\""}},
+        {"repository": "vapor", "path": "crates/vapord/src/state.rs", "line": "status: outcome.status,"}
       ],
       "mentions": [
-        "checks usage after", "Check quota again", "A click may", "A click returns", "Usage needs a fresh",
-        "Follow-up probe", "requests fresh usage", "probe can fail"
+        "Check quota again", "Quota can stay", "First click",
+        "Vapor reports submitted", "Follow-up probe", "requests fresh usage",
+        "The probe can fail", "Confirm your quota"
+      ],
+      "targets": [
+        {"path": "src/catalog.ts", "quote": "Vapor uses Vapor Browser"},
+        {"path": "README.md", "quote": "On the built-in path, Vapor pairs", "context": "line"}
       ],
       "terms": ["submitted", "probe"]
     },
@@ -473,7 +548,7 @@
       "sources": [
         {"path": "src/catalog.ts", "line": "eyebrow: \"VAPOR ARCHITECTURE  ·  vapor.town\","},
         {"path": "src/catalog.ts", "line": "eyebrow: \"VAPOR-BROWSER ARCHITECTURE  ·  vapor.town\","},
-        {"path": "src/catalog.ts", "line": "eyebrow: \"VAPOR-PLUGIN-CLAUDE-RESET  ·  vapor.town\","},
+        {"path": "src/catalog.ts", "line": "eyebrow: \"CLAUDE RESET  ·  vapor.town\","},
         {"path": "src/catalog.ts", "line": "eyebrow: \"VAPOR.TOWN AUTH & VERIFICATION  ·  vapor.town\","},
         {"path": "src/catalog.ts", "line": "eyebrow: \"VAPOR-MAC & REX DISPATCH  ·  vapor.town\","},
         {"path": "src/catalog.ts", "range": {"start": "export const DIAGRAM_CATALOG = {", "end": ") as CatalogDiagramId[];"}},

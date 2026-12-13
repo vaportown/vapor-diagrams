@@ -220,6 +220,27 @@ describe("Canonical catalog diagrams", () => {
     );
   });
 
+  it("shows the built-in Claude reset path and distinguishes a click from quota recovery", () => {
+    const spec = DIAGRAM_CATALOG["claude-reset"];
+    const text = renderDiagramText(spec);
+    assert.match(text, /Claude reset -> Vapor Browser/);
+    assert.match(text, /Vapor Browser -> Check quota again/);
+    for (const theme of themes) {
+      for (const iconMode of modes) {
+        const svg = renderDiagram(spec, { theme, iconMode });
+        assert.match(svg, /aria-label="[^"]*Vapor Browser unless a runnable plugin[^"]*matching email/);
+        const labels = [...svg.matchAll(/<text [^>]*>([^<]+)<\/text>/gu)].map((match) => match[1]);
+        for (const label of [
+          "Both can redeem", "Claim reset", "Check for reset", "Plugin override",
+          "Vapor Browser", "Require a matching email", "Record before clicking",
+          "Vapor reports submitted", "Quota can stay unchanged", "The probe can fail",
+        ]) {
+          assert.ok(labels.includes(label), `${theme}/${iconMode} missing ${label}`);
+        }
+      }
+    }
+  });
+
   for (const id of CATALOG_IDS) {
     for (const theme of themes) {
       for (const iconMode of modes) {

@@ -61,10 +61,13 @@ jobs:
             /crates/vapor-core/src/ranking.rs
             /crates/vapor-core/src/rotation.rs
             /crates/vapor-proto/src/lib.rs
+            /crates/vapor-providers/src/browser.rs
+            /crates/vapor-providers/src/claude_reset.rs
             /crates/vapor/src/command.rs
             /crates/vapor/src/swap.rs
             /crates/vapord/src/command.rs
             /crates/vapord/src/http.rs
+            /crates/vapord/src/probe.rs
             /crates/vapord/src/state.rs
 
       - name: Read vapor-mac sources
@@ -102,22 +105,6 @@ jobs:
             /Sources/VaporBrowserCore/StoreId.swift
             /Sources/VaporBrowserUI/HandoffFooter.swift
 
-      - name: Read vapor-plugin-claude-reset sources
-        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
-        with:
-          repository: vaportown/vapor-plugin-claude-reset
-          ref: e91a082b0a1891272ce86778aa97a7869879012a
-          persist-credentials: false
-          path: .evidence/reset
-          sparse-checkout-cone-mode: false
-          sparse-checkout: |
-            /Sources/ClaudeResetCore/Journal.swift
-            /Sources/ClaudeResetCore/PageInspection.swift
-            /Sources/ClaudeResetCore/Protocol.swift
-            /Sources/ClaudeResetCore/StoreId.swift
-            /Sources/VaporPluginClaudeReset/HeadlessClaimer.swift
-            /Sources/VaporPluginClaudeReset/main.swift
-
       - name: Read vaportown sources
         uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
         with:
@@ -142,6 +129,6 @@ jobs:
       - name: Test source and passage edits and verify diagram reviews
         run: |
           set -- --repo vapor=.evidence/vapor --repo mac=.evidence/mac \
-            --repo browser=.evidence/browser --repo reset=.evidence/reset --repo site=.evidence/site
+            --repo browser=.evidence/browser --repo site=.evidence/site
           cumulus test "$@"
           cumulus check --require-reviews "$@"

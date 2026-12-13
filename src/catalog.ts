@@ -328,10 +328,10 @@ export const VAPOR_BROWSER_DIAGRAM_SPEC: DiagramSpec = {
 
 export const CLAUDE_RESET_DIAGRAM_SPEC: DiagramSpec = {
   id: "claude-reset",
-  eyebrow: "VAPOR-PLUGIN-CLAUDE-RESET  ·  vapor.town",
-  headerBadge: "Optional macOS plugin",
+  eyebrow: "CLAUDE RESET  ·  vapor.town",
+  headerBadge: "Built-in browser flow",
   ariaLabel:
-    "A Claude reset request goes to the installed plugin. It checks the offer and records the request key before a click. Vapor checks usage after submission.",
+    "Vapor uses Vapor Browser unless a runnable plugin handles the Claude reset. The built-in flow requires a matching email and one eligible offer, records a key before clicking, and checks usage after submission.",
   width: 960,
   height: 455,
   columns: [
@@ -343,7 +343,7 @@ export const CLAUDE_RESET_DIAGRAM_SPEC: DiagramSpec = {
           id: "step-detect",
           eyebrow: "01 · Request",
           title: "Claude reset",
-          subtitle: "Via the CLI or Mac app",
+          subtitle: "From the CLI or Mac app",
           icon: "graph",
           subcards: [
             {
@@ -358,12 +358,22 @@ export const CLAUDE_RESET_DIAGRAM_SPEC: DiagramSpec = {
             },
             {
               tone: "accent",
-              icon: "code",
-              badge: "Input",
-              title: "vapord sends JSON",
+              icon: "layers",
+              badge: "Mac",
+              title: "Both can redeem",
               lines: [
-                "Action name is claim_reset",
-                "Harness and request key",
+                "Claim reset",
+                "Check for reset",
+              ],
+            },
+            {
+              tone: "ok",
+              icon: "extensions",
+              badge: "Route",
+              title: "Plugin override",
+              lines: [
+                "A runnable reset plugin",
+                "takes precedence",
               ],
             },
           ],
@@ -375,10 +385,10 @@ export const CLAUDE_RESET_DIAGRAM_SPEC: DiagramSpec = {
       flex: 1.2,
       cards: [
         {
-          id: "step-plugin",
-          eyebrow: "02 · macOS plugin",
-          title: "vapor-plugin-claude-reset",
-          subtitle: "Uses its own WebKit data store",
+          id: "step-browser",
+          eyebrow: "02 · Built-in path",
+          title: "Vapor Browser",
+          subtitle: "vapord checks the Claude account",
           icon: "sync",
           accent: true,
           subcards: [
@@ -388,8 +398,8 @@ export const CLAUDE_RESET_DIAGRAM_SPEC: DiagramSpec = {
               badge: "Site",
               title: "Claude usage page",
               lines: [
-                "One WebKit store per harness ID",
-                "Opens claude.ai/settings/usage",
+                "Use the harness ID as the profile",
+                "Open claude.ai/settings/usage",
               ],
             },
             {
@@ -398,8 +408,8 @@ export const CLAUDE_RESET_DIAGRAM_SPEC: DiagramSpec = {
               badge: "Offer",
               title: "Check before clicking",
               lines: [
-                "Compare emails if both are known",
-                "Require one eligible reset button",
+                "Require a matching email",
+                "One eligible Reset for free button",
               ],
             },
             {
@@ -408,7 +418,7 @@ export const CLAUDE_RESET_DIAGRAM_SPEC: DiagramSpec = {
               badge: "Key",
               title: "Record before clicking",
               lines: [
-                "Lock and write the request key",
+                "Save the window key under lock",
                 "Skip a key already recorded",
               ],
             },
@@ -424,17 +434,17 @@ export const CLAUDE_RESET_DIAGRAM_SPEC: DiagramSpec = {
           id: "step-reprobe",
           eyebrow: "03 · Result",
           title: "Check quota again",
-          subtitle: "A click may leave usage high",
+          subtitle: "Quota can stay unchanged",
           icon: "check",
           subcards: [
             {
               tone: "ok",
               icon: "code",
-              badge: "JSON",
-              title: "Plugin response",
+              badge: "Status",
+              title: "First click",
               lines: [
-                "A click returns submitted",
-                "Usage needs a fresh probe",
+                "A dialog may need a click",
+                "Vapor reports submitted",
               ],
             },
             {
@@ -447,6 +457,16 @@ export const CLAUDE_RESET_DIAGRAM_SPEC: DiagramSpec = {
                 "The probe can fail",
               ],
             },
+            {
+              tone: "warn",
+              icon: "sync",
+              badge: "Retry",
+              title: "Check the result",
+              lines: [
+                "Confirm your quota",
+                "The key can block a retry",
+              ],
+            },
           ],
         },
       ],
@@ -455,26 +475,26 @@ export const CLAUDE_RESET_DIAGRAM_SPEC: DiagramSpec = {
   arrows: [
     {
       from: "step-detect",
-      to: "step-plugin",
-      label: "Input",
-      sublabel: "JSON",
+      to: "step-browser",
+      label: "Built-in",
+      sublabel: "path",
       tone: "accent",
     },
     {
-      from: "step-plugin",
+      from: "step-browser",
       to: "step-reprobe",
-      label: "Result",
-      sublabel: "JSON",
+      label: "Click",
+      sublabel: "result",
       tone: "ok",
     },
   ],
   footer: {
-    eyebrow: "When the plugin skips a click",
+    eyebrow: "When the built-in path skips a click",
     items: [
-      { icon: "shield", tone: "ok", label: "Sign-in", detail: "Login page detected" },
-      { icon: "lock", tone: "accent", label: "Identity", detail: "Known emails differ" },
+      { icon: "shield", tone: "ok", label: "Profile", detail: "Sign-in needed" },
+      { icon: "lock", tone: "accent", label: "Email", detail: "Missing or different" },
       { icon: "sync", tone: "warn", label: "Offer", detail: "Missing or ambiguous" },
-      { icon: "verified", tone: "ok", label: "Request", detail: "Key already recorded" },
+      { icon: "verified", tone: "ok", label: "Journal", detail: "Key already recorded" },
     ],
   },
 };

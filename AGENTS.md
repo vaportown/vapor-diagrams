@@ -24,11 +24,11 @@ When TypeScript `tsc` is installed in the environment, also run `npx tsc --noEmi
 
 ## Review diagram claims
 
-Run [Cumulus](https://github.com/vaportown/cumulus) 0.7 or later with the five public repositories at the exact revisions in [CI](.github/workflows/ci.yml). The commands below assume sibling checkouts. Use a separate checkout if the branch beside this repository has moved.
+Run [Cumulus](https://github.com/vaportown/cumulus) 0.7 or later with the four public repositories at the exact revisions in [CI](.github/workflows/ci.yml). The commands below assume sibling checkouts. Use a separate checkout if the branch beside this repository has moved.
 
 ```sh
 set -- --repo vapor=../vapor --repo mac=../vapor-mac --repo browser=../vapor-browser \
-  --repo reset=../vapor-plugin-claude-reset --repo site=../vaportown
+  --repo site=../vaportown
 cumulus affected "$@" --since origin/main --changes-only --selectors
 cumulus candidates "$@" --uncovered
 cumulus test "$@"

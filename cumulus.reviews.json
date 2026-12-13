@@ -26,8 +26,8 @@
   "cli.credit": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Vapor 0.7.25. The Codex branch invokes the reset callback before switching. A restored response marks the limit resolved and continues the loop. The label says the credit can preserve the session.",
-    "fingerprint": "cc71df4e94bbafba371376869dffb7da6bf2a6f8d234cb45582179ef1db40110"
+    "evidence": "Vapor d63828e. In swap.rs the Codex branch calls the reset callback before switching. Restored marks the limit resolved and continues the same session. State.rs routes Codex separately. The suite link distinguishes banked Codex resets from Claude requests.",
+    "fingerprint": "2f78fc9e1e2a357f66894b2d6d6e90a5ce27a721c684649046a7426c564fa838"
   },
   "cli.inspect": {
     "assessment": "supported",
@@ -86,8 +86,8 @@
   "diagrams.catalog": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The five CATALOG_IDS and their printed titles match the README list. The CLI produced ten SVGs, one pair per ID. The catalog test compared all five IDs.",
-    "fingerprint": "f6a12cb4da26f5a0b32e5d6738afbb6da70fa4f9e68e1ed36c79266dc49fb4f6"
+    "evidence": "On Node 24.22.3 the list command matched the five README rows byte for byte, including the Claude reset title. Render-all generated ten files and only the two reset SVGs changed. The four shared specs kept their site labels in both themes and icon modes.",
+    "fingerprint": "f63cedf452ff4f7493ea540aa5d4508a49add9c6c07d3b09b5627f544a1e9d81"
   },
   "diagrams.checks": {
     "assessment": "supported",
@@ -125,35 +125,47 @@
     "evidence": "Vapor for Mac 0.14.27. The macOS package declares Sparkle. AppDelegate starts the updater and UpdateRecordingGate can defer a relaunch while recording. The labels make the relaunch conditional.",
     "fingerprint": "2a4ca35cfa780c0c54ece27a68730fa32f5d0717a36d0e582375a440848d05cf"
   },
+  "reset.identity": {
+    "assessment": "supported",
+    "date": "2026-12-13",
+    "evidence": "Vapor d63828e state.rs checks a unique local profile and passes the payer email. The offer decision and click script require a matching address. The offline provider test rejected missing or different emails and a different origin. Both themes show the matching-email requirement.",
+    "fingerprint": "afa174c77a4b2f4846d6878942698dc0c296008af90993646fb566121de36da2"
+  },
   "reset.journal": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Plugin e91a082. Both decision paths call recordAndClick. The locked journal writes a missing key and rejects a duplicate before the click. Swift journal and simulation tests passed. The labels describe a key per request.",
-    "fingerprint": "c652af9c4116c71bb60b631640958a9c5253d658bb1a6e465e33ebc1a5e3d845"
+    "evidence": "Vapor d63828e pairs the harness ID with the weekly reset timestamp or UTC day. The lock covers duplicate lookup and saving before the first click. Click failure leaves the entry. The offline repeated-window test passed and the retry warning renders in both themes.",
+    "fingerprint": "e4891195581255741de553608e94f15402e81943de016573b8a9d9a7006feba9"
   },
   "reset.offer": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Plugin e91a082. PageInspection rejects login, known email mismatches, and zero or multiple eligible controls. The Swift tests passed for eligibility and identity. The diagram qualifies the email check and the README names the required button.",
-    "fingerprint": "bde2b35877468f6bf494da244070ab08169173a8bd46f55fa432511c4c3dfc8e"
+    "evidence": "Vapor d63828e claude_reset.rs filters visible, enabled controls by exact normalized label and selects one on the usage page. Confirmation has a separate one-match check. The four provider tests passed with mock pages and transport. Both themes show the eligible button and possible dialog.",
+    "fingerprint": "6cd833d82ca61c75095f79e4b2a1e662dcddc877db0a70b05466027b1a28f03d"
   },
   "reset.request": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Vapor 0.7.25, Mac 0.14.28 build 71, plugin e91a082. AccountsSection sends the selected target from Claim reset. PoolStore checks the selection and sends the host and harness ID. The CLI accepts a harness ID. The daemon sends claim_reset and a key based on the ID and time. The plugin accepts that action for Claude. Comparing the Mac releases identified both changed ranges. Removing the selection check and losing the target each reached this diagram.",
-    "fingerprint": "5e7ea5eae9ce65c02564f4541f8192b3b5d1bf3f344496268c490c4f9c8a130c"
+    "evidence": "Vapor d63828e parses harness claim-reset and passes the ID to the person request. In Mac 7b31ad6, Claim reset and Check for reset both call claimReset(target). PoolStore checks the selection and forwards the harness and host. Both labels and the redemption warning appear in all four renders.",
+    "fingerprint": "391ea4dbd31b5e9d9e7b53e64bc1399e55ab0919a95f1f8910daccd1cdbe986b"
+  },
+  "reset.route": {
+    "assessment": "supported",
+    "date": "2026-12-13",
+    "evidence": "Vapor d63828e state.rs checks for a runnable provider plugin before the Claude browser branch. Both plugin success and error return to the caller. The native branch calls claim_claude_reset_via_browser. The visible override and the accessible description agree across both themes.",
+    "fingerprint": "5bc429adcc8b821e8cda6ac56c4dc1568ba917d4dd906f85ba7e7d53939a7ff7"
   },
   "reset.store": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Vapor 0.7.25 sends no URL override. Plugin e91a082 defaults to https://claude.ai/settings/usage and passes the UUID derived from the account ID to WKWebsiteDataStore. The Swift store ID tests passed.",
-    "fingerprint": "30702ee333e7da0dd6f3856f9fd65b59155ca7b17bb8ec66d4bf454399a99f05"
+    "evidence": "Vapor d63828e sends the harness ID to the usage tab after finding the profile in the persisted or open set. Browser ae34a5e serves these fields and opens the named WebKit store. The same HttpServer and WebKitEngine files ship at 903cde3. The offline disconnected-profile test passed.",
+    "fingerprint": "5a9d73bbb4c8527cf304eea894154fcd2970cc2fb35f4d9f3772643cfdfea9ea"
   },
   "reset.submitted": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Vapor 0.7.25 and plugin e91a082. HeadlessClaimer returns submitted after clicking. On Submitted, vapord invalidates the cache and schedules a probe with an error branch. The cards describe the probe and possible failure.",
-    "fingerprint": "c417b0e9b8ebabb5db11a173396246fbf529231249ba537d35d0d74774340263"
+    "evidence": "Vapor d63828e reports submitted after a successful first click regardless of the optional confirmation result. State.rs schedules a usage probe and logs failures. Both themes and icon modes retain the warning that quota can stay unchanged.",
+    "fingerprint": "6aea795992abb2ccd5d0bfbc9efe2bd016c97098e0d2d1ff9007ac349cd93246"
   },
   "site.links": {
     "assessment": "supported",
