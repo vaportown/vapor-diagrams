@@ -1575,11 +1575,25 @@
       "after": "won’t apply a late confirmation on a trial plan",
       "expect": ["cli.credit"]
     },
+    "review.probe-bindings": {
+      "kind": "document",
+      "path": "AGENTS.md",
+      "before": "cumulus probe README.md \"$@\"",
+      "after": "cumulus probe README.md",
+      "expect": ["review.commands"]
+    },
     "review.anchor": {
       "kind": "document",
       "path": "AGENTS.md",
-      "before": "won’t apply a late confirmation",
-      "after": "ignores late confirmations",
+      "before": "--before 'won’t apply a late confirmation'",
+      "after": "--before 'ignores late confirmations'",
+      "expect": ["review.commands"]
+    },
+    "review.probe-plan": {
+      "kind": "document",
+      "path": "AGENTS.md",
+      "before": "on a trial plan' --json",
+      "after": "on a trial plan' --summary",
       "expect": ["review.commands"]
     },
     "review.candidates": {

@@ -702,13 +702,12 @@
       "targets": [
         {"path": "AGENTS.md", "quote": "Use [Cumulus]"},
         {"path": "AGENTS.md", "quote": "To verify the passages"},
-        {"path": "AGENTS.md", "quote": "In a disposable checkout,"},
         {"path": "AGENTS.md", "quote": "When advancing a pin,"},
         {"path": "AGENTS.md", "quote": "Read `cumulus explain ID"},
         {"path": "AGENTS.md", "quote": "Run the render checks above"}
       ],
       "maxAgeDays": 180,
-      "review": "Verify the four checkout revisions against CI. Run both lookups and the local commands. Try the README edit in AGENTS.md. Compare the two reports and check the exit status of the required review."
+      "review": "Verify the four checkout revisions against CI. Run both lookups and the local commands. Run the probe in AGENTS.md. Compare its output with the same README edit on disk. Check the exit status of the required review."
     }
   }
 }
