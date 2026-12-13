@@ -22,6 +22,12 @@ npm run render-all
 
 When TypeScript `tsc` is installed in the environment, also run `npx tsc --noEmit`. When changing a built-in diagram in `src/catalog.ts` or theme tokens in `src/tokens.ts`, re-render `docs/*.svg` via `npm run render-all` and verify expected SVG diffs alongside `scripts/check-budgets.mjs` (`render_all_ms` and `max_svg_kb` in `budgets.json`).
 
+## Review diagram claims
+
+Run `cumulus check --require-reviews --repo vapor=../vapor` with a sibling checkout of the signed Vapor release pinned in CI. When updating the pin, run `cumulus affected --repo vapor=../vapor --in vapor --since <previous-tag>` against the new checkout with both tags. Follow the review in `cumulus.json` before changing the limit card or its sources.
+
+After comparing the released behavior and both SVGs, run `cumulus record cli.rotation supported --repo vapor=../vapor --evidence "<release, code paths, and rendered labels>" > review.next.json` only if the claim holds. Inspect the result before replacing `cumulus.reviews.json`. Record a new review when an input changes or the review expires.
+
 ## Writing and documentation standards (`WRITING.md` & `STYLE.md`)
 
 All coding and writing agents must read and obey synced [`WRITING.md`](WRITING.md) and [`STYLE.md`](STYLE.md) (canonical source in `vaportown/.github`) before touching any copy, `README.md`, diagram labels in `src/catalog.ts`, or CLI help and error text:

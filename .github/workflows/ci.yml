@@ -37,6 +37,9 @@ jobs:
       - name: Render all catalog diagrams & verify XML with xmllint
         run: |
           node src/cli.ts render-all --out /tmp/vapor-diagrams-out
+          for theme in dark light; do
+            cmp "docs/vapor-$theme.svg" "/tmp/vapor-diagrams-out/vapor-$theme.svg"
+          done
           if command -v xmllint >/dev/null 2>&1; then
             for f in /tmp/vapor-diagrams-out/*.svg; do
               xmllint --noout "$f"
@@ -45,3 +48,19 @@ jobs:
 
       - name: Enforce render performance & SVG size budgets
         run: node scripts/check-budgets.mjs
+
+      - name: Read the Vapor CLI sources for the limit card
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          repository: vaportown/vapor
+          ref: e2aba4d416eb5489d80436eb987b9c0382b6d16e # v0.7.24
+          persist-credentials: false
+          path: .evidence/vapor
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /crates/vapor/src/swap.rs
+            /crates/vapor-core/src/rotation.rs
+
+      - uses: vaportown/cumulus@b698067ba6b4e47f7c8be0d29ef7161b4a8dd7c2 # v0.2.0 installer
+      - name: Check diagram claims against the signed CLI release
+        run: cumulus check --require-reviews --repo vapor=.evidence/vapor

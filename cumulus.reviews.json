@@ -1,0 +1,8 @@
+{
+  "cli.rotation": {
+    "assessment": "supported",
+    "date": "2026-12-13",
+    "evidence": "vaportown/vapor v0.7.24 (e2aba4d). swap.rs recognizes Claude Code and Codex quota stops. rotation.rs withdraws a pending switch when the original advances, its quota renews, or it leaves the limit screen. Both vapor-dark.svg and vapor-light.svg show “At a limit”, “Claude Code or Codex”, and “Can switch harnesses”. The card fits in both icon modes.",
+    "fingerprint": "b29515a9489f555cfba0307396d2a504b343f2771d0b7b88a7b775c5e963d89c"
+  }
+}
