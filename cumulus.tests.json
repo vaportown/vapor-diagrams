@@ -1518,6 +1518,125 @@
       "before": "## Development",
       "after": "## Local development",
       "expect": []
+    },
+    "review.registry": {
+      "kind": "document",
+      "path": "AGENTS.md",
+      "before": "cumulus references --in vapor --registry-only",
+      "after": "cumulus references --in cli --registry-only",
+      "expect": ["review.commands"]
+    },
+    "review.lookup": {
+      "kind": "document",
+      "path": "AGENTS.md",
+      "before": "cumulus references --in vapor\n",
+      "after": "cumulus references --in vapor --summary\n",
+      "expect": ["review.commands"]
+    },
+    "review.vapor": {
+      "kind": "document",
+      "path": "AGENTS.md",
+      "before": "--repo vapor=../vapor",
+      "after": "--repo cli=../vapor",
+      "expect": ["review.commands"]
+    },
+    "review.mac": {
+      "kind": "document",
+      "path": "AGENTS.md",
+      "before": "--repo mac=../vapor-mac",
+      "after": "--repo mac=../vapor",
+      "expect": ["review.commands"]
+    },
+    "review.browser": {
+      "kind": "document",
+      "path": "AGENTS.md",
+      "before": "--repo browser=../vapor-browser",
+      "after": "--repo browser=../vapor",
+      "expect": ["review.commands"]
+    },
+    "review.site": {
+      "kind": "document",
+      "path": "AGENTS.md",
+      "before": "--repo site=../vaportown",
+      "after": "--repo site=../vapor",
+      "expect": ["review.commands"]
+    },
+    "review.local": {
+      "kind": "document",
+      "path": "AGENTS.md",
+      "before": "--since origin/main --selectors",
+      "after": "--since origin/main --changes-only --selectors",
+      "expect": ["review.commands"]
+    },
+    "review.credit": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "won’t apply a late confirmation",
+      "after": "won’t apply a late confirmation on a trial plan",
+      "expect": ["cli.credit"]
+    },
+    "review.anchor": {
+      "kind": "document",
+      "path": "AGENTS.md",
+      "before": "won’t apply a late confirmation",
+      "after": "ignores late confirmations",
+      "expect": ["review.commands"]
+    },
+    "review.candidates": {
+      "kind": "document",
+      "path": "AGENTS.md",
+      "before": "--uncovered",
+      "after": "--unknown",
+      "expect": ["review.commands"]
+    },
+    "review.test": {
+      "kind": "document",
+      "path": "AGENTS.md",
+      "before": "\ncumulus test ",
+      "after": "\ncumulus train ",
+      "expect": ["review.commands"]
+    },
+    "review.check": {
+      "kind": "document",
+      "path": "AGENTS.md",
+      "before": "\ncumulus check ",
+      "after": "\ncumulus test ",
+      "expect": ["review.commands"]
+    },
+    "review.release": {
+      "kind": "document",
+      "path": "AGENTS.md",
+      "before": "--changes-only --selectors",
+      "after": "--selectors",
+      "expect": ["review.commands"]
+    },
+    "review.heading": {
+      "kind": "document",
+      "path": "AGENTS.md",
+      "before": "## Review diagram claims",
+      "after": "## Review diagram claims locally",
+      "expect": []
+    },
+    "review.ci-binding": {
+      "path": ".github/workflows/ci.yml",
+      "before": "path: .evidence/vapor",
+      "after": "path: .evidence/vapor-source",
+      "expect": ["review.commands"],
+      "expectBroken": []
+    },
+    "review.ci-check": {
+      "path": ".github/workflows/ci.yml",
+      "before": "cumulus check --require-reviews \"$@\"",
+      "after": "cumulus check \"$@\"",
+      "expect": ["review.commands"],
+      "expectBroken": ["review.commands"]
+    },
+    "review.ci-control": {
+      "path": ".github/workflows/ci.yml",
+      "before": "name: CI\n",
+      "after": "name: Verify\n",
+      "expect": [],
+      "expectBroken": []
     }
   }
 }

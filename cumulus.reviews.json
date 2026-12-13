@@ -167,6 +167,12 @@
     "evidence": "Vapor d63828e reports submitted after a successful first click regardless of the optional confirmation result. State.rs schedules a usage probe and logs failures. Both themes and icon modes retain the warning that quota can stay unchanged.",
     "fingerprint": "6aea795992abb2ccd5d0bfbc9efe2bd016c97098e0d2d1ff9007ac349cd93246"
   },
+  "review.commands": {
+    "assessment": "supported",
+    "date": "2026-12-13",
+    "evidence": "With Vapor 9cbb130, Mac b74be10, Browser ae34a5e, and the site at 1b543bf, Cumulus 0.9.0 and 0.9.1 located the labels, ran 239 cases, and accepted the reviews. Adding “on a trial plan” in the README reopened cli.credit and failed the required review. The source filter omitted that edit.",
+    "fingerprint": "4a1e9ccac276949e7219cacff2f9bde2dda31217656832ef7ebb0e4b56aac5c2"
+  },
   "site.links": {
     "assessment": "supported",
     "date": "2026-12-13",
