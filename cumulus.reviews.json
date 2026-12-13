@@ -26,8 +26,8 @@
   "cli.credit": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Vapor d63828e. In swap.rs the Codex branch calls the reset callback before switching. Restored marks the limit resolved and continues the same session. State.rs routes Codex separately. The suite link distinguishes banked Codex resets from Claude requests.",
-    "fingerprint": "2f78fc9e1e2a357f66894b2d6d6e90a5ce27a721c684649046a7426c564fa838"
+    "evidence": "Vapor 0.7.27 (9cbb130). The session posts the Codex reset before switching harnesses. state.rs checks the enrollment revision before it applies the reply and after it saves the result. Daemon tests rejected late replies after removal, re-enrollment, or an edit during persistence. The inline reset test continued the session on Restored. Both themes and the README describe that outcome as conditional.",
+    "fingerprint": "ca20899c8b05c7012affd780443291294e4093072ad41ee064f7926381b20bec"
   },
   "cli.inspect": {
     "assessment": "supported",
@@ -74,8 +74,8 @@
   "cli.rotation": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Vapor 0.7.25 (d63828e). swap.rs reports both limit screens, waits for a ready replacement, checks input and progress, and redirects the writer before installing the new client. The rotation tests cover recovery, withdrawal, and commit. Both SVGs say a switch is possible.",
-    "fingerprint": "4b5a89d7b9a50c636a8f15265efb376550c96b38e638cf6e450e1285bc156254"
+    "evidence": "Vapor 0.7.27 (9cbb130). swap.rs saves the flushed input count and compares it with the latest read before redirecting the writer. Tests kept the original session on queued input or resumed work. A failed flush left the input pending. All seven core rotation tests passed, including the property test. The limit card, accessible description, and README describe switching as conditional.",
+    "fingerprint": "727144737b9c879531411924539b69a6a4fb1a972fda529eedd4a1e8a575a44a"
   },
   "diagrams.budgets": {
     "assessment": "supported",
@@ -146,8 +146,8 @@
   "reset.request": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Vapor d63828e parses harness claim-reset and passes the ID to the person request. In Mac 7b31ad6, Claim reset and Check for reset both call claimReset(target). PoolStore checks the selection and forwards the harness and host. Both labels and the redemption warning appear in all four renders.",
-    "fingerprint": "391ea4dbd31b5e9d9e7b53e64bc1399e55ab0919a95f1f8910daccd1cdbe986b"
+    "evidence": "Vapor 0.7.27 (9cbb130) and Vapor for Mac 0.14.31 (b74be10). Seven CLI requests to a test socket used the harness ID and sent either the person marker or the session ID. Daemon tests treated a named session as automatic and rejected the wrong host. Both Mac actions call claimReset. PoolStore verifies the selection, connection, and reply ID. VaporClient sends the host and person marker. The README and both themes match those paths.",
+    "fingerprint": "e3cddbad6c4f5f8d1554a3f22aaa8f90de0e268991deda31925a3ae025fbc9d1"
   },
   "reset.route": {
     "assessment": "supported",

@@ -5,12 +5,22 @@
     "cli.rotation": {
       "maxAgeDays": 180,
       "statement": "At a Claude Code or Codex limit, Vapor can switch harnesses in the same pane after checking the replacement and the original session.",
-      "review": "Trace limit detection, replacement readiness, the final input and progress checks, and the writer swap. Run the rotation tests, then compare the limit card and the README.",
+      "review": "Follow terminal input from the read through the flush. Compare the saved input count with the latest read before switching. Trace limit detection, replacement readiness, original session progress, and the writer swap. Run the rotation and queued input tests. Compare the card, its accessible description, and the README.",
       "sources": [
         {"repository": "vapor", "path": "crates/vapor/src/swap.rs", "range": {"start": "fn is_limit_state(cls: ScreenClassification) -> Option<&'static str> {", "end": "Some(\"Codex usage limit reached\")"}},
         {"repository": "vapor", "path": "crates/vapor/src/swap.rs", "range": {"start": "fn is_admitted_state(cls: ScreenClassification) -> bool {", "end": "| ScreenClassification::Antigravity(AntigravityState::EmptyInputBox)"}},
+        {"repository": "vapor", "path": "crates/vapor/src/swap.rs", "range": {"start": "fn observe(&self, bytes: impl AsRef<[u8]> + Into<Vec<u8>>) -> HostInput {", "end": "self.read.fetch_add(1, Ordering::SeqCst);"}},
+        {"repository": "vapor", "path": "crates/vapor/src/swap.rs", "line": "if in_tx.send(input.observe(&buf[..n])).is_err() {"},
+        {"repository": "vapor", "path": "crates/vapor/src/swap.rs", "range": {"start": "let progress = host_in", "end": "input.forward_observed(chunk);"}},
+        {"repository": "vapor", "path": "crates/vapor/src/swap.rs", "range": {"start": "if let Ok(mut writer) = target.lock()", "end": "&& writer.flush().is_ok()"}},
+        {"repository": "vapor", "path": "crates/vapor/src/swap.rs", "line": "self.input.flushed.fetch_add(1, Ordering::SeqCst);"},
+        {"repository": "vapor", "path": "crates/vapor/src/swap.rs", "range": {"start": "fn input_generation(&self) -> u64 {", "end": "self.input.read.load(Ordering::SeqCst) == observed"}},
+        {"repository": "vapor", "path": "crates/vapor/src/swap.rs", "line": "let input_at_detection = router.input_generation();"},
+        {"repository": "vapor", "path": "crates/vapor/src/swap.rs", "range": {"start": "let outcome = self.drive_rotation_effects(", "end": "input_at_detection,"}},
+        {"repository": "vapor", "path": "crates/vapor/src/swap.rs", "range": {"start": "fn output_current(&self) -> bool {", "end": "!self.eof_seen && self.reads.load(Ordering::Acquire) == self.absorbed_reads"}},
+        {"repository": "vapor", "path": "crates/vapor/src/swap.rs", "range": {"start": "fn ready_for_swap(&mut self) -> Result<bool, String> {", "end": "&& self.delivery_refusal(false, false).is_none())"}},
         {"repository": "vapor", "path": "crates/vapor/src/swap.rs", "range": {"start": "let admission = wait_for_replacement_admission(", "end": "AdmissionResult::TimedOut => RotationInput::ReplacementTimedOut {"}},
-        {"repository": "vapor", "path": "crates/vapor/src/swap.rs", "range": {"start": "let replacement_ready = match pending_pty.as_mut() {", "end": "*destination = Arc::clone(&replacement.writer);"}},
+        {"repository": "vapor", "path": "crates/vapor/src/swap.rs", "range": {"start": "let replacement_ready = match pending_pty.as_mut() {", "end": "outcome = WalkOutcome::Withdrawn;"}},
         {"repository": "vapor", "path": "crates/vapor/src/swap.rs", "range": {"start": "RotationEffect::CommitInPlaceSwap {", "end": "*active = replacement;"}},
         {"repository": "vapor", "path": "crates/vapor-core/src/rotation.rs", "range": {"start": "RotationInput::ReplacementAdmitted { .. } => {", "end": "effects.push(RotationEffect::CheckOriginalBeforeStop);"}},
         {"repository": "vapor", "path": "crates/vapor-core/src/rotation.rs", "range": {"start": "let must_withdraw = *transcript_advanced || *quota_renewed || !*still_limited;", "end": "} else if let Some(new_lease) = self.pending_lease.take() {"}},
@@ -103,15 +113,25 @@
     },
     "cli.credit": {
       "maxAgeDays": 180,
-      "statement": "At a limit, Vapor can redeem a banked Codex reset and continue the same session.",
-      "review": "Trace the Codex callback and the restored response through the retry branch in swap.rs. Compare the claim path for other providers.",
+      "statement": "At a limit, Vapor can redeem a banked Codex reset and continue the same session. Vapor applies the confirmation only to the harness enrollment that requested the reset.",
+      "review": "Trace the session callback to the native Codex request. Check the enrollment before and after the reply, including edits during persistence. Compare a restored response with a late confirmation and follow each through swap.rs.",
       "sources": [
+        {"repository": "vapor", "path": "crates/vapor/src/command.rs", "range": {"start": ".with_claim_reset_callback(move |account| {", "end": ".block_on(reset_client.claim_reset(&account.id))"}},
+        {"repository": "vapor", "path": "crates/vapor/src/client.rs", "line": "self.claim_reset_as(account_id, \"\").await"},
+        {"repository": "vapor", "path": "crates/vapor/src/client.rs", "contains": "\"/v1/accounts/{}/claim-reset{query}\",\n            encode_path_segment(&account_id.0)\n        );\n        match self.req_async(ep, \"POST\", &path, None).await {"},
         {"repository": "vapor", "path": "crates/vapor/src/swap.rs", "range": {"start": "if active.provider == ProviderKind::Codex", "end": "let resp = cb(&active.account);"}},
         {"repository": "vapor", "path": "crates/vapor/src/swap.rs", "range": {"start": "if let Some(resp) = resp", "end": "self.note_limited(&active.account);"}},
-        {"repository": "vapor", "path": "crates/vapord/src/state.rs", "line": "return self.claim_codex_reset(account, &bin, requester).await;"}
+        {"repository": "vapor", "path": "crates/vapord/src/state.rs", "range": {"start": "if account.provider == ProviderKind::Codex {", "end": ".claim_codex_reset(account, revision, &bin, requester)"}},
+        {"repository": "vapor", "path": "crates/vapord/src/state.rs", "range": {"start": "async fn codex_claim_current(", "end": "|| !vapor_core::ranking::operator_hold(&row.readiness))"}},
+        {"repository": "vapor", "path": "crates/vapord/src/state.rs", "range": {"start": "pub(crate) async fn claim_codex_reset(", "end": ".codex_claim_current(&account.id, revision, requester)"}},
+        {"repository": "vapor", "path": "crates/vapord/src/state.rs", "line": "self.finish_codex_reset(account, revision, outcome).await"},
+        {"repository": "vapor", "path": "crates/vapord/src/state.rs", "line": "if claim.status == ClaimResetStatus::Restored {"},
+        {"repository": "vapor", "path": "crates/vapord/src/state.rs", "range": {"start": "let changed = || ClaimResetResponse {", "end": "ledger.confirm_account_quota_reset(&account.id);"}},
+        {"repository": "vapor", "path": "crates/vapord/src/state.rs", "range": {"start": "if self.inner.ledger.read().await.account_revision(&account.id)", "end": "status: claim.status,"}}
       ],
       "mentions": ["Banked Codex", "Can redeem a credit", "Can keep the same"],
       "targets": [
+        {"path": "README.md", "quote": "At a Codex limit", "context": "line"},
         {"path": "README.md", "quote": "covers banked Codex", "context": "line"}
       ],
       "terms": ["banked", "reset credit"]
@@ -268,23 +288,37 @@
     },
     "reset.request": {
       "maxAgeDays": 180,
-      "statement": "The CLI accepts a harness ID. On Mac, both Claim reset and Check for reset can request redemption.",
-      "review": "Trace the CLI command and both Mac actions to the person request. Check the selected harness and host before submission. Distinguish the Mac menu action from a background offer check.",
+      "statement": "The CLI accepts a harness ID. Vapor treats a request that names a session as automatic. On Mac, both Claim reset and Check for reset can request redemption.",
+      "review": "Trace the session ID from the wrapper to the CLI. Compare the request method, harness ID, and query inside and outside a session. Trace both Mac actions to the request, including the selected harness, host, and connection. Check the account on the reply. Distinguish the menu action from a background offer check.",
       "sources": [
         {"repository": "vapor", "path": "crates/vapor/src/command.rs", "line": "\"harness\" | \"harnesses\" => parse_pool_args(iter),"},
         {"repository": "vapor", "path": "crates/vapor/src/command.rs", "range": {"start": "\"claim-reset\" | \"renew\" => {", "end": "Command::PoolClaimReset { account_id }"}},
         {"repository": "vapor", "path": "crates/vapor/src/command.rs", "line": "let resp = client.claim_reset_by_person(&AccountId(account_id)).await?;"},
+        {"repository": "vapor", "path": "crates/vapor/src/client.rs", "range": {"start": "pub async fn claim_reset_by_person(", "end": "self.claim_reset_as(account_id, &person_claim_query(session))"}},
+        {"repository": "vapor", "path": "crates/vapor/src/client.rs", "range": {"start": "fn person_claim_query(session: Option<&str>) -> String {", "end": "None => \"?by=person\".to_string(),"}},
+        {"repository": "vapor", "path": "crates/vapor/src/swap.rs", "line": "cmd.env(SESSION_ID_ENV, &session_id.0);"},
+        {"repository": "vapor", "path": "crates/vapor/src/swap.rs", "line": "pub(crate) const SESSION_ID_ENV: &str = \"VAPOR_SESSION_ID\";"},
+        {"repository": "vapor", "path": "crates/vapor/src/client.rs", "contains": "\"/v1/accounts/{}/claim-reset{query}\",\n            encode_path_segment(&account_id.0)\n        );\n        match self.req_async(ep, \"POST\", &path, None).await {"},
+        {"repository": "vapor", "path": "crates/vapord/src/http.rs", "range": {"start": "\"host_id\" | \"hostId\" if command.host_id.is_none() => command.host_id = Some(value),", "end": "return Err(StatusCode::PRECONDITION_FAILED);"}},
+        {"repository": "vapor", "path": "crates/vapord/src/http.rs", "range": {"start": "fn claim_requester(by: Option<&str>, names_a_session: bool) -> ClaimRequester {", "end": ".claim_reset(&AccountId(id), requester)"}},
+        {"repository": "mac", "path": "Sources/VaporApp/AccountsSection.swift", "line": "} else if account.usage?.earnedResetAvailable == true {"},
         {"repository": "mac", "path": "Sources/VaporApp/AccountsSection.swift", "range": {"start": "Button(\"Claim reset\") {", "end": "} else if detailed, hasUsage {"}},
+        {"repository": "mac", "path": "Sources/VaporApp/AccountsSection.swift", "range": {"start": "let isWeeklyExhausted = (account.usage?.weekly?.used ?? 0) >= 9_800", "end": "target.isLocal {"}},
         {"repository": "mac", "path": "Sources/VaporApp/AccountsSection.swift", "range": {"start": "if isWeeklyExhausted && account.usage?.earnedResetAvailable != true {", "end": "} else if account.provider == .claude,"}},
         {"repository": "mac", "path": "Sources/VaporApp/AccountsSection.swift", "line": "title: \"Check for reset\","},
-        {"repository": "mac", "path": "Sources/VaporApp/PoolStore.swift", "range": {"start": "func claimReset(_ target: AccountActionTarget, via peer: AccountActionTarget? = nil) async {", "end": "var resp = try await targetClient.claimReset(accountId: accountId, hostId: targetHostId, requester: .person)"}}
+        {"repository": "mac", "path": "Sources/VaporApp/PoolStore.swift", "range": {"start": "func current(in state: PoolState, mode: RelayConnectionMode) -> Bool {", "end": "return peer.matches(sibling.account) && SessionIdentity.same(peer.hostID, sibling.host.hostId)"}},
+        {"repository": "mac", "path": "Sources/VaporApp/PoolStore.swift", "range": {"start": "func harnessReplyCheck(_ selection: HarnessSelection?) -> @MainActor () -> Bool {", "end": "return selection?.current(in: self.state, mode: mode) ?? true"}},
+        {"repository": "mac", "path": "Sources/VaporApp/PoolStore.swift", "range": {"start": "func claimReset(_ target: AccountActionTarget, via peer: AccountActionTarget? = nil) async {", "end": "guard SessionIdentity.same(resp.accountId, accountId) else { throw VaporClientError.invalidResponse }"}},
+        {"repository": "mac", "path": "Sources/VaporMacCore/VaporClient.swift", "line": "let request = try buildClaimResetRequest(accountId: accountId, hostId: hostId, requester: requester)"},
+        {"repository": "mac", "path": "Sources/VaporMacCore/VaporClient.swift", "range": {"start": "public func buildClaimResetRequest(accountId: String, hostId: String? = nil,", "end": "return try buildRequest(method: \"POST\", path: path, queryItems: hostQuery(hostId) + mark)"}}
       ],
       "mentions": [
-        "title: \"Claude reset\"", "From the CLI or Mac", "vapor harness claim-reset",
+        "title: \"Claude reset\"", "From the CLI or Mac", "\"vapor harness claim-reset\"",
         "Pass the harness ID", "Both can redeem", "\"Claim reset\"",
         "\"Check for reset\""
       ],
       "targets": [
+        {"path": "README.md", "quote": "outside a Vapor session", "context": "line"},
         {"path": "README.md", "quote": "A runnable `claim_reset:claude` plugin", "context": "line"},
         {"path": "README.md", "quote": "covers banked Codex", "context": "line"}
       ],
