@@ -36,6 +36,7 @@ When TypeScript `tsc` is installed in the environment, also run `npx tsc --noEmi
 
 Use [Cumulus](https://github.com/vaportown/cumulus) 0.9 or later to find the diagrams that a release might affect. Choose `vapor`, `mac`, `browser`, or `site`. The first command reads only the [registry](cumulus.json). The second locates labels and README passages. Neither needs a checkout of the upstream repository.
 
+<!-- watch[review.commands] -->
 ```sh
 cumulus references --in vapor --registry-only
 cumulus references --in vapor
@@ -43,14 +44,17 @@ cumulus references --in vapor
 
 To verify the passages, use all four public repositories at the exact revisions in [CI](.github/workflows/ci.yml). The commands below assume sibling checkouts. Use a separate checkout if the branch beside this repository has moved.
 
+<!-- watch[review.commands] -->
 ```sh
 set -- --repo vapor=../vapor --repo mac=../vapor-mac --repo browser=../vapor-browser \
   --repo site=../vaportown
-cumulus affected "$@" --since origin/main --changes-only --selectors
+cumulus affected "$@" --since origin/main --selectors
 cumulus candidates "$@" --uncovered
 cumulus test "$@"
 cumulus check "$@" --require-reviews
 ```
+
+In a disposable checkout, add ` on a trial plan` after `won’t apply a late confirmation` in `README.md`. Rerun the block above. Expect `affected` to list `cli.credit`. The test cases pass, but the required review fails.
 
 When advancing a pin, use a checkout with both revisions. Run `cumulus affected "$@" --in vapor --since PREVIOUS_SHA --changes-only --selectors` with the corresponding name and previous commit. Keep the sparse file list in CI in sync with the registry.
 

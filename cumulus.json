@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "documents": ["src/catalog.ts", "README.md"],
+  "documents": ["AGENTS.md", "src/catalog.ts", "README.md"],
   "claims": {
     "cli.rotation": {
       "maxAgeDays": 180,
@@ -693,6 +693,22 @@
         {"path": "README.md", "quote": "node scripts/check-budgets.mjs", "context": "line"}
       ],
       "terms": ["clippedLabels", "KiB", " ms"]
+    },
+    "review.commands": {
+      "statement": "The diagram checks read four sibling checkouts. The local report includes README edits. The release comparison lists claims whose selected sources changed.",
+      "sources": [
+        {"path": ".github/workflows/ci.yml", "range": {"start": "- name: Read vapor sources", "end": "cumulus check --require-reviews \"$@\""}}
+      ],
+      "targets": [
+        {"path": "AGENTS.md", "quote": "Use [Cumulus]"},
+        {"path": "AGENTS.md", "quote": "To verify the passages"},
+        {"path": "AGENTS.md", "quote": "In a disposable checkout,"},
+        {"path": "AGENTS.md", "quote": "When advancing a pin,"},
+        {"path": "AGENTS.md", "quote": "Read `cumulus explain ID"},
+        {"path": "AGENTS.md", "quote": "Run the render checks above"}
+      ],
+      "maxAgeDays": 180,
+      "review": "Verify the four checkout revisions against CI. Run both lookups and the local commands. Try the README edit in AGENTS.md. Compare the two reports and check the exit status of the required review."
     }
   }
 }
