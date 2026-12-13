@@ -116,6 +116,10 @@ const clipped = clippedLabels(DIAGRAM_CATALOG.vapor, { iconMode: "vector" });
 | `claude-reset` | The built-in [Claude reset](https://vapor.town/docs/reset-claiming) uses Vapor Browser. Vapor requires a matching email and a single eligible `Reset for free` button. It records the key before clicking. |
 | `vaportown-auth` | [vapor.town](https://vapor.town) accepts passkeys and emailed links for web sign-in and stores sessions in Cloudflare D1. |
 
+At a Codex limit, Vapor can redeem a banked reset before switching harnesses. If the reset restores quota, you can continue the same session. If you remove the harness and enroll it again, Vapor won’t apply a late confirmation to the new enrollment.
+
+Run `vapor harness claim-reset <harness-id>` outside a Vapor session to request a reset yourself. Vapor treats a request that names a session as automatic.
+
 A runnable `claim_reset:claude` plugin takes precedence over the built-in path. On Mac, both **Claim reset** and **Check for reset** can redeem an offer.
 
 On the built-in path, Vapor pairs the harness ID with the weekly reset time, or the UTC day if that time is missing. A failed click can leave that key in the local journal. A `submitted` response means the first click succeeded. Check usage to confirm that quota returned.

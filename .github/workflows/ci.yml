@@ -51,7 +51,7 @@ jobs:
         uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
         with:
           repository: vaportown/vapor
-          ref: d63828efe319155aba84067c7980eb61b1ca7a77 # v0.7.25
+          ref: 9cbb13009e993aa45f2cbc340020394d8640a28d # v0.7.27
           persist-credentials: false
           path: .evidence/vapor
           sparse-checkout-cone-mode: false
@@ -63,6 +63,7 @@ jobs:
             /crates/vapor-proto/src/lib.rs
             /crates/vapor-providers/src/browser.rs
             /crates/vapor-providers/src/claude_reset.rs
+            /crates/vapor/src/client.rs
             /crates/vapor/src/command.rs
             /crates/vapor/src/swap.rs
             /crates/vapord/src/command.rs
@@ -74,7 +75,7 @@ jobs:
         uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
         with:
           repository: vaportown/vapor-mac
-          ref: 7b31ad6339f31f18222e70416f5f8722a70e3a2a # v0.14.28
+          ref: b74be1007ca51d9194bc57c6cee8fdff68e90299 # v0.14.31
           persist-credentials: false
           path: .evidence/mac
           sparse-checkout-cone-mode: false
@@ -87,6 +88,7 @@ jobs:
             /Sources/VaporApp/UpdateRecordingGate.swift
             /Sources/VaporApp/VaporComposer.swift
             /Sources/VaporMacCore/PanelShortcut.swift
+            /Sources/VaporMacCore/VaporClient.swift
 
       - name: Read vapor-browser sources
         uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
@@ -109,7 +111,7 @@ jobs:
         uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
         with:
           repository: vaportown/vaportown
-          ref: 886427ba4cdf7ce5068059072d2837fb6915b1f7
+          ref: 1b543bfdb5ef1f979b247f4488c33fc5e42d2c7c
           persist-credentials: false
           path: .evidence/site
           sparse-checkout-cone-mode: false
@@ -125,7 +127,20 @@ jobs:
             /tests/dst/auth-dst.test.ts
             /tests/pbt/auth-pbt.test.ts
 
-      - uses: vaportown/cumulus@b884d19e71ff6d456b3a3a2b00d5d14f363adf6c # v0.7.0 installer
+      - uses: vaportown/cumulus@82e37f0fac4b3bce1fa1c36a1c11e6b2d81fcfb5 # v0.9.0
+      - name: Locate diagram labels by upstream repository
+        shell: bash
+        run: |
+          check_passages() {
+            cumulus references --in "$1" --summary --json |
+              jq -e --argjson expected "$2" '
+                map(select(.occurrenceCount > 0) | .id) as $found |
+                ($expected - $found) == []'
+          }
+          check_passages vapor '["cli.rotation", "cli.credit", "reset.request", "reset.store"]'
+          check_passages mac '["mac.shortcuts", "reset.request"]'
+          check_passages browser '["browser.profiles", "reset.store"]'
+          check_passages site '["site.passkeys"]'
       - name: Test source and passage edits and verify diagram reviews
         run: |
           set -- --repo vapor=.evidence/vapor --repo mac=.evidence/mac \

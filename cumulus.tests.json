@@ -141,9 +141,141 @@
     },
     "rotation.input": {
       "repository": "vapor", "path": "crates/vapor/src/swap.rs",
-      "before": "&& router.input_generation() == evidence.input_at_detection",
-      "after": "&& router.input_generation() != evidence.input_at_detection",
+      "before": "&& router.input_current(evidence.input_at_detection)",
+      "after": "&& router.input_generation() == evidence.input_at_detection",
       "expect": ["cli.rotation"]
+    },
+    "rotation.observe": {
+      "repository": "vapor", "path": "crates/vapor/src/swap.rs",
+      "before": "self.read.fetch_add(1, Ordering::SeqCst);",
+      "after": "self.read.fetch_add(0, Ordering::SeqCst);",
+      "expect": ["cli.rotation"], "expectBroken": ["cli.rotation"]
+    },
+    "rotation.nonempty": {
+      "repository": "vapor", "path": "crates/vapor/src/swap.rs",
+      "before": "if !chunk.is_empty() {\n            self.read.fetch_add",
+      "after": "if chunk.len() > 1 {\n            self.read.fetch_add",
+      "expect": ["cli.rotation"], "expectBroken": []
+    },
+    "rotation.read-stdin": {
+      "repository": "vapor", "path": "crates/vapor/src/swap.rs",
+      "before": "in_tx.send(input.observe(&buf[..n]))",
+      "after": "in_tx.send(input.observe(&buf[..0]))",
+      "expect": ["cli.rotation"], "expectBroken": ["cli.rotation"]
+    },
+    "rotation.shared-progress": {
+      "repository": "vapor", "path": "crates/vapor/src/swap.rs",
+      "before": ".map(|input| Arc::clone(&input.progress))",
+      "after": ".map(|_input| Arc::default())",
+      "expect": ["cli.rotation"], "expectBroken": []
+    },
+    "rotation.write": {
+      "repository": "vapor", "path": "crates/vapor/src/swap.rs",
+      "before": "&& writer.write_all(bytes).is_ok()",
+      "after": "&& writer.write_all(bytes).is_err()",
+      "expect": ["cli.rotation"], "expectBroken": []
+    },
+    "rotation.flush": {
+      "repository": "vapor", "path": "crates/vapor/src/swap.rs",
+      "before": "&& writer.flush().is_ok()",
+      "after": "&& true",
+      "expect": ["cli.rotation"], "expectBroken": ["cli.rotation"]
+    },
+    "rotation.flushed": {
+      "repository": "vapor", "path": "crates/vapor/src/swap.rs",
+      "before": "self.input.flushed.fetch_add(1, Ordering::SeqCst);",
+      "after": "self.input.flushed.fetch_add(2, Ordering::SeqCst);",
+      "expect": ["cli.rotation"], "expectBroken": ["cli.rotation"]
+    },
+    "rotation.generation": {
+      "repository": "vapor", "path": "crates/vapor/src/swap.rs",
+      "before": "self.input.flushed.load(Ordering::SeqCst)",
+      "after": "self.input.read.load(Ordering::SeqCst)",
+      "expect": ["cli.rotation"], "expectBroken": []
+    },
+    "rotation.pending-input": {
+      "repository": "vapor", "path": "crates/vapor/src/swap.rs",
+      "before": "self.input.read.load(Ordering::SeqCst) == observed",
+      "after": "self.input.flushed.load(Ordering::SeqCst) == observed",
+      "expect": ["cli.rotation"], "expectBroken": ["cli.rotation"]
+    },
+    "rotation.snapshot": {
+      "repository": "vapor", "path": "crates/vapor/src/swap.rs",
+      "before": "let input_at_detection = router.input_generation();",
+      "after": "let input_at_detection = 0;",
+      "expect": ["cli.rotation"], "expectBroken": ["cli.rotation"]
+    },
+    "rotation.pass-snapshot": {
+      "repository": "vapor", "path": "crates/vapor/src/swap.rs",
+      "before": "reader: &failures,\n                        input_at_detection,",
+      "after": "reader: &failures,\n                        input_at_detection: router.input_generation(),",
+      "expect": ["cli.rotation"], "expectBroken": ["cli.rotation"]
+    },
+    "rotation.output-current": {
+      "repository": "vapor", "path": "crates/vapor/src/swap.rs",
+      "before": "self.reads.load(Ordering::Acquire) == self.absorbed_reads",
+      "after": "true",
+      "expect": ["cli.rotation"], "expectBroken": ["cli.rotation"]
+    },
+    "rotation.drain": {
+      "repository": "vapor", "path": "crates/vapor/src/swap.rs",
+      "before": "Ok(self.drain_before_key(&mut io::sink(), true)?",
+      "after": "Ok(true",
+      "expect": ["cli.rotation"], "expectBroken": []
+    },
+    "rotation.empty": {
+      "repository": "vapor", "path": "crates/vapor/src/swap.rs",
+      "before": "&& ScreenView::read(self).at_empty_prompt",
+      "after": "&& true",
+      "expect": ["cli.rotation"], "expectBroken": []
+    },
+    "rotation.refusal": {
+      "repository": "vapor", "path": "crates/vapor/src/swap.rs",
+      "before": "&& self.delivery_refusal(false, false).is_none())",
+      "after": "&& true)",
+      "expect": ["cli.rotation"], "expectBroken": ["cli.rotation"]
+    },
+    "rotation.withdrawal": {
+      "repository": "vapor", "path": "crates/vapor/src/swap.rs",
+      "before": "outcome = WalkOutcome::Withdrawn;",
+      "after": "outcome = WalkOutcome::Committed;",
+      "expect": ["cli.rotation"], "expectBroken": ["cli.rotation"]
+    },
+    "rotation.redirect": {
+      "repository": "vapor", "path": "crates/vapor/src/swap.rs",
+      "before": "*destination = Arc::clone(&replacement.writer);",
+      "after": "*destination = Arc::clone(&active.writer);",
+      "expect": ["cli.rotation"], "expectBroken": []
+    },
+    "rotation.old-output": {
+      "repository": "vapor", "path": "crates/vapor/src/swap.rs",
+      "before": "&& active.output_current();",
+      "after": "&& true;",
+      "expect": ["cli.rotation"], "expectBroken": []
+    },
+    "rotation.new-output": {
+      "repository": "vapor", "path": "crates/vapor/src/swap.rs",
+      "before": "&& pending_pty.as_ref().is_some_and(LivePty::output_current);",
+      "after": "&& pending_pty.is_some();",
+      "expect": ["cli.rotation"], "expectBroken": []
+    },
+    "rotation.progress": {
+      "repository": "vapor", "path": "crates/vapor/src/swap.rs",
+      "before": "&& active.native_progress == progress",
+      "after": "&& true",
+      "expect": ["cli.rotation"], "expectBroken": []
+    },
+    "rotation.menu-counter": {
+      "repository": "vapor", "path": "crates/vapor/src/swap.rs",
+      "before": "self.input.selections_flushed.fetch_add(1, Ordering::SeqCst);",
+      "after": "self.input.selections_flushed.fetch_add(2, Ordering::SeqCst);",
+      "expect": [], "expectBroken": []
+    },
+    "rotation.menu-selection": {
+      "repository": "vapor", "path": "crates/vapor/src/swap.rs",
+      "before": "self.input.selections_read.load(Ordering::SeqCst),",
+      "after": "self.input.selections_read.load(Ordering::Relaxed),",
+      "expect": [], "expectBroken": []
     },
     "rotation.withdraw": {
       "repository": "vapor", "path": "crates/vapor-core/src/rotation.rs",
@@ -228,6 +360,42 @@
       "before": "&& resp.status == ClaimResetStatus::Restored",
       "after": "&& resp.status != ClaimResetStatus::Restored",
       "expect": ["cli.credit"]
+    },
+    "cli.reset-callback": {
+      "repository": "vapor", "path": "crates/vapor/src/command.rs",
+      "before": ".block_on(reset_client.claim_reset(&account.id))",
+      "after": ".block_on(reset_client.claim_reset_by_person(&account.id))",
+      "expect": ["cli.credit"], "expectBroken": ["cli.credit"]
+    },
+    "cli.reset-enrollment": {
+      "repository": "vapor", "path": "crates/vapord/src/state.rs",
+      "before": ".claim_codex_reset(account, revision, &bin, requester)",
+      "after": ".claim_codex_reset(account, 0, &bin, requester)",
+      "expect": ["cli.credit"], "expectBroken": ["cli.credit"]
+    },
+    "cli.reset-late-reply": {
+      "repository": "vapor", "path": "crates/vapord/src/state.rs",
+      "before": "if ledger.account_revision(&account.id) != Some(revision) {",
+      "after": "if ledger.account_revision(&account.id).is_none() {",
+      "expect": ["cli.credit"], "expectBroken": []
+    },
+    "cli.reset-host": {
+      "repository": "vapor", "path": "crates/vapord/src/state.rs",
+      "before": "&& vapor_providers::host_identity::local_enrollment(",
+      "after": "&& !vapor_providers::host_identity::local_enrollment(",
+      "expect": ["cli.credit"], "expectBroken": []
+    },
+    "cli.reset-persist": {
+      "repository": "vapor", "path": "crates/vapord/src/state.rs",
+      "before": "!= Some(committed)",
+      "after": "== Some(committed)",
+      "expect": ["cli.credit"], "expectBroken": []
+    },
+    "cli.reset-control": {
+      "repository": "vapor", "path": "crates/vapord/src/state.rs",
+      "before": "Refresh usage without claiming another reset.",
+      "after": "Refresh usage before trying again.",
+      "expect": [], "expectBroken": []
     },
     "cli.action": {
       "repository": "vapor", "path": "crates/vapord/src/state.rs",
@@ -363,8 +531,92 @@
     },
     "reset.current": {
       "repository": "mac", "path": "Sources/VaporApp/PoolStore.swift",
-      "before": "guard !Task.isCancelled, selection?.current(in: state, mode: connectionMode) != false else { return }",
-      "after": "guard !Task.isCancelled else { return }",
+      "before": "return selection?.current(in: self.state, mode: mode) ?? true",
+      "after": "return true",
+      "expect": ["reset.request"], "expectBroken": ["reset.request"]
+    },
+    "reset.child-id": {
+      "repository": "vapor", "path": "crates/vapor/src/swap.rs",
+      "before": "cmd.env(SESSION_ID_ENV, &session_id.0);",
+      "after": "cmd.env(SESSION_ID_ENV, \"\");",
+      "expect": ["reset.request"], "expectBroken": ["reset.request"]
+    },
+    "reset.variable": {
+      "repository": "vapor", "path": "crates/vapor/src/swap.rs",
+      "before": "pub(crate) const SESSION_ID_ENV: &str = \"VAPOR_SESSION_ID\";",
+      "after": "pub(crate) const SESSION_ID_ENV: &str = \"SESSION_ID\";",
+      "expect": ["reset.request"], "expectBroken": ["reset.request"]
+    },
+    "reset.account": {
+      "repository": "vapor", "path": "crates/vapor/src/client.rs",
+      "before": "\"/v1/accounts/{}/claim-reset{query}\",\n            encode_path_segment(&account_id.0)",
+      "after": "\"/v1/accounts/{}/claim-reset{query}\",\n            \"default\"",
+      "expect": ["cli.credit", "reset.request"], "expectBroken": ["cli.credit", "reset.request"]
+    },
+    "reset.method": {
+      "repository": "vapor", "path": "crates/vapor/src/client.rs",
+      "before": "\"/v1/accounts/{}/claim-reset{query}\",\n            encode_path_segment(&account_id.0)\n        );\n        match self.req_async(ep, \"POST\"",
+      "after": "\"/v1/accounts/{}/claim-reset{query}\",\n            encode_path_segment(&account_id.0)\n        );\n        match self.req_async(ep, \"GET\"",
+      "expect": ["cli.credit", "reset.request"], "expectBroken": ["cli.credit", "reset.request"]
+    },
+    "reset.sync": {
+      "repository": "vapor", "path": "crates/vapor/src/client.rs",
+      "before": "\"/v1/accounts/{}/claim-reset\",",
+      "after": "\"/v1/accounts/{}/v2/claim-reset\",",
+      "expect": [], "expectBroken": []
+    },
+    "reset.session": {
+      "repository": "vapor", "path": "crates/vapor/src/client.rs",
+      "before": "Some(session) => format!(\"?session={}\", encode_path_segment(session)),",
+      "after": "Some(_) => \"?by=person\".to_string(),",
+      "expect": ["reset.request"], "expectBroken": []
+    },
+    "reset.attribution": {
+      "repository": "vapor", "path": "crates/vapord/src/http.rs",
+      "before": "if by == Some(\"person\") && !names_a_session {",
+      "after": "if by == Some(\"person\") || names_a_session {",
+      "expect": ["reset.request"], "expectBroken": []
+    },
+    "reset.addressed-host": {
+      "repository": "vapor", "path": "crates/vapord/src/http.rs",
+      "before": "if *host != state.host_id().0 {",
+      "after": "if *host == state.host_id().0 {",
+      "expect": ["reset.request"], "expectBroken": []
+    },
+    "reset.mac-query": {
+      "repository": "mac", "path": "Sources/VaporMacCore/VaporClient.swift",
+      "before": "let mark = requester == .person ?",
+      "after": "let mark = requester == .unattended ?",
+      "expect": ["reset.request"], "expectBroken": []
+    },
+    "reset.connection-generation": {
+      "repository": "mac", "path": "Sources/VaporApp/PoolStore.swift",
+      "before": "self.connectionGeneration == generation,",
+      "after": "self.connectionGeneration >= generation,",
+      "expect": ["reset.request"], "expectBroken": []
+    },
+    "reset.reply": {
+      "repository": "mac", "path": "Sources/VaporApp/PoolStore.swift",
+      "before": "guard SessionIdentity.same(resp.accountId, accountId) else { throw VaporClientError.invalidResponse }",
+      "after": "",
+      "expect": ["reset.request"], "expectBroken": ["reset.request"]
+    },
+    "reset.control": {
+      "repository": "mac", "path": "Sources/VaporApp/PoolStore.swift",
+      "before": "Sign in to Claude in Vapor Browser, then retry.",
+      "after": "Sign in to Claude and retry.",
+      "expect": [], "expectBroken": []
+    },
+    "reset.local": {
+      "repository": "mac", "path": "Sources/VaporApp/AccountsSection.swift",
+      "before": "target.isLocal {",
+      "after": "!target.isLocal {",
+      "expect": ["reset.request"], "expectBroken": ["reset.request"]
+    },
+    "reset.requester": {
+      "repository": "mac", "path": "Sources/VaporApp/PoolStore.swift",
+      "before": "var resp = try await targetClient.claimReset(accountId: accountId, hostId: targetHostId, requester: .person)",
+      "after": "var resp = try await targetClient.claimReset(accountId: accountId, hostId: targetHostId, requester: .unattended)",
       "expect": ["reset.request"], "expectBroken": []
     },
     "reset.target": {
@@ -801,6 +1053,18 @@
       "expect": [
         "cli.credit"
       ]
+    },
+    "doc.credit-late": {
+      "kind": "document", "path": "README.md",
+      "before": "won’t apply a late confirmation",
+      "after": "will apply a late confirmation",
+      "expect": ["cli.credit"]
+    },
+    "doc.session-request": {
+      "kind": "document", "path": "README.md",
+      "before": "a request that names a session as automatic",
+      "after": "a request that names a session as manual",
+      "expect": ["reset.request"]
     },
     "doc.actions": {
       "kind": "document",
