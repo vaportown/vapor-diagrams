@@ -37,9 +37,7 @@ jobs:
       - name: Render all catalog diagrams & verify XML with xmllint
         run: |
           node src/cli.ts render-all --out /tmp/vapor-diagrams-out
-          for theme in dark light; do
-            cmp "docs/vapor-$theme.svg" "/tmp/vapor-diagrams-out/vapor-$theme.svg"
-          done
+          diff -r docs /tmp/vapor-diagrams-out
           if command -v xmllint >/dev/null 2>&1; then
             for f in /tmp/vapor-diagrams-out/*.svg; do
               xmllint --noout "$f"
@@ -49,18 +47,88 @@ jobs:
       - name: Enforce render performance & SVG size budgets
         run: node scripts/check-budgets.mjs
 
-      - name: Read the Vapor CLI sources for the limit card
+      - name: Read vapor sources
         uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
         with:
           repository: vaportown/vapor
-          ref: e2aba4d416eb5489d80436eb987b9c0382b6d16e # v0.7.24
+          ref: d63828efe319155aba84067c7980eb61b1ca7a77 # v0.7.25
           persist-credentials: false
           path: .evidence/vapor
           sparse-checkout-cone-mode: false
           sparse-checkout: |
-            /crates/vapor/src/swap.rs
+            /crates/vapor-core/src/dispatch.rs
+            /crates/vapor-core/src/lease.rs
+            /crates/vapor-core/src/ranking.rs
             /crates/vapor-core/src/rotation.rs
+            /crates/vapor-proto/src/lib.rs
+            /crates/vapor-providers/src/browser.rs
+            /crates/vapor-providers/src/claude_reset.rs
+            /crates/vapor/src/command.rs
+            /crates/vapor/src/swap.rs
+            /crates/vapord/src/command.rs
+            /crates/vapord/src/http.rs
+            /crates/vapord/src/probe.rs
+            /crates/vapord/src/state.rs
 
-      - uses: vaportown/cumulus@b698067ba6b4e47f7c8be0d29ef7161b4a8dd7c2 # v0.2.0 installer
-      - name: Check diagram claims against the signed CLI release
-        run: cumulus check --require-reviews --repo vapor=.evidence/vapor
+      - name: Read vapor-mac sources
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          repository: vaportown/vapor-mac
+          ref: 7b31ad6339f31f18222e70416f5f8722a70e3a2a # v0.14.28
+          persist-credentials: false
+          path: .evidence/mac
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /Package.swift
+            /Sources/VaporApp/AccountsSection.swift
+            /Sources/VaporApp/AppDelegate.swift
+            /Sources/VaporApp/PanelShortcutController.swift
+            /Sources/VaporApp/PoolStore.swift
+            /Sources/VaporApp/UpdateRecordingGate.swift
+            /Sources/VaporApp/VaporComposer.swift
+            /Sources/VaporMacCore/PanelShortcut.swift
+
+      - name: Read vapor-browser sources
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          repository: vaportown/vapor-browser
+          ref: ae34a5edcde0bb987760093d2ea5f7178225b3a3 # v0.9.2
+          persist-credentials: false
+          path: .evidence/browser
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /Sources/VaporBrowser/HttpServer.swift
+            /Sources/VaporBrowser/McpStdio.swift
+            /Sources/VaporBrowser/WebKitEngine.swift
+            /Sources/VaporBrowser/main.swift
+            /Sources/VaporBrowserCore/SessionState.swift
+            /Sources/VaporBrowserCore/StoreId.swift
+            /Sources/VaporBrowserUI/HandoffFooter.swift
+
+      - name: Read vaportown sources
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          repository: vaportown/vaportown
+          ref: 886427ba4cdf7ce5068059072d2837fb6915b1f7
+          persist-credentials: false
+          path: .evidence/site
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /apps/web/src/worker.ts
+            /packages/adapters/src/cf-email.ts
+            /packages/adapters/src/d1-auth-store.ts
+            /packages/db/src/schema/auth.ts
+            /packages/domain/src/auth-service.ts
+            /packages/domain/src/webauthn.ts
+            /specs/lean/VaporTown/Auth.lean
+            /specs/tla/AuthProtocol.tla
+            /tests/dst/auth-dst.test.ts
+            /tests/pbt/auth-pbt.test.ts
+
+      - uses: vaportown/cumulus@b884d19e71ff6d456b3a3a2b00d5d14f363adf6c # v0.7.0 installer
+      - name: Test source and passage edits and verify diagram reviews
+        run: |
+          set -- --repo vapor=.evidence/vapor --repo mac=.evidence/mac \
+            --repo browser=.evidence/browser --repo site=.evidence/site
+          cumulus test "$@"
+          cumulus check --require-reviews "$@"

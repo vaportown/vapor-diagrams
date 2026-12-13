@@ -1,33 +1,664 @@
 {
   "version": 1,
-  "documents": ["src/catalog.ts"],
+  "documents": ["src/catalog.ts", "README.md"],
   "claims": {
     "cli.rotation": {
       "maxAgeDays": 180,
-      "statement": "At a Claude Code or Codex usage limit, Vapor can switch harnesses in the same pane if a replacement is ready and the original has not resumed.",
-      "review": "Compare the quota screens in swap.rs with the limit card. Trace a ready replacement and an original that resumes in rotation.rs. Render both themes and check the labels in the two icon modes.",
+      "statement": "At a Claude Code or Codex limit, Vapor can switch harnesses in the same pane after checking the replacement and the original session.",
+      "review": "Trace limit detection, replacement readiness, the final input and progress checks, and the writer swap. Run the rotation tests, then compare the limit card and the README.",
       "sources": [
-        {
-          "repository": "vapor",
-          "path": "crates/vapor/src/swap.rs",
-          "line": "ScreenClassification::ClaudeCode(ClaudeCodeState::LimitDialog) => {"
-        },
-        {
-          "repository": "vapor",
-          "path": "crates/vapor/src/swap.rs",
-          "line": "ScreenClassification::Codex(CodexState::UsageLimitRefusal) => {"
-        },
-        {
-          "repository": "vapor",
-          "path": "crates/vapor-core/src/rotation.rs",
-          "line": "let must_withdraw = *transcript_advanced || *quota_renewed || !*still_limited;"
-        }
+        {"repository": "vapor", "path": "crates/vapor/src/swap.rs", "range": {"start": "fn is_limit_state(cls: ScreenClassification) -> Option<&'static str> {", "end": "Some(\"Codex usage limit reached\")"}},
+        {"repository": "vapor", "path": "crates/vapor/src/swap.rs", "range": {"start": "fn is_admitted_state(cls: ScreenClassification) -> bool {", "end": "| ScreenClassification::Antigravity(AntigravityState::EmptyInputBox)"}},
+        {"repository": "vapor", "path": "crates/vapor/src/swap.rs", "range": {"start": "let admission = wait_for_replacement_admission(", "end": "AdmissionResult::TimedOut => RotationInput::ReplacementTimedOut {"}},
+        {"repository": "vapor", "path": "crates/vapor/src/swap.rs", "range": {"start": "let replacement_ready = match pending_pty.as_mut() {", "end": "*destination = Arc::clone(&replacement.writer);"}},
+        {"repository": "vapor", "path": "crates/vapor/src/swap.rs", "range": {"start": "RotationEffect::CommitInPlaceSwap {", "end": "*active = replacement;"}},
+        {"repository": "vapor", "path": "crates/vapor-core/src/rotation.rs", "range": {"start": "RotationInput::ReplacementAdmitted { .. } => {", "end": "effects.push(RotationEffect::CheckOriginalBeforeStop);"}},
+        {"repository": "vapor", "path": "crates/vapor-core/src/rotation.rs", "range": {"start": "let must_withdraw = *transcript_advanced || *quota_renewed || !*still_limited;", "end": "} else if let Some(new_lease) = self.pending_lease.take() {"}},
+        {"repository": "vapor", "path": "crates/vapor-core/src/rotation.rs", "line": "effects.push(RotationEffect::CommitInPlaceSwap {"}
+      ],
+      "mentions": ["with vapord and can switch"],
+      "targets": [
+        {"path": "src/catalog.ts", "quote": "At a limit"},
+        {"path": "src/catalog.ts", "quote": "\"Claude Code or Codex"},
+        {"path": "src/catalog.ts", "quote": "Can switch harnesses"},
+        {"path": "README.md", "quote": "| `vapor` |", "context": "line"},
+        {"path": "README.md", "quote": "can switch harnesses when", "context": "line"}
+      ],
+      "terms": ["usage limit", "switch harnesses", "same pane"]
+    },
+    "cli.launch": {
+      "maxAgeDays": 180,
+      "statement": "The provider commands run Claude Code, Codex, and Antigravity in a terminal. A standalone session can run without Rex.",
+      "review": "Follow the command parser into the session runner. Check the provider on each branch and how the wrapper handles status queries outside Rex.",
+      "sources": [
+        {"repository": "vapor", "path": "crates/vapor/src/command.rs", "range": {"start": "\"claude\" => Ok(Command::RunProvider {", "end": "\"agy\" | \"antigravity\" => Ok(Command::RunProvider {"}},
+        {"repository": "vapor", "path": "crates/vapor/src/command.rs", "contains": "\"agy\" | \"antigravity\" => Ok(Command::RunProvider {\n            provider: ProviderKind::Antigravity,"},
+        {"repository": "vapor", "path": "crates/vapor/src/command.rs", "line": "run_session_command(provider, task_id, extra_args, SessionLaunch::Provider).await"},
+        {"repository": "vapor", "path": "crates/vapor/src/command.rs", "range": {"start": "let mut config = RunnerConfig::new(provider, cwd.to_string_lossy().into_owned());", "end": "config.pin_initial_provider = task_id.is_none();"}},
+        {"repository": "vapor", "path": "crates/vapor/src/command.rs", "line": "config.answer_status_query = !rex_env.is_inside_rex();"}
+      ],
+      "mentions": [
+        "vapor claude", "vapor codex", "vapor agy", "in your terminal", "Run an enrolled harness",
+        "Rex is optional", "without Rex", "in your own terminal"
+      ],
+      "terms": ["vapor run", "standalone session"]
+    },
+    "cli.inspect": {
+      "maxAgeDays": 180,
+      "statement": "The CLI lists harnesses and sessions, opens the terminal workspace, and checks the setup.",
+      "review": "Compare the four footer commands and parser with vapor --help on a disposable installation.",
+      "sources": [
+        {"repository": "vapor", "path": "crates/vapor/src/command.rs", "line": "\"tui\" => parse_tui_args(iter),"},
+        {"repository": "vapor", "path": "crates/vapor/src/command.rs", "line": "\"harness\" | \"harnesses\" => parse_pool_args(iter),"},
+        {"repository": "vapor", "path": "crates/vapor/src/command.rs", "range": {"start": "\"sessions\" | \"session\" => match iter.next().as_deref() {", "end": "None => Ok(Command::Tasks),"}},
+        {"repository": "vapor", "path": "crates/vapor/src/command.rs", "line": "\"doctor\" => parse_doctor_args(iter),"},
+        {"repository": "vapor", "path": "crates/vapor/src/command.rs", "line": "\"ls\" | \"list\" => Ok(Command::PoolLs),"}
+      ],
+      "mentions": ["vapor harness ls", "vapor sessions", "vapor tui", "vapor doctor"],
+      "terms": ["vapor harness status"]
+    },
+    "cli.ranking": {
+      "maxAgeDays": 180,
+      "statement": "Vapor uses remaining quota, time to reset, and session load to rank harnesses. A held harness is ineligible.",
+      "review": "Run ranking and lease tests. Follow the ranking and eligibility filters that run before lease creation. Compare the routing cards in both diagrams.",
+      "sources": [
+        {"repository": "vapor", "path": "crates/vapor-core/src/ranking.rs", "range": {"start": "pub struct RankKey {", "end": "pub account_id: AccountId,"}},
+        {"repository": "vapor", "path": "crates/vapor-core/src/ranking.rs", "range": {"start": "pub fn rank_accounts<'a>(accounts: &'a [AccountRecord], now_secs: u64) -> Vec<&'a AccountRecord> {", "end": "keyed.into_iter().map(|(_, acc)| acc).collect()"}},
+        {"repository": "vapor", "path": "crates/vapor-core/src/ranking.rs", "range": {"start": "fn project_window(", "end": "(bucket, score, remaining_bps)"}},
+        {"repository": "vapor", "path": "crates/vapor-core/src/ranking.rs", "range": {"start": "pub fn rank_key(account: &AccountRecord, now_secs: u64) -> RankKey {", "end": "account_id: account.id.clone(),"}},
+        {"repository": "vapor", "path": "crates/vapor-core/src/ranking.rs", "range": {"start": "pub fn is_account_eligible(", "end": "!(has_queued_images && !account.supports_images)"}},
+        {"repository": "vapor", "path": "crates/vapor-core/src/lease.rs", "range": {"start": "let mut ranked = if health.is_empty() && strategy == vapor_proto::DrainStrategy::Spread {", "end": ".map(|acc| (acc.id.clone(), acc.provider, ModelTier::Standard))"}}
+      ],
+      "mentions": [
+        "Ranks harnesses", "ranks harnesses with", "Ranks by quota", "Skips held", "Harness selection",
+        "Check quota and readiness", "Skip a held"
       ],
       "targets": [
-        { "path": "src/catalog.ts", "quote": "At a limit" },
-        { "path": "src/catalog.ts", "quote": "Claude Code or Codex" },
-        { "path": "src/catalog.ts", "quote": "Can switch harnesses" }
-      ]
+        {"path": "README.md", "quote": "| `vapor` |", "context": "line"}
+      ],
+      "terms": ["headroom", "tier", "held harness"]
+    },
+    "cli.leases": {
+      "maxAgeDays": 180,
+      "statement": "The service accepts HTTP requests for leases and streams events over WebSocket. Each issued lease gets a token.",
+      "review": "Inspect the acquire route, token assignment, and events route. Verify the lease conservation tests, including expiry and release.",
+      "sources": [
+        {"repository": "vapor", "path": "crates/vapord/src/http.rs", "range": {"start": ".route(\"/v1/leases/acquire\", post(acquire_lease))", "end": ".route(\"/v1/leases/release\", post(release_lease))"}},
+        {"repository": "vapor", "path": "crates/vapord/src/http.rs", "line": ".route(\"/v1/events\", get(events_ws))"},
+        {"repository": "vapor", "path": "crates/vapor-core/src/lease.rs", "range": {"start": "let token = LeaseToken(self.next_token);", "end": "self.leases.insert(token, lease.clone());"}}
+      ],
+      "mentions": ["Streams events", "token for each lease", "WebSocket at", "HTTP for lease"],
+      "terms": ["WebSocket", "exclusive", "double-spend"]
+    },
+    "cli.listener": {
+      "maxAgeDays": 180,
+      "statement": "The default TCP address is 127.0.0.1:7845. Supplying only a Unix socket omits the TCP listener.",
+      "review": "Check --listen and --socket selection for both the default and socket-only invocations. Read the Mac diagram footer with that distinction in mind.",
+      "sources": [
+        {"repository": "vapor", "path": "crates/vapord/src/command.rs", "line": "const DEFAULT_LISTEN: &str = \"127.0.0.1:7845\";"},
+        {"repository": "vapor", "path": "crates/vapord/src/command.rs", "range": {"start": "let listen_addr = match (cfg.listen, &cfg.socket) {", "end": "(None, Some(_)) => None,"}}
+      ],
+      "mentions": ["Local listener", "127.0.0.1:7845"],
+      "terms": ["loopback", "Unix socket"]
+    },
+    "cli.credit": {
+      "maxAgeDays": 180,
+      "statement": "At a limit, Vapor can redeem a banked Codex reset and continue the same session.",
+      "review": "Trace the Codex callback and the restored response through the retry branch in swap.rs. Compare the claim path for other providers.",
+      "sources": [
+        {"repository": "vapor", "path": "crates/vapor/src/swap.rs", "range": {"start": "if active.provider == ProviderKind::Codex", "end": "let resp = cb(&active.account);"}},
+        {"repository": "vapor", "path": "crates/vapor/src/swap.rs", "range": {"start": "if let Some(resp) = resp", "end": "self.note_limited(&active.account);"}},
+        {"repository": "vapor", "path": "crates/vapord/src/state.rs", "line": "return self.claim_codex_reset(account, &bin, requester).await;"}
+      ],
+      "mentions": ["Banked Codex", "Can redeem a credit", "Can keep the same"],
+      "targets": [
+        {"path": "README.md", "quote": "covers banked Codex", "context": "line"}
+      ],
+      "terms": ["banked", "reset credit"]
+    },
+    "cli.plugins": {
+      "maxAgeDays": 180,
+      "statement": "A plugin can handle session naming, dispatch routing, or a Claude reset through a JSON action.",
+      "review": "Inspect the actual action strings and the serialized reset request. Distinguish the capability used for lookup from the action in the request.",
+      "sources": [
+        {"repository": "vapor", "path": "crates/vapord/src/state.rs", "line": "action: Cow::Borrowed(\"name_task\"),"},
+        {"repository": "vapor", "path": "crates/vapord/src/state.rs", "line": "action: \"route_dispatch\","},
+        {"repository": "vapor", "path": "crates/vapord/src/state.rs", "line": "let capability = format!(\"claim_reset:{}\", account.provider.as_str());"},
+        {"repository": "vapor", "path": "crates/vapord/src/state.rs", "line": ".invoke_action(&capability, &request)"},
+        {"repository": "vapor", "path": "crates/vapor-proto/src/lib.rs", "range": {"start": "#[serde(tag = \"action\", rename_all = \"snake_case\")]", "end": "ClaimReset {"}}
+      ],
+      "mentions": ["Examples of JSON", "Claude reset\", meta", "name_task", "route_dispatch"],
+      "terms": ["tokscale", "lifecycle plugin"]
+    },
+    "cli.placement": {
+      "maxAgeDays": 180,
+      "statement": "Rex placement uses open space in a matching tab before considering an eligible exited pane. The default cap is four.",
+      "review": "Run the placement tests with an open slot, a full tab, and a reusable pane. Check the default cap in dispatch.rs.",
+      "sources": [
+        {"repository": "vapor", "path": "crates/vapor/src/command.rs", "line": "\"dispatch\" => parse_dispatch_args(iter),"},
+        {"repository": "vapor", "path": "crates/vapor-core/src/dispatch.rs", "line": "pub const DEFAULT_MAX_PANES_PER_WINDOW: usize = 4;"},
+        {"repository": "vapor", "path": "crates/vapor-core/src/dispatch.rs", "range": {"start": "let target = find_splittable_window(session, &base_window, cap)", "end": "if let Some((window, anchor_block_id, direction, replaces_anchor)) = target {"}},
+        {"repository": "vapor", "path": "crates/vapor-core/src/dispatch.rs", "line": ".find(|w| !w.block_ids.is_empty() && w.block_ids.len() < cap)"},
+        {"repository": "vapor", "path": "crates/vapor-core/src/dispatch.rs", "line": ".filter(|slot| slot.reusable && window.block_ids.contains(&slot.block_id))"}
+      ],
+      "mentions": [
+        "Place a session", "matching tab", "Then try an exited", "Group sessions by project",
+        "Default tab limit", "New pane"
+      ],
+      "targets": [
+        {"path": "README.md", "quote": "| `vapor-mac` |", "context": "line"}
+      ],
+      "terms": ["four panes", "exited pane", "dispatches"]
+    },
+    "mac.shortcuts": {
+      "maxAgeDays": 180,
+      "statement": "By default, ⌘⇧V opens the Vapor menu. ⌘O opens the session window from that menu, and ⌘↩ submits the prompt from the composer.",
+      "review": "Check the default key and modifiers, how the global shortcut binds, and which local handlers submit the prompt and open the session window.",
+      "sources": [
+        {"repository": "mac", "path": "Sources/VaporApp/AppDelegate.swift", "line": "showPanel(source: \"hotkey\", focusPrompt: true)"},
+        {"repository": "mac", "path": "Sources/VaporApp/VaporComposer.swift", "line": "event.keyCode == 36 || event.keyCode == 76"},
+        {"repository": "mac", "path": "Sources/VaporMacCore/PanelShortcut.swift", "line": "public static let `default` = ShortcutBinding(keyCode: ShortcutKeys.v, modifiers: [.command, .shift], key: \"V\")"},
+        {"repository": "mac", "path": "Sources/VaporMacCore/PanelShortcut.swift", "line": "public static let `default` = PanelShortcutSetting.binding(.default)"},
+        {"repository": "mac", "path": "Sources/VaporMacCore/PanelShortcut.swift", "line": "public static let v: UInt32 = 0x09"},
+        {"repository": "mac", "path": "Sources/VaporApp/PanelShortcutController.swift", "range": {"start": "func start(onTrigger: @escaping @MainActor () -> Void) {", "end": "apply(state.setting, persist: false)"}},
+        {"repository": "mac", "path": "Sources/VaporApp/PanelShortcutController.swift", "line": "state.apply(setting, replace: { hotkey.rebind($0) }, clear: { _ = hotkey.rebind(nil) })"},
+        {"repository": "mac", "path": "Sources/VaporApp/VaporComposer.swift", "range": {"start": "if Self.isReturn(event) {", "end": "if isEditable { onSubmit?() }"}},
+        {"repository": "mac", "path": "Sources/VaporApp/AppDelegate.swift", "range": {"start": "panelShortcut.start { [weak self] in", "end": "self?.handleGlobalHotkey()"}},
+        {"repository": "mac", "path": "Sources/VaporApp/AppDelegate.swift", "range": {"start": "if modifiers == [.command], event.charactersIgnoringModifiers?.lowercased() == \"o\" {", "end": "self.showMainWindow()"}}
+      ],
+      "mentions": [
+        "Open the Vapor menu", "Open the composer", "Default shortcut", "Press ⌘↩", "Press ⌘O",
+        "⌘⇧V by default", "⌘O from", "⌘↩ from", "See sessions in one window"
+      ],
+      "targets": [
+        {"path": "README.md", "quote": "| `vapor-mac` |", "context": "line"},
+        {"path": "README.md", "quote": "opens the menu with", "context": "line"}
+      ],
+      "terms": ["composer", "⌘"]
+    },
+    "mac.updates": {
+      "maxAgeDays": 180,
+      "statement": "Sparkle checks for releases and can relaunch Vapor for Mac.",
+      "review": "Check whether the Mac target links Sparkle, starts its updater, and supports a relaunch after dictation.",
+      "sources": [
+        {"repository": "mac", "path": "Package.swift", "line": "dependencies.append(.package(url: \"https://github.com/sparkle-project/Sparkle\", exact: \"2.6.4\"))"},
+        {"repository": "mac", "path": "Sources/VaporApp/AppDelegate.swift", "range": {"start": "updaterController = SPUStandardUpdaterController(", "end": "startingUpdater: true,"}},
+        {"repository": "mac", "path": "Sources/VaporApp/UpdateRecordingGate.swift", "range": {"start": "func shouldPostpone(relaunch: @escaping () -> Void) -> Bool {", "end": "pendingRelaunch = relaunch"}}
+      ],
+      "mentions": ["Sparkle checks", "Updates can relaunch"],
+      "terms": ["Sparkle", "updater"]
+    },
+    "browser.mcp": {
+      "maxAgeDays": 180,
+      "statement": "By default, vapor-browser mcp forwards requests to POST /mcp. The service listens on 127.0.0.1:7846 unless configured otherwise.",
+      "review": "Check the CLI defaults, standalone exception, bridge request, and server route. Verify the default listener, including the port.",
+      "sources": [
+        {"repository": "browser", "path": "Sources/VaporBrowser/main.swift", "range": {"start": "let rawListen = flagValue(\"--listen\", in: args)", "end": "guard let parsed = parseListenAddress(rawListen) else {"}},
+        {"repository": "browser", "path": "Sources/VaporBrowser/main.swift", "range": {"start": "case \"serve\":", "end": "exit(runServe(args: subArgs))"}},
+        {"repository": "browser", "path": "Sources/VaporBrowser/main.swift", "range": {"start": "case \"mcp\":", "end": "await McpStdio.runDaemonProxy(daemonURL: daemonURL)"}},
+        {"repository": "browser", "path": "Sources/VaporBrowser/McpStdio.swift", "line": "let mcpEndpoint = baseURL.hasSuffix(\"/mcp\") ? baseURL : \"\\(baseURL)/mcp\""},
+        {"repository": "browser", "path": "Sources/VaporBrowser/McpStdio.swift", "line": "request.httpMethod = \"POST\""},
+        {"repository": "browser", "path": "Sources/VaporBrowser/HttpServer.swift", "line": "static let defaultHost = \"127.0.0.1\""},
+        {"repository": "browser", "path": "Sources/VaporBrowser/HttpServer.swift", "line": "static let defaultPort: UInt16 = 7846"},
+        {"repository": "browser", "path": "Sources/VaporBrowser/HttpServer.swift", "range": {"start": "case (\"POST\", \"/mcp\"):", "end": "case (_, \"/mcp\"):"}}
+      ],
+      "mentions": [
+        "connects MCP clients", "title: \"MCP clients\"", "WebKit and MCP", "Local process or HTTP",
+        "Standard I/O bridge", "vapor-browser mcp", "Bridges to the browser", "POST /mcp", "JSON-RPC requests",
+        "tunnel for remote", "vapor-browser serve", "Default listener at"
+      ],
+      "targets": [
+        {"path": "README.md", "quote": "| `vapor-browser` |", "context": "line"}
+      ],
+      "terms": ["7846", "MCP clients"]
+    },
+    "browser.profiles": {
+      "maxAgeDays": 180,
+      "statement": "Tabs in one named profile can share persistent WebKit data. A separate name gets its own store. An ephemeral tab gets a nonpersistent store.",
+      "review": "Trace tab allocation and profile normalization through the WebKit store cache. Compare two tabs in one profile, two names, and an ephemeral tab.",
+      "sources": [
+        {"repository": "browser", "path": "Sources/VaporBrowserCore/StoreId.swift", "range": {"start": "var hasher = Insecure.SHA1()", "end": "return UUID(uuid: bytes)"}},
+        {"repository": "browser", "path": "Sources/VaporBrowserCore/SessionState.swift", "range": {"start": "let preValidatedProfile: String?", "end": "tabProfiles[tabId] = profile"}},
+        {"repository": "browser", "path": "Sources/VaporBrowser/WebKitEngine.swift", "range": {"start": "let store: WKWebsiteDataStore", "end": "store = dataStore(for: record.profile)"}},
+        {"repository": "browser", "path": "Sources/VaporBrowser/WebKitEngine.swift", "range": {"start": "private func dataStore(for normalizedProfile: String) -> WKWebsiteDataStore {", "end": "dataStores[normalizedProfile] = store"}},
+        {"repository": "browser", "path": "Sources/VaporBrowserCore/StoreId.swift", "line": "public static let namespace = UUID(uuidString: \"7B6E3A40-9C2D-4F18-B5A1-3E8D7C6B5A49\")!"},
+        {"repository": "browser", "path": "Sources/VaporBrowserCore/StoreId.swift", "range": {"start": "public static func uuid(for accountId: String) -> UUID {", "end": "public static func uuidV5(namespace: UUID, name: String) -> UUID {"}}
+      ],
+      "mentions": [
+        "Tabs in a named", "WebKit storage", "One profile can", "Each tab has", "WKWebsiteDataStore",
+        "One store per named", "Persistent site", "Tabs share sign-ins", "Separate from work", "Ephemeral tab",
+        "Nonpersistent store", "WKWebView on macOS", "UUIDv5 per", "Separate named stores"
+      ],
+      "targets": [
+        {"path": "README.md", "quote": "| `vapor-browser` |", "context": "line"},
+        {"path": "README.md", "quote": "keeps WebKit profiles", "context": "line"}
+      ],
+      "terms": ["named profile", "WebKit", "ephemeral"]
+    },
+    "browser.snapshot": {
+      "maxAgeDays": 180,
+      "statement": "Click and type actions check the reference against the current snapshot epoch. A stale epoch fails.",
+      "review": "Follow both actions into SessionState.validateAction. Verify the stale epoch branch and the check for known references.",
+      "sources": [
+        {"repository": "browser", "path": "Sources/VaporBrowserCore/SessionState.swift", "range": {"start": "guard expectedEpoch == record.epoch else {", "end": "guard record.knownRefs.contains(canonicalRef) else {"}},
+        {"repository": "browser", "path": "Sources/VaporBrowser/WebKitEngine.swift", "range": {"start": "public func click(tabId: String, ref: String, epoch: UInt64) async throws -> BrowserActionResult {", "end": "let script = clickRefJS(ref: canonicalRef)"}},
+        {"repository": "browser", "path": "Sources/VaporBrowser/WebKitEngine.swift", "range": {"start": "public func type(", "end": "let script = typeRefJS(ref: canonicalRef, text: text, submit: submit)"}}
+      ],
+      "mentions": ["Snapshot references", "control such as @e1", "Supply its snapshot", "Stale epochs fail"],
+      "terms": ["epoch", "@e1"]
+    },
+    "browser.handoff": {
+      "maxAgeDays": 180,
+      "statement": "show --wait opens a handoff window. Choosing Return to agent ends the wait.",
+      "review": "Trace the wait flag from the CLI through window presentation and check the label on the completion button.",
+      "sources": [
+        {"repository": "browser", "path": "Sources/VaporBrowser/main.swift", "line": "let wait = hasFlag([\"--wait\"], in: args)"},
+        {"repository": "browser", "path": "Sources/VaporBrowserUI/HandoffFooter.swift", "line": "(doneButton, #selector(handleDoneClick)),"},
+        {"repository": "browser", "path": "Sources/VaporBrowserUI/HandoffFooter.swift", "line": "onDone?()"},
+        {"repository": "browser", "path": "Sources/VaporBrowser/main.swift", "line": "command: .showWindow(tabId: tabId, visible: !hide, message: message, wait: wait ? true : nil),"},
+        {"repository": "browser", "path": "Sources/VaporBrowser/WebKitEngine.swift", "range": {"start": "public func showWindowAndWait(tabId: String?, message: String?) async throws -> HandoffResult {", "end": "return await handle.waitForHandoff()"}},
+        {"repository": "browser", "path": "Sources/VaporBrowserUI/HandoffFooter.swift", "line": "doneButton = BrowserActionButton(title: \"Return to agent\", variant: .inverted)"},
+        {"repository": "browser", "path": "Sources/VaporBrowserUI/HandoffFooter.swift", "line": "doneButton.setLabel(\"Return to agent\")"}
+      ],
+      "mentions": ["Visible handoff", "show --wait opens", "Choose Return to agent"],
+      "targets": [
+        {"path": "README.md", "quote": "keeps WebKit profiles", "context": "line"}
+      ],
+      "terms": ["handoff", "Return to agent"]
+    },
+    "reset.request": {
+      "maxAgeDays": 180,
+      "statement": "The CLI accepts a harness ID. On Mac, both Claim reset and Check for reset can request redemption.",
+      "review": "Trace the CLI command and both Mac actions to the person request. Check the selected harness and host before submission. Distinguish the Mac menu action from a background offer check.",
+      "sources": [
+        {"repository": "vapor", "path": "crates/vapor/src/command.rs", "line": "\"harness\" | \"harnesses\" => parse_pool_args(iter),"},
+        {"repository": "vapor", "path": "crates/vapor/src/command.rs", "range": {"start": "\"claim-reset\" | \"renew\" => {", "end": "Command::PoolClaimReset { account_id }"}},
+        {"repository": "vapor", "path": "crates/vapor/src/command.rs", "line": "let resp = client.claim_reset_by_person(&AccountId(account_id)).await?;"},
+        {"repository": "mac", "path": "Sources/VaporApp/AccountsSection.swift", "range": {"start": "Button(\"Claim reset\") {", "end": "} else if detailed, hasUsage {"}},
+        {"repository": "mac", "path": "Sources/VaporApp/AccountsSection.swift", "range": {"start": "if isWeeklyExhausted && account.usage?.earnedResetAvailable != true {", "end": "} else if account.provider == .claude,"}},
+        {"repository": "mac", "path": "Sources/VaporApp/AccountsSection.swift", "line": "title: \"Check for reset\","},
+        {"repository": "mac", "path": "Sources/VaporApp/PoolStore.swift", "range": {"start": "func claimReset(_ target: AccountActionTarget, via peer: AccountActionTarget? = nil) async {", "end": "var resp = try await targetClient.claimReset(accountId: accountId, hostId: targetHostId, requester: .person)"}}
+      ],
+      "mentions": [
+        "title: \"Claude reset\"", "From the CLI or Mac", "vapor harness claim-reset",
+        "Pass the harness ID", "Both can redeem", "\"Claim reset\"",
+        "\"Check for reset\""
+      ],
+      "targets": [
+        {"path": "README.md", "quote": "A runnable `claim_reset:claude` plugin", "context": "line"},
+        {"path": "README.md", "quote": "covers banked Codex", "context": "line"}
+      ],
+      "terms": ["claim-reset", "Check for reset"]
+    },
+    "reset.route": {
+      "maxAgeDays": 180,
+      "statement": "Vapor uses the built-in browser path for Claude unless a runnable claim_reset:claude plugin takes precedence.",
+      "review": "Compare the capability lookup and executable check with the native branch. Trace the early return on plugin failure. Keep the built-in flow distinct from the JSON action a plugin receives.",
+      "sources": [
+        {"repository": "vapor", "path": "crates/vapord/src/state.rs", "range": {"start": "let capability = format!(\"claim_reset:{}\", account.provider.as_str());", "end": "&& let Some(manifest) = self.inner.plugins.capability_provider(&capability)"}},
+        {"repository": "vapor", "path": "crates/vapord/src/state.rs", "line": "if has_runnable_plugin"},
+        {"repository": "vapor", "path": "crates/vapord/src/state.rs", "line": ".invoke_action(&capability, &request)"},
+        {"repository": "vapor", "path": "crates/vapord/src/state.rs", "range": {"start": "source: format!(\"plugin:{resolved_name}\"),", "end": "let browser_url = vapor_providers::claude_reset::resolve_browser_url();"}},
+        {"repository": "vapor", "path": "crates/vapord/src/state.rs", "line": "vapor_providers::claude_reset::claim_claude_reset_via_browser("},
+        {"repository": "vapor", "path": "crates/vapord/src/state.rs", "line": "source: \"native:claude-browser\".to_string(),"}
+      ],
+      "mentions": [
+        "Built-in browser flow", "Plugin override", "A runnable reset plugin",
+        "\"takes precedence\"", "02 · Built-in path", "title: \"Vapor Browser\"",
+        "When the built-in path"
+      ],
+      "targets": [
+        {"path": "src/catalog.ts", "quote": "Vapor uses Vapor Browser"},
+        {"path": "README.md", "quote": "A runnable `claim_reset:claude` plugin", "context": "line"},
+        {"path": "README.md", "quote": "| `claude-reset` |", "context": "line"}
+      ],
+      "terms": ["plugin override", "claim_reset:claude", "built-in path"]
+    },
+    "reset.store": {
+      "maxAgeDays": 180,
+      "statement": "The built-in path opens Claude usage in Vapor Browser with a connected profile named for the harness ID.",
+      "review": "Follow the ID to GET /profiles and the tab request. Check that either a persisted store or an open tab qualifies. Compare the profile fields and tab allocation with the Browser release bundled on Mac.",
+      "sources": [
+        {"repository": "vapor", "path": "crates/vapord/src/state.rs", "line": "let account_id_str = account.id.0.clone();"},
+        {"repository": "vapor", "path": "crates/vapord/src/state.rs", "line": "&account_id_str,"},
+        {"repository": "vapor", "path": "crates/vapor-providers/src/claude_reset.rs", "line": "pub const DEFAULT_CLAUDE_USAGE_URL: &str = \"https://claude.ai/settings/usage\";"},
+        {"repository": "vapor", "path": "crates/vapor-providers/src/claude_reset.rs", "range": {"start": "if !profiles.iter().any(|p| p == account_id) {", "end": "let tab_id = match client.open_tab(DEFAULT_CLAUDE_USAGE_URL, account_id, deadline) {"}},
+        {"repository": "vapor", "path": "crates/vapor-providers/src/browser.rs", "range": {"start": "fn list_connected_profiles(&self, deadline: Instant) -> Result<Vec<String>, String> {", "end": "Ok(names)"}},
+        {"repository": "vapor", "path": "crates/vapor-providers/src/browser.rs", "line": "if (persisted || open_tabs > 0)"},
+        {"repository": "vapor", "path": "crates/vapor-providers/src/browser.rs", "range": {"start": "fn open_tab(&self, url: &str, profile: &str, deadline: Instant) -> Result<String, String> {", "end": "\"profile\": profile,"}},
+        {"repository": "browser", "path": "Sources/VaporBrowser/HttpServer.swift", "range": {"start": "case (\"GET\", \"/profiles\"):", "end": "let fallback = await dispatcher.dispatchDaemonCommand(.listTabs(profile: nil))"}},
+        {"repository": "browser", "path": "Sources/VaporBrowser/WebKitEngine.swift", "range": {"start": "public func profilesSummary() async -> JSONValue {", "end": "\"persisted\": .bool(persistedSet.contains(uuid)),"}},
+        {"repository": "browser", "path": "Sources/VaporBrowser/WebKitEngine.swift", "line": "record = try ledger.openTab(profile: normalizedProfile, url: targetURL.absoluteString, ephemeral: false)"}
+      ],
+      "mentions": ["Claude usage page", "Use the harness ID as", "Open claude.ai", "Sign-in needed"],
+      "targets": [
+        {"path": "README.md", "quote": "| `claude-reset` |", "context": "line"}
+      ],
+      "terms": ["profile", "claude.ai/settings/usage"]
+    },
+    "reset.identity": {
+      "maxAgeDays": 180,
+      "statement": "The built-in request needs a unique local Claude profile and a matching page email. Missing or different addresses block the click.",
+      "review": "Trace the local payer email into both page inspection and the last check at the click. Verify rejection of missing, multiple, and mismatched addresses with synthetic inputs.",
+      "sources": [
+        {"repository": "vapor", "path": "crates/vapord/src/state.rs", "range": {"start": "let unique_local = crate::trail::local_enrollment(&account, self.host_id())", "end": "let Some(payer) = payer else {"}},
+        {"repository": "vapor", "path": "crates/vapord/src/state.rs", "line": "Some(&payer.email),"},
+        {"repository": "vapor", "path": "crates/vapord/src/probe.rs", "range": {"start": "pub(crate) fn claude_reset_payer(status: &Value, profile: &Path) -> Option<ClaudeResetPayer> {", "end": "email: email.to_ascii_lowercase(),"}},
+        {"repository": "vapor", "path": "crates/vapor-providers/src/claude_reset.rs", "range": {"start": "if let Some(expected) = expected_email.map(str::trim).filter(|s| !s.is_empty()) {", "end": "reason: \"Signed-in account does not match the expected account\".into(),"}},
+        {"repository": "vapor", "path": "crates/vapor-providers/src/claude_reset.rs", "line": "if !expected.eq_ignore_ascii_case(actual) {"},
+        {"repository": "vapor", "path": "crates/vapor-providers/src/claude_reset.rs", "range": {"start": "const emailRegex = /\\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}\\b/g;", "end": "signedInEmail = Array.from(emailsFound)[0];"}},
+        {"repository": "vapor", "path": "crates/vapor-providers/src/claude_reset.rs", "line": "if (emailsFound.size === 1) {"},
+        {"repository": "vapor", "path": "crates/vapor-providers/src/claude_reset.rs", "range": {"start": "const expected = {email};", "end": "if (emails.size !== 1 || !emails.has(expected.trim().toLowerCase())) return false;"}},
+        {"repository": "vapor", "path": "crates/vapor-providers/src/claude_reset.rs", "line": "let selector = match poll_for_decision(client, &tab_id, expected_email, deadline) {"}
+      ],
+      "mentions": ["vapord checks the Claude account", "Require a matching email", "Missing or different"],
+      "targets": [
+        {"path": "src/catalog.ts", "quote": "Vapor uses Vapor Browser"},
+        {"path": "README.md", "quote": "| `claude-reset` |", "context": "line"}
+      ],
+      "terms": ["matching email", "Claude account"]
+    },
+    "reset.offer": {
+      "maxAgeDays": 180,
+      "statement": "The built-in flow requires one visible, enabled Reset for free control on Claude’s usage page. A dialog can request another click.",
+      "review": "Run the offline Claude reset tests. Trace the URL check, control count, label match, and separate confirmation path. Inspect the click script for a second label and visibility check.",
+      "sources": [
+        {"repository": "vapor", "path": "crates/vapor-providers/src/claude_reset.rs", "line": "pub const EXACT_OFFER_LABEL: &str = \"reset for free\";"},
+        {"repository": "vapor", "path": "crates/vapor-providers/src/claude_reset.rs", "line": "pub const EXCLUDED_KEYWORDS: [&str; 4] = [\"upgrade\", \"buy\", \"billing\", \"extra usage\"];"},
+        {"repository": "vapor", "path": "crates/vapor-providers/src/claude_reset.rs", "range": {"start": "pub fn is_eligible_reset_control(candidate: &CandidateControl) -> bool {", "end": "normalized == EXACT_OFFER_LABEL"}},
+        {"repository": "vapor", "path": "crates/vapor-providers/src/claude_reset.rs", "line": "if !candidate.visible || candidate.disabled {"},
+        {"repository": "vapor", "path": "crates/vapor-providers/src/claude_reset.rs", "range": {"start": "if observation.is_challenge_page {", "end": "reason: \"Claude redirected away from the supported usage page\".into(),"}},
+        {"repository": "vapor", "path": "crates/vapor-providers/src/claude_reset.rs", "range": {"start": "let matches: Vec<&CandidateControl> = observation", "end": "reason: format!(\"Ambiguous page state: found {n} 'Reset for free' controls\"),"}},
+        {"repository": "vapor", "path": "crates/vapor-providers/src/claude_reset.rs", "line": "1 => InspectionDecision::Click {"},
+        {"repository": "vapor", "path": "crates/vapor-providers/src/claude_reset.rs", "range": {"start": "pub fn decide_confirm_action(candidates: &[CandidateControl]) -> Option<String> {", "end": "Some(matches[0].selector.clone())"}},
+        {"repository": "vapor", "path": "crates/vapor-providers/src/claude_reset.rs", "line": "if (location.origin !== 'https://claude.ai' || !['/settings/usage','/settings/usage/'].includes(location.pathname)) return false;"},
+        {"repository": "vapor", "path": "crates/vapor-providers/src/claude_reset.rs", "range": {"start": "const el = document.querySelector(selector);", "end": "el.click();"}},
+        {"repository": "vapor", "path": "crates/vapor-providers/src/claude_reset.rs", "range": {"start": "let confirm_deadline = deadline.min(client.now() + CONFIRM_WAIT);", "end": "&click_for_account_js(&confirm_selector, expected_email),"}}
+      ],
+      "mentions": ["Check before clicking", "One eligible Reset", "Missing or ambiguous", "A dialog may need"],
+      "targets": [
+        {"path": "src/catalog.ts", "quote": "Vapor uses Vapor Browser"},
+        {"path": "README.md", "quote": "| `claude-reset` |", "context": "line"}
+      ],
+      "terms": ["Reset for free", "eligible offer"]
+    },
+    "reset.journal": {
+      "maxAgeDays": 180,
+      "statement": "The built-in flow combines the harness ID with the weekly reset time or a fallback UTC day. It records the key under a local lock before clicking and skips a saved key.",
+      "review": "Trace the daemon timestamp fallback, duplicate check, lock file, and atomic save. Verify the repeated-window test and inspect the failed-click branch for a rollback. Keep the claim scoped to one journal and key.",
+      "sources": [
+        {"repository": "vapor", "path": "crates/vapor-providers/src/claude_reset.rs", "range": {"start": "fn load(path: &Path) -> Result<Self, String> {", "end": "Err(err) if err.kind() == io::ErrorKind::NotFound => Ok(Self::default()),"}},
+        {"repository": "vapor", "path": "crates/vapor-providers/src/claude_reset.rs", "range": {"start": "fn record(", "end": "recorded_at_secs,"}},
+        {"repository": "vapor", "path": "crates/vapord/src/state.rs", "line": "let journal_path = state_dir.join(\"claude-resets.json\");"},
+        {"repository": "vapor", "path": "crates/vapord/src/state.rs", "range": {"start": "let window_key = account", "end": ".unwrap_or_else(|| (now / 86_400).to_string());"}},
+        {"repository": "vapor", "path": "crates/vapord/src/state.rs", "line": "&window_key,"},
+        {"repository": "vapor", "path": "crates/vapor-providers/src/claude_reset.rs", "range": {"start": "let _lock = match JournalLockGuard::acquire(journal_path, deadline) {", "end": "if journal.contains(&idempotency_key) {"}},
+        {"repository": "vapor", "path": "crates/vapor-providers/src/claude_reset.rs", "line": "if journal.contains(&idempotency_key) {"},
+        {"repository": "vapor", "path": "crates/vapor-providers/src/claude_reset.rs", "range": {"start": "journal.record(", "end": "let confirm_deadline = deadline.min(client.now() + CONFIRM_WAIT);"}},
+        {"repository": "vapor", "path": "crates/vapor-providers/src/claude_reset.rs", "line": "let click_expr = click_for_account_js(&selector, expected_email);"},
+        {"repository": "vapor", "path": "crates/vapor-providers/src/claude_reset.rs", "line": "if let Err(err) = journal.save_atomic(journal_path) {"},
+        {"repository": "vapor", "path": "crates/vapor-providers/src/claude_reset.rs", "range": {"start": "let mut os = journal_path.as_os_str().to_os_string();", "end": ".open(&lock_path)"}},
+        {"repository": "vapor", "path": "crates/vapor-providers/src/claude_reset.rs", "range": {"start": "fn contains(&self, idempotency_key: &str) -> bool {", "end": ".any(|e| e.idempotency_key == idempotency_key)"}},
+        {"repository": "vapor", "path": "crates/vapor-providers/src/claude_reset.rs", "range": {"start": "fn save_atomic(&self, path: &Path) -> Result<(), String> {", "end": "fs::rename(&tmp_path, path).map_err(|err| {"}}
+      ],
+      "mentions": [
+        "Record before clicking", "Save the window key", "Skip a key",
+        "Key already recorded", "The key can block"
+      ],
+      "targets": [
+        {"path": "src/catalog.ts", "quote": "Vapor uses Vapor Browser"},
+        {"path": "README.md", "quote": "| `claude-reset` |", "context": "line"},
+        {"path": "README.md", "quote": "On the built-in path, Vapor pairs", "context": "line"}
+      ],
+      "terms": ["window key", "before clicking", "journal"]
+    },
+    "reset.submitted": {
+      "maxAgeDays": 180,
+      "statement": "On the built-in path, submitted reports the first click. Vapor schedules a usage check that can fail. The response does not confirm restored quota.",
+      "review": "Trace the click result, optional confirmation, and returned status to the daemon’s background probe. Check the failure path. Keep the result distinct from the journal entry written before the click.",
+      "sources": [
+        {"repository": "vapor", "path": "crates/vapor-providers/src/claude_reset.rs", "range": {"start": "let clicked = match client.eval_js(&tab_id, &click_expr, deadline) {", "end": "reason: Some(\"Failed to click 'Reset for free' button\".to_string()),"}},
+        {"repository": "vapor", "path": "crates/vapor-providers/src/claude_reset.rs", "range": {"start": "let _ = client.eval_js(", "end": "reason: Some(\"Clicked 'Reset for free' on Claude usage page\".to_string()),"}},
+        {"repository": "vapor", "path": "crates/vapor-providers/src/claude_reset.rs", "line": "status: ClaimResetStatus::Submitted,"},
+        {"repository": "vapor", "path": "crates/vapord/src/state.rs", "range": {"start": "if outcome.status == ClaimResetStatus::Submitted {", "end": "\"vapord: follow-up probe after claude browser claim_reset failed: {err}\""}},
+        {"repository": "vapor", "path": "crates/vapord/src/state.rs", "line": "status: outcome.status,"}
+      ],
+      "mentions": [
+        "Check quota again", "Quota can stay", "First click",
+        "Vapor reports submitted", "Follow-up probe", "requests fresh usage",
+        "The probe can fail", "Confirm your quota"
+      ],
+      "targets": [
+        {"path": "src/catalog.ts", "quote": "Vapor uses Vapor Browser"},
+        {"path": "README.md", "quote": "On the built-in path, Vapor pairs", "context": "line"}
+      ],
+      "terms": ["submitted", "probe"]
+    },
+    "site.passkeys": {
+      "maxAgeDays": 180,
+      "statement": "Web sign-in checks the passkey signature, challenge, origin, and relying party ID. The site consumes a challenge once.",
+      "review": "Inspect sign-in verification and the D1 challenge update. Run the passkey integration tests for replay, expiry, origin, relying party, and signature handling.",
+      "sources": [
+        {"repository": "site", "path": "packages/domain/src/auth-service.ts", "range": {"start": "const rpId = (): string => new URL(config.appOrigin).hostname;", "end": "requireUserVerification: true,"}},
+        {"repository": "site", "path": "packages/domain/src/auth-service.ts", "range": {"start": "const consumed = await store.consumeWebAuthnChallengeAtomic(challenge, \"authenticate\", null, nowMs);", "end": "const verified = await verifyAuthenticationCredential("}},
+        {"repository": "site", "path": "packages/domain/src/auth-service.ts", "line": "expectations(challenge),"},
+        {"repository": "site", "path": "packages/domain/src/webauthn.ts", "range": {"start": "if (clientData.challenge !== expect.challenge) return \"CHALLENGE_MISMATCH\";", "end": "if (clientData.crossOrigin) return \"CROSS_ORIGIN\";"}},
+        {"repository": "site", "path": "packages/domain/src/webauthn.ts", "range": {"start": "const expectedRpIdHash = await crypto.sha256(utf8Bytes(expect.rpId));", "end": "if (!(authData.flags & WEBAUTHN_FLAG_UP)) return \"USER_NOT_PRESENT\";"}},
+        {"repository": "site", "path": "packages/domain/src/webauthn.ts", "range": {"start": "const valid = await crypto.verifySignature(key, concatBytes(authDataBytes, clientDataHash), signature);", "end": "if (!valid) return fail(\"BAD_SIGNATURE\");"}},
+        {"repository": "site", "path": "packages/adapters/src/d1-auth-store.ts", "range": {"start": "`UPDATE webauthn_challenges", "end": "RETURNING challenge, purpose, account_id, created_at_ms, expires_at_ms, consumed_at_ms`,"}},
+        {"repository": "site", "path": "packages/db/src/schema/auth.ts", "line": "\"passkeys\","},
+        {"repository": "site", "path": "packages/db/src/schema/auth.ts", "line": "counter: integer(\"counter\").notNull(),"}
+      ],
+      "mentions": [
+        "checks a passkey", "Passkey or emailed", "Sign a one-use", "title: \"Passkey\"", "Check origin and",
+        "verify a passkey", "\"passkeys\", meta"
+      ],
+      "targets": [
+        {"path": "README.md", "quote": "| `vaportown-auth` |", "context": "line"}
+      ],
+      "terms": ["passkey", "RP ID", "counter"]
+    },
+    "site.links": {
+      "maxAgeDays": 180,
+      "statement": "The site emails a sign-in link. D1 stores the token hash. A link can be used once through its expiry time.",
+      "review": "Follow the link URL through email delivery and the atomic D1 update. Check the hash, single-use condition, and expiry boundary in the database tests.",
+      "sources": [
+        {"repository": "site", "path": "packages/domain/src/auth-service.ts", "range": {"start": "const rawToken = rng.randomTokenHex(32);", "end": "const verifyUrl = `${baseOrigin}/auth/verify?token=${encodeURIComponent(rawToken)}`;"}},
+        {"repository": "site", "path": "packages/domain/src/auth-service.ts", "line": "const delivery = await email.send(message);"},
+        {"repository": "site", "path": "packages/domain/src/auth-service.ts", "range": {"start": "const tokenHash = await crypto.sha256Hex(trimmed);", "end": "const consumed = await store.consumeMagicLinkAtomic(tokenHash, nowMs);"}},
+        {"repository": "site", "path": "packages/adapters/src/d1-auth-store.ts", "range": {"start": "`UPDATE magic_links", "end": "RETURNING token_hash, email, created_at_ms, expires_at_ms, consumed_at_ms, intent`,"}},
+        {"repository": "site", "path": "packages/adapters/src/cf-email.ts", "range": {"start": "if (mode === \"live\" && !binding) {", "end": "await binding.send({"}},
+        {"repository": "site", "path": "packages/db/src/schema/auth.ts", "line": "\"magic_links\","},
+        {"repository": "site", "path": "packages/db/src/schema/auth.ts", "line": "tokenHash: text(\"token_hash\").primaryKey(),"}
+      ],
+      "mentions": [
+        "or an emailed", "Passkey or emailed", "Magic link", "Token hash stored", "Use once by",
+        "Consume an unexpired", "\"magic_links\"", "Cloudflare sends", "Sign-in URL"
+      ],
+      "targets": [
+        {"path": "README.md", "quote": "| `vaportown-auth` |", "context": "line"}
+      ],
+      "terms": ["magic link", "token_hash", "/auth/verify"]
+    },
+    "site.sessions": {
+      "maxAgeDays": 180,
+      "statement": "The site stores web sessions in Cloudflare D1. The cookie has HttpOnly and SameSite=Lax. HTTPS adds Secure.",
+      "review": "Inspect the live storage binding, session insert and expiry column. Trace both sign-in routes through the session cookie builder for HTTP and HTTPS.",
+      "sources": [
+        {"repository": "site", "path": "apps/web/src/worker.ts", "range": {"start": "function buildSessionCookie(", "end": "function buildClearSessionCookie(isHttps: boolean): string {"}},
+        {"repository": "site", "path": "apps/web/src/worker.ts", "range": {"start": "async function resolveAuthStore(", "end": "async function resolveBillingStore("}},
+        {"repository": "site", "path": "apps/web/src/worker.ts", "line": "const isHttps = url.protocol === \"https:\";"},
+        {"repository": "site", "path": "apps/web/src/worker.ts", "line": "buildSessionCookie(result.value.session.id, maxAgeSeconds, isHttps),"},
+        {"repository": "site", "path": "apps/web/src/worker.ts", "line": "buildSessionCookie(verified.value.session.id, maxAgeSeconds, isHttps),"},
+        {"repository": "site", "path": "packages/adapters/src/d1-auth-store.ts", "range": {"start": "async insertSession(session: SessionRecord): Promise<void> {", "end": "await db.insert(sessions).values(session);"}},
+        {"repository": "site", "path": "packages/db/src/schema/auth.ts", "range": {"start": "\"sessions\",", "end": "(table) => [index(\"idx_sessions_account\").on(table.accountId)],"}}
+      ],
+      "mentions": [
+        "stores the session", "creates a session", "Session cookie", "HttpOnly and", "Add Secure on",
+        "title: \"Cloudflare D1\"", "\"sessions\", meta"
+      ],
+      "targets": [
+        {"path": "README.md", "quote": "| `vaportown-auth` |", "context": "line"}
+      ],
+      "terms": ["session cookie", "expires_at_ms", "Cloudflare D1"]
+    },
+    "site.models": {
+      "maxAgeDays": 180,
+      "statement": "The sign-in model covers link reuse and revocation. A Lean theorem covers single-use links. The tests generate commands and replay seeded events.",
+      "review": "Read the actual theorem and invariant statements. Compare their scope to the diagram footer and run the auth property and simulation tests.",
+      "sources": [
+        {"repository": "site", "path": "specs/lean/VaporTown/Auth.lean", "range": {"start": "theorem verify_magic_link_single_use", "end": "theorem revoked_session_cannot_rotate"}},
+        {"repository": "site", "path": "specs/tla/AuthProtocol.tla", "range": {"start": "SingleUseMagicLinks ==", "end": "/\\ ~revokedRotated"}},
+        {"repository": "site", "path": "tests/pbt/auth-pbt.test.ts", "line": "fc.property(fc.array(commandStepArb, { minLength: 1, maxLength: 60 }), (steps) => {"},
+        {"repository": "site", "path": "tests/pbt/auth-pbt.test.ts", "line": "const res = stepAuthMachine(state, cmd, PBT_POLICY);"},
+        {"repository": "site", "path": "tests/dst/auth-dst.test.ts", "line": "const rand = createMulberry32(seed);"},
+        {"repository": "site", "path": "tests/dst/auth-dst.test.ts", "line": "await runDstSeed(seed);"}
+      ],
+      "mentions": ["Checks on the sign-in", "TLA+ model", "Lean proofs", "Property tests", "Seeded events"],
+      "terms": ["Lean", "TLA+", "Simulation"]
+    },
+    "diagrams.commands": {
+      "maxAgeDays": 180,
+      "statement": "The CLI targets Node.js 24 or later. The package has no runtime dependencies. It lists diagrams, renders light and dark SVG pairs from an ID or JSON, and prints a text layout.",
+      "review": "Compare the engine, CLI flags, subcommands, and shipped example paths. Run the README commands in a disposable directory and compare both modes and text.",
+      "sources": [
+        {"path": "package.json", "pointer": "/engines/node"},
+        {"path": "package.json", "pointer": "/dependencies", "equals": {}},
+        {"path": "package.json", "pointer": "/scripts/render-all"},
+        {"path": "src/cli.ts", "line": "if (raw === \"vector\" || raw === \"nerd-font\") return raw;"},
+        {"path": "src/cli.ts", "range": {"start": "function loadSpec(target: string): DiagramSpec {", "end": "const parsed: unknown = JSON.parse(raw);"}},
+        {"path": "src/cli.ts", "range": {"start": "function writeDiagramPair(", "end": "return { darkPath, lightPath };"}},
+        {"path": "src/cli.ts", "range": {"start": "let iconMode: IconMode = \"vector\";", "end": "iconMode = parseIconMode(arg.slice(\"--icon-mode=\".length));"}},
+        {"path": "src/cli.ts", "range": {"start": "if (command === \"list\") {", "end": "process.stdout.write(renderDiagramText(loadSpec(target)) + \"\\n\");"}},
+        {"path": "src/cli.ts", "range": {"start": "if (command === \"render\") {", "end": "if (command === \"render-all\") {"}},
+        {"path": "src/cli.ts", "line": "throw new Error(\"render-all requires --out <dir>.\");"},
+        {"path": "examples/systems/release-guide.json", "pointer": "/id"},
+        {"path": "examples/systems/dependency-gate.json", "pointer": "/id"}
+      ],
+      "targets": [
+        {"path": "README.md", "quote": "Render matching light", "context": "line"},
+        {"path": "README.md", "quote": "Use Node.js", "context": "line"},
+        {"path": "README.md", "quote": "Render dark and light", "context": "line"},
+        {"path": "README.md", "quote": "--name architecture", "context": "line"},
+        {"path": "README.md", "quote": "render examples/systems/release-guide.json", "context": "line"},
+        {"path": "README.md", "quote": "render-all --out docs", "context": "line"},
+        {"path": "README.md", "quote": "render examples/systems/dependency-gate", "context": "line"},
+        {"path": "README.md", "quote": "text examples/systems/dependency-gate", "context": "line"},
+        {"path": "README.md", "quote": "**Zero runtime dependencies.", "context": "line"},
+        {"path": "README.md", "quote": "**CLI support starts", "context": "line"},
+        {"path": "README.md", "quote": "npm run render-all", "context": "line"}
+      ],
+      "terms": ["Node.js", "node src/cli.ts", "icon-mode"],
+      "mentions": ["node src/cli.ts list"]
+    },
+    "diagrams.catalog": {
+      "maxAgeDays": 180,
+      "statement": "The catalog has five IDs and titles, printed in insertion order. Rendering both themes produces ten SVGs.",
+      "review": "Compare the list output with the README, including order, then regenerate all catalog files. A new member changes counts in the verification notes too.",
+      "sources": [
+        {"path": "src/catalog.ts", "line": "eyebrow: \"VAPOR ARCHITECTURE  ·  vapor.town\","},
+        {"path": "src/catalog.ts", "line": "eyebrow: \"VAPOR-BROWSER ARCHITECTURE  ·  vapor.town\","},
+        {"path": "src/catalog.ts", "line": "eyebrow: \"CLAUDE RESET  ·  vapor.town\","},
+        {"path": "src/catalog.ts", "line": "eyebrow: \"VAPOR.TOWN AUTH & VERIFICATION  ·  vapor.town\","},
+        {"path": "src/catalog.ts", "line": "eyebrow: \"VAPOR-MAC & REX DISPATCH  ·  vapor.town\","},
+        {"path": "src/catalog.ts", "range": {"start": "export const DIAGRAM_CATALOG = {", "end": ") as CatalogDiagramId[];"}},
+        {"path": "src/cli.ts", "range": {"start": "if (command === \"list\") {", "end": "process.stdout.write(`${id}\\t${spec.eyebrow}\\n`);"}},
+        {"path": "src/cli.ts", "range": {"start": "if (command === \"render-all\") {", "end": "const outDir = resolve(parsed.out);"}},
+        {"path": "test/diagrams.test.ts", "line": "[\"claude-reset\", \"vapor\", \"vapor-browser\", \"vapor-mac\", \"vaportown-auth\"],"}
+      ],
+      "targets": [
+        {"path": "README.md", "quote": "List the built-in", "context": "line"},
+        {"path": "README.md", "quote": "prints the available IDs", "context": "line"},
+        {"path": "README.md", "quote": "vapor\t", "context": "line"},
+        {"path": "README.md", "quote": "vapor-browser\t", "context": "line"},
+        {"path": "README.md", "quote": "vapor-mac\t", "context": "line"},
+        {"path": "README.md", "quote": "claude-reset\t", "context": "line"},
+        {"path": "README.md", "quote": "vaportown-auth\t", "context": "line"},
+        {"path": "README.md", "quote": "# Render all five", "context": "line"},
+        {"path": "README.md", "quote": "**Byte-for-byte", "context": "line"},
+        {"path": "README.md", "quote": "**Geometry and performance", "context": "line"}
+      ],
+      "terms": ["five", "ten SVGs", "built-in catalog"]
+    },
+    "diagrams.palette": {
+      "maxAgeDays": 180,
+      "statement": "The dark canvas is #121212 and the light canvas is #ededeb. Both palettes use #e85d2a for the accent.",
+      "review": "Compare both token objects with the palette bullet and verify both colors in each corresponding SVG.",
+      "sources": [
+        {"path": "src/tokens.ts", "line": "canvas: \"#121212\","},
+        {"path": "src/tokens.ts", "range": {"start": "border: \"#343434\",", "end": "accentSoft: \"#2c1b15\","}},
+        {"path": "src/tokens.ts", "line": "canvas: \"#ededeb\","},
+        {"path": "src/tokens.ts", "range": {"start": "border: \"#cfcfca\",", "end": "accentSoft: \"#fbe9e2\","}}
+      ],
+      "targets": [
+        {"path": "README.md", "quote": "**Matched dark and light", "context": "line"}
+      ],
+      "terms": ["#e85d2a", "canvas"]
+    },
+    "diagrams.icons": {
+      "maxAgeDays": 180,
+      "statement": "The library renders 21 icons as inline vector strokes or OpenMono Nerd glyphs.",
+      "review": "Check the icon table size and rendering branches. Run the icon and catalog tests in both modes. Verify the examples use the exported names.",
+      "sources": [
+        {"path": "src/tokens.ts", "line": "\"'OpenMono Nerd', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace\";"},
+        {"path": "src/icons.ts", "range": {"start": "if (mode === \"nerd-font\") {", "end": "return `<g transform=\"translate(${fmtNum(x)}, ${fmtNum(y)}) scale(${scale})\" fill=\"none\" stroke=\"${safeColor}\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\">${paths}</g>`;"}},
+        {"path": "test/diagrams.test.ts", "range": {"start": "assert.equal(ICON_NAMES.length, 21);", "end": "assert.ok(nf.includes(\"OpenMono Nerd\"), `${name} nerd-font font-family`);"}},
+        {"path": "test/diagrams.test.ts", "range": {"start": "!/[\\uE000-\\uF8FF]/.test(svg1),", "end": "`${id} nerd-font mode should emit Nerd Font glyphs`,"}},
+        {"path": "src/index.ts", "line": "export { clippedLabels, escapeXml, renderDiagram } from \"./render.ts\";"},
+        {"path": "src/index.ts", "line": "DIAGRAM_CATALOG,"}
+      ],
+      "targets": [
+        {"path": "README.md", "quote": "# Render a JSON", "context": "line"},
+        {"path": "README.md", "quote": "**Two icon modes", "context": "line"},
+        {"path": "README.md", "quote": "// Inline SVG", "context": "line"},
+        {"path": "README.md", "quote": "import { DIAGRAM_CATALOG", "context": "line"},
+        {"path": "README.md", "quote": "iconMode: \"vector\",", "context": "line"},
+        {"path": "README.md", "quote": "iconMode: \"nerd-font\",", "context": "line"},
+        {"path": "README.md", "quote": "**Token and dual-mode", "context": "line"}
+      ],
+      "terms": ["OpenMono Nerd", "21 icons"]
+    },
+    "diagrams.checks": {
+      "maxAgeDays": 180,
+      "statement": "Tests compare repeat renders and exercise XML escaping with fixtures and 100 generated diagrams from one seed.",
+      "review": "Read the generator seed, loop, inputs, and XML assertions. Run the suite and compare its coverage to the README.",
+      "sources": [
+        {"path": "test/diagrams.test.ts", "range": {"start": "it(`renders ${id} (${theme}, ${iconMode}) deterministically and validly`, () => {", "end": "assertWellFormedSvg(svg1, `${id}/${theme}/${iconMode}`);"}},
+        {"path": "test/diagrams.test.ts", "range": {"start": "const trickySnippets = [", "end": "`plain-text-123`,"}},
+        {"path": "test/diagrams.test.ts", "range": {"start": "const rand = mulberry32(0x5641504f); // \"VAPO\"", "end": "for (let i = 0; i < 100; i++) {"}},
+        {"path": "test/diagrams.test.ts", "range": {"start": "const theme: VaporThemeName = i % 2 === 0 ? \"dark\" : \"light\";", "end": "assertWellFormedSvg(svg, `fuzz-${i} (${theme}/${iconMode})`);"}},
+        {"path": "test/diagrams.test.ts", "range": {"start": "assert.ok(!/<script\\b/i.test(svg), \"raw <script> tag must never appear in rendered SVG\");", "end": "assert.ok(svg.includes(\"&lt;script&gt;\"), \"angle brackets in text must be XML-escaped\");"}},
+        {"path": "package.json", "pointer": "/scripts/test"}
+      ],
+      "targets": [
+        {"path": "README.md", "quote": "**Repeatable SVG", "context": "line"},
+        {"path": "README.md", "quote": "**Byte-for-byte", "context": "line"},
+        {"path": "README.md", "quote": "**Generated inputs", "context": "line"},
+        {"path": "README.md", "quote": "**XML escaping", "context": "line"},
+        {"path": "README.md", "quote": "npm test", "context": "line"}
+      ],
+      "terms": ["seed", "determinism", "XML escaping"]
+    },
+    "diagrams.budgets": {
+      "maxAgeDays": 180,
+      "statement": "CI rejects clipped catalog labels in either icon mode and enforces an 8 ms warm render budget and 16 KiB per SVG.",
+      "review": "Verify the clipping loop, timing scope, byte divisor, and both maxima. Regenerate the catalog and run the budget check.",
+      "sources": [
+        {"path": "budgets.json", "pointer": "/budgets/render_all_ms/max"},
+        {"path": "budgets.json", "pointer": "/budgets/max_svg_kb/max"},
+        {"path": "scripts/check-budgets.mjs", "range": {"start": "const specs = Object.values(DIAGRAM_CATALOG);", "end": "const maxSvgKb = Number((maxBytes / 1024).toFixed(2));"}},
+        {"path": "scripts/check-budgets.mjs", "line": "const ok = actual <= spec.max;"},
+        {"path": "scripts/check-budgets.mjs", "line": "if (failures.length > 0) {"},
+        {"path": "test/diagrams.test.ts", "range": {"start": "it(`${id} shows every label in full`, () => {", "end": "assert.deepEqual(clippedLabels(DIAGRAM_CATALOG[id], { iconMode }), []);"}},
+        {"path": "src/render.ts", "range": {"start": "export function clippedLabels(", "end": "return found;"}}
+      ],
+      "targets": [
+        {"path": "README.md", "quote": "**Label widths", "context": "line"},
+        {"path": "README.md", "quote": "const clipped =", "context": "line"},
+        {"path": "README.md", "quote": "**Geometry and performance", "context": "line"},
+        {"path": "README.md", "quote": "node scripts/check-budgets.mjs", "context": "line"}
+      ],
+      "terms": ["clippedLabels", "KiB", " ms"]
     }
   }
 }

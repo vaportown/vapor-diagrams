@@ -1,0 +1,1259 @@
+{
+  "version": 1,
+  "cases": {
+    "mac.hotkey": {
+      "repository": "mac", "path": "Sources/VaporApp/AppDelegate.swift",
+      "before": "showPanel(source: \"hotkey\", focusPrompt: true)",
+      "after": "showMainWindow(pane: .newSession)",
+      "expect": ["mac.shortcuts"], "expectBroken": ["mac.shortcuts"]
+    },
+    "mac.enter": {
+      "repository": "mac", "path": "Sources/VaporApp/VaporComposer.swift",
+      "before": "event.keyCode == 36 || event.keyCode == 76",
+      "after": "event.keyCode == 48",
+      "expect": ["mac.shortcuts"], "expectBroken": ["mac.shortcuts"]
+    },
+    "browser.wait-flag": {
+      "repository": "browser", "path": "Sources/VaporBrowser/main.swift",
+      "before": "let wait = hasFlag([\"--wait\"], in: args)",
+      "after": "let wait = hasFlag([\"--handoff\"], in: args)",
+      "expect": ["browser.handoff"], "expectBroken": ["browser.handoff"]
+    },
+    "browser.done": {
+      "repository": "browser", "path": "Sources/VaporBrowserUI/HandoffFooter.swift",
+      "before": "(doneButton, #selector(handleDoneClick)),",
+      "after": "(doneButton, #selector(handleCancelClick)),",
+      "expect": ["browser.handoff"], "expectBroken": ["browser.handoff"]
+    },
+    "browser.return": {
+      "repository": "browser", "path": "Sources/VaporBrowserUI/HandoffFooter.swift",
+      "before": "onDone?()",
+      "after": "onCancel?()",
+      "expect": ["browser.handoff"], "expectBroken": ["browser.handoff"]
+    },
+    "browser.hash": {
+      "repository": "browser", "path": "Sources/VaporBrowserCore/StoreId.swift",
+      "before": "hasher.update(data: nameData)",
+      "after": "hasher.update(data: Data())",
+      "expect": ["browser.profiles"], "expectBroken": []
+    },
+    "browser.uuid": {
+      "repository": "browser", "path": "Sources/VaporBrowserCore/StoreId.swift",
+      "before": "bytes.6 = (bytes.6 & 0x0F) | 0x50",
+      "after": "bytes.6 = (bytes.6 & 0x0F) | 0x40",
+      "expect": ["browser.profiles"], "expectBroken": []
+    },
+    "cli.order": {
+      "repository": "vapor", "path": "crates/vapor-core/src/ranking.rs",
+      "before": "ka.cmp(kb)",
+      "after": "std::cmp::Ordering::Equal",
+      "expect": ["cli.ranking"], "expectBroken": []
+    },
+    "cli.time": {
+      "repository": "vapor", "path": "crates/vapor-core/src/ranking.rs",
+      "before": "(rank_key(acc, now_secs), acc)",
+      "after": "(rank_key(acc, 0), acc)",
+      "expect": ["cli.ranking"], "expectBroken": []
+    },
+    "cli.tiebreak": {
+      "repository": "vapor", "path": "crates/vapor-core/src/ranking.rs",
+      "before": "remaining_bps: Reverse(remaining_bps),",
+      "after": "remaining_bps: Reverse(0),",
+      "expect": ["cli.ranking"], "expectBroken": []
+    },
+    "cli.key": {
+      "repository": "vapor", "path": "crates/vapor-core/src/ranking.rs",
+      "before": "pub spare_score: Reverse<i128>,",
+      "after": "pub spare_score: i128,",
+      "expect": ["cli.ranking"], "expectBroken": []
+    },
+    "cli.disconnected": {
+      "repository": "vapor", "path": "crates/vapor-core/src/ranking.rs",
+      "before": "pub fn rank_accounts<",
+      "after": "pub fn rank_others<",
+      "expect": ["cli.ranking"], "expectBroken": ["cli.ranking"]
+    },
+    "cli.unrelated": {
+      "repository": "vapor", "path": "crates/vapor-core/src/ranking.rs",
+      "before": "pub current_tier: ModelTier,",
+      "after": "pub other_tier: ModelTier,",
+      "expect": [], "expectBroken": []
+    },
+    "reset.discard": {
+      "repository": "vapor", "path": "crates/vapor-providers/src/claude_reset.rs",
+      "before": "if raw.trim().is_empty() {",
+      "after": "if !raw.trim().is_empty() {",
+      "expect": ["reset.journal"], "expectBroken": []
+    },
+    "reset.record": {
+      "repository": "vapor", "path": "crates/vapor-providers/src/claude_reset.rs",
+      "before": "if self.contains(idempotency_key) {",
+      "after": "if !self.contains(idempotency_key) {",
+      "expect": ["reset.journal"], "expectBroken": []
+    },
+    "reset.wrong-key": {
+      "repository": "vapor", "path": "crates/vapor-providers/src/claude_reset.rs",
+      "before": "idempotency_key: idempotency_key.to_string(),",
+      "after": "idempotency_key: account_id.to_string(),",
+      "expect": ["reset.journal"], "expectBroken": []
+    },
+    "reset.read-path": {
+      "repository": "vapor", "path": "crates/vapor-providers/src/claude_reset.rs",
+      "before": "fn load(path: &Path)",
+      "after": "fn load(other: &Path)",
+      "expect": ["reset.journal"], "expectBroken": ["reset.journal"]
+    },
+    "reset.append": {
+      "repository": "vapor", "path": "crates/vapor-providers/src/claude_reset.rs",
+      "before": "fn record(",
+      "after": "fn append(",
+      "expect": ["reset.journal"], "expectBroken": ["reset.journal"]
+    },
+    "rotation.claude-screen": {
+      "repository": "vapor", "path": "crates/vapor/src/swap.rs",
+      "before": "ScreenClassification::ClaudeCode(ClaudeCodeState::LimitDialog) => {",
+      "after": "ScreenClassification::ClaudeCode(ClaudeCodeState::Working) => {",
+      "expect": ["cli.rotation"]
+    },
+    "rotation.codex-screen": {
+      "repository": "vapor", "path": "crates/vapor/src/swap.rs",
+      "before": "ScreenClassification::Codex(CodexState::UsageLimitRefusal) => {",
+      "after": "ScreenClassification::Codex(CodexState::Working) => {",
+      "expect": ["cli.rotation"]
+    },
+    "rotation.claude-signal": {
+      "repository": "vapor", "path": "crates/vapor/src/swap.rs",
+      "before": "Some(\"Claude usage limit reached\")",
+      "after": "None",
+      "expect": ["cli.rotation"]
+    },
+    "rotation.codex-signal": {
+      "repository": "vapor", "path": "crates/vapor/src/swap.rs",
+      "before": "Some(\"Codex usage limit reached\")",
+      "after": "None",
+      "expect": ["cli.rotation"]
+    },
+    "rotation.recheck": {
+      "repository": "vapor", "path": "crates/vapor/src/swap.rs",
+      "before": "Some(rep) => rep.ready_for_swap()?,",
+      "after": "Some(rep) => true,",
+      "expect": ["cli.rotation"]
+    },
+    "rotation.input": {
+      "repository": "vapor", "path": "crates/vapor/src/swap.rs",
+      "before": "&& router.input_generation() == evidence.input_at_detection",
+      "after": "&& router.input_generation() != evidence.input_at_detection",
+      "expect": ["cli.rotation"]
+    },
+    "rotation.withdraw": {
+      "repository": "vapor", "path": "crates/vapor-core/src/rotation.rs",
+      "before": "let must_withdraw = *transcript_advanced || *quota_renewed || !*still_limited;",
+      "after": "let must_withdraw = *quota_renewed || !*still_limited;",
+      "expect": ["cli.rotation"]
+    },
+    "rotation.condition": {
+      "repository": "vapor", "path": "crates/vapor-core/src/rotation.rs",
+      "before": "if must_withdraw {",
+      "after": "if !must_withdraw {",
+      "expect": ["cli.rotation"]
+    },
+    "rotation.before-stop": {
+      "repository": "vapor", "path": "crates/vapor-core/src/rotation.rs",
+      "before": "effects.push(RotationEffect::CheckOriginalBeforeStop);",
+      "after": "",
+      "expect": ["cli.rotation"]
+    },
+    "rotation.pane": {
+      "repository": "vapor", "path": "crates/vapor/src/swap.rs",
+      "before": "*active = replacement;",
+      "after": "",
+      "expect": ["cli.rotation"]
+    },
+    "rotation.redraw-note": {
+      "repository": "vapor", "path": "crates/vapor/src/swap.rs",
+      "before": "redraw of the same limit",
+      "after": "redraw of that same limit",
+      "expect": []
+    },
+    "rotation.note": {
+      "repository": "vapor", "path": "crates/vapor-core/src/rotation.rs",
+      "before": "Stale/unexpected lease",
+      "after": "Unexpected lease",
+      "expect": []
+    },
+    "cli.launch": {
+      "repository": "vapor", "path": "crates/vapor/src/command.rs",
+      "before": "\"agy\" | \"antigravity\" => Ok(Command::RunProvider {",
+      "after": "\"anti\" | \"antigravity\" => Ok(Command::RunProvider {",
+      "expect": ["cli.launch"]
+    },
+    "cli.inspect": {
+      "repository": "vapor", "path": "crates/vapor/src/command.rs",
+      "before": "\"ls\" | \"list\" => Ok(Command::PoolLs),",
+      "after": "\"show\" | \"list\" => Ok(Command::PoolLs),",
+      "expect": ["cli.inspect"]
+    },
+    "cli.availability": {
+      "repository": "vapor", "path": "crates/vapor-core/src/ranking.rs",
+      "before": "if account.readiness != AccountReadiness::Ready || account_limit(account, now_secs) {",
+      "after": "if account.readiness == AccountReadiness::Ready || account_limit(account, now_secs) {",
+      "expect": ["cli.ranking"]
+    },
+    "cli.load": {
+      "repository": "vapor", "path": "crates/vapor-core/src/ranking.rs",
+      "before": "let load = i128::from(active_sessions) + 1;",
+      "after": "let load = i128::from(0) + 1;",
+      "expect": ["cli.ranking"]
+    },
+    "cli.events": {
+      "repository": "vapor", "path": "crates/vapord/src/http.rs",
+      "before": ".route(\"/v1/events\", get(events_ws))",
+      "after": ".route(\"/v2/events\", get(events_ws))",
+      "expect": ["cli.leases"]
+    },
+    "cli.listener": {
+      "repository": "vapor", "path": "crates/vapord/src/command.rs",
+      "before": "const DEFAULT_LISTEN: &str = \"127.0.0.1:7845\";",
+      "after": "const DEFAULT_LISTEN: &str = \"127.0.0.1:7788\";",
+      "expect": ["cli.listener"]
+    },
+    "cli.listener-socket": {
+      "repository": "vapor", "path": "crates/vapord/src/command.rs",
+      "before": "(None, Some(_)) => None,",
+      "after": "(None, Some(_)) => Some(tcp),",
+      "expect": ["cli.listener"]
+    },
+    "cli.restore": {
+      "repository": "vapor", "path": "crates/vapor/src/swap.rs",
+      "before": "&& resp.status == ClaimResetStatus::Restored",
+      "after": "&& resp.status != ClaimResetStatus::Restored",
+      "expect": ["cli.credit"]
+    },
+    "cli.action": {
+      "repository": "vapor", "path": "crates/vapord/src/state.rs",
+      "before": "action: \"route_dispatch\",",
+      "after": "action: \"choose_route\",",
+      "expect": ["cli.plugins"]
+    },
+    "cli.cap": {
+      "repository": "vapor", "path": "crates/vapor-core/src/dispatch.rs",
+      "before": "pub const DEFAULT_MAX_PANES_PER_WINDOW: usize = 4;",
+      "after": "pub const DEFAULT_MAX_PANES_PER_WINDOW: usize = 6;",
+      "expect": ["cli.placement"]
+    },
+    "cli.reuse": {
+      "repository": "vapor", "path": "crates/vapor-core/src/dispatch.rs",
+      "before": ".filter(|slot| slot.reusable && window.block_ids.contains(&slot.block_id))",
+      "after": ".filter(|slot| window.block_ids.contains(&slot.block_id))",
+      "expect": ["cli.placement"]
+    },
+    "cli.help": {
+      "repository": "vapor", "path": "crates/vapor/src/command.rs",
+      "before": "\"-h\" | \"--help\" | \"help\" => Ok(Command::Help),",
+      "after": "\"-h\" | \"--help\" | \"guide\" => Ok(Command::Help),",
+      "expect": []
+    },
+    "cli.other-event": {
+      "repository": "vapor", "path": "crates/vapord/src/http.rs",
+      "before": ".route(\"/v1/events/emit\", post(emit_event))",
+      "after": ".route(\"/v1/events/post\", post(post_event))",
+      "expect": []
+    },
+    "mac.default": {
+      "repository": "mac", "path": "Sources/VaporMacCore/PanelShortcut.swift",
+      "before": "public static let `default` = ShortcutBinding(keyCode: ShortcutKeys.v, modifiers: [.command, .shift], key: \"V\")",
+      "after": "public static let `default` = ShortcutBinding(keyCode: ShortcutKeys.v, modifiers: [.command], key: \"V\")",
+      "expect": ["mac.shortcuts"]
+    },
+    "mac.submit": {
+      "repository": "mac", "path": "Sources/VaporApp/VaporComposer.swift",
+      "before": "guard flags == [.command] else { return false }",
+      "after": "guard flags == [.control] else { return false }",
+      "expect": ["mac.shortcuts"]
+    },
+    "mac.window": {
+      "repository": "mac", "path": "Sources/VaporApp/AppDelegate.swift",
+      "before": "if modifiers == [.command], event.charactersIgnoringModifiers?.lowercased() == \"o\" {",
+      "after": "if modifiers == [.command], event.charactersIgnoringModifiers?.lowercased() == \"w\" {",
+      "expect": ["mac.shortcuts"]
+    },
+    "mac.update": {
+      "repository": "mac", "path": "Sources/VaporApp/AppDelegate.swift",
+      "before": "startingUpdater: true,",
+      "after": "startingUpdater: false,",
+      "expect": ["mac.updates"]
+    },
+    "mac.unrelated-key": {
+      "repository": "mac", "path": "Sources/VaporApp/AppDelegate.swift",
+      "before": "if modifiers == [.command, .shift], event.charactersIgnoringModifiers?.lowercased() == \"b\" {",
+      "after": "if modifiers == [.command, .shift], event.charactersIgnoringModifiers?.lowercased() == \"d\" {",
+      "expect": []
+    },
+    "browser.port": {
+      "repository": "browser", "path": "Sources/VaporBrowser/HttpServer.swift",
+      "before": "static let defaultPort: UInt16 = 7846",
+      "after": "static let defaultPort: UInt16 = 7888",
+      "expect": ["browser.mcp"]
+    },
+    "browser.proxy": {
+      "repository": "browser", "path": "Sources/VaporBrowser/McpStdio.swift",
+      "before": "request.httpMethod = \"POST\"",
+      "after": "request.httpMethod = \"PUT\"",
+      "expect": ["browser.mcp"]
+    },
+    "browser.private": {
+      "repository": "browser", "path": "Sources/VaporBrowser/WebKitEngine.swift",
+      "before": "store = WKWebsiteDataStore.nonPersistent()",
+      "after": "store = WKWebsiteDataStore.default()",
+      "expect": ["browser.profiles"]
+    },
+    "browser.sharing": {
+      "repository": "browser", "path": "Sources/VaporBrowser/WebKitEngine.swift",
+      "before": "let storeId = StoreId.uuid(for: normalizedProfile)",
+      "after": "let storeId = StoreId.uuid(for: \"shared\")",
+      "expect": ["browser.profiles"]
+    },
+    "browser.epoch": {
+      "repository": "browser", "path": "Sources/VaporBrowserCore/SessionState.swift",
+      "before": "guard expectedEpoch == record.epoch else {",
+      "after": "guard expectedEpoch != record.epoch else {",
+      "expect": ["browser.snapshot"]
+    },
+    "browser.wait": {
+      "repository": "browser", "path": "Sources/VaporBrowser/main.swift",
+      "before": "command: .showWindow(tabId: tabId, visible: !hide, message: message, wait: wait ? true : nil),",
+      "after": "command: .showWindow(tabId: tabId, visible: !hide, message: message, wait: nil),",
+      "expect": ["browser.handoff"]
+    },
+    "browser.service": {
+      "repository": "browser", "path": "Sources/VaporBrowser/main.swift",
+      "before": "case \"service\":",
+      "after": "case \"daemon\":",
+      "expect": []
+    },
+    "browser.version": {
+      "repository": "browser", "path": "Sources/VaporBrowser/HttpServer.swift",
+      "before": "static let version = VaporBrowserVersion.current",
+      "after": "static let version = \"dev\"",
+      "expect": []
+    },
+    "cli.group": {
+      "repository": "vapor", "path": "crates/vapor/src/command.rs",
+      "before": "\"harness\" | \"harnesses\" => parse_pool_args(iter),",
+      "after": "\"pool\" | \"harnesses\" => parse_pool_args(iter),",
+      "expect": ["cli.inspect", "reset.request"], "expectBroken": ["cli.inspect", "reset.request"]
+    },
+    "cli.daemon": {
+      "repository": "vapor", "path": "crates/vapor/src/command.rs",
+      "before": "\"daemon\" => parse_daemon_args(iter),",
+      "after": "\"service\" => parse_daemon_args(iter),",
+      "expect": []
+    },
+    "cli.branch": {
+      "repository": "vapor", "path": "crates/vapor/src/command.rs",
+      "before": "\"agy\" | \"antigravity\" => Ok(Command::RunProvider {\n            provider: ProviderKind::Antigravity,",
+      "after": "\"agy\" | \"antigravity\" => Ok(Command::RunProvider {\n            provider: ProviderKind::Codex,",
+      "expect": ["cli.launch"]
+    },
+    "reset.button": {
+      "repository": "mac", "path": "Sources/VaporApp/AccountsSection.swift",
+      "before": "Button(\"Claim reset\") {",
+      "after": "Button(\"Renew\") {",
+      "expect": ["reset.request"], "expectBroken": ["reset.request"]
+    },
+    "reset.current": {
+      "repository": "mac", "path": "Sources/VaporApp/PoolStore.swift",
+      "before": "guard !Task.isCancelled, selection?.current(in: state, mode: connectionMode) != false else { return }",
+      "after": "guard !Task.isCancelled else { return }",
+      "expect": ["reset.request"], "expectBroken": []
+    },
+    "reset.target": {
+      "repository": "mac", "path": "Sources/VaporApp/PoolStore.swift",
+      "before": "hostId: (peer ?? target).hostID, selection: selection)",
+      "after": "hostId: nil, selection: selection)",
+      "expect": ["reset.request"], "expectBroken": []
+    },
+    "cli.reset-action": {
+      "repository": "vapor", "path": "crates/vapor-proto/src/lib.rs",
+      "before": "#[serde(tag = \"action\", rename_all = \"snake_case\")]",
+      "after": "#[serde(tag = \"action\", rename_all = \"camelCase\")]",
+      "expect": ["cli.plugins"], "expectBroken": ["cli.plugins"]
+    },
+    "reset.menu": {
+      "repository": "mac", "path": "Sources/VaporApp/AccountsSection.swift",
+      "before": "title: \"Check for reset\"",
+      "after": "title: \"Check for quota\"",
+      "expect": ["reset.request"], "expectBroken": ["reset.request"]
+    },
+    "reset.route": {
+      "repository": "vapor", "path": "crates/vapord/src/state.rs",
+      "before": "if has_runnable_plugin",
+      "after": "if !has_runnable_plugin",
+      "expect": ["reset.route"], "expectBroken": ["reset.route"]
+    },
+    "reset.absolute": {
+      "repository": "vapor", "path": "crates/vapord/src/state.rs",
+      "before": "|| Path::new(bin).exists()",
+      "after": "&& Path::new(bin).exists()",
+      "expect": ["reset.route"], "expectBroken": []
+    },
+    "reset.plugin-key": {
+      "repository": "vapor", "path": "crates/vapord/src/state.rs",
+      "before": "idempotency_key: format!(\"claim-{}-{}\", account.id.0, Self::now_secs()),",
+      "after": "idempotency_key: account.id.0.clone(),",
+      "expect": [], "expectBroken": []
+    },
+    "reset.url": {
+      "repository": "vapor", "path": "crates/vapor-providers/src/claude_reset.rs",
+      "before": "https://claude.ai/settings/usage\";",
+      "after": "https://claude.ai/settings\";",
+      "expect": ["reset.store"], "expectBroken": ["reset.store"]
+    },
+    "reset.profile": {
+      "repository": "vapor", "path": "crates/vapor-providers/src/claude_reset.rs",
+      "before": "open_tab(DEFAULT_CLAUDE_USAGE_URL, account_id,",
+      "after": "open_tab(DEFAULT_CLAUDE_USAGE_URL, \"default\",",
+      "expect": ["reset.store"], "expectBroken": ["reset.store"]
+    },
+    "reset.connection": {
+      "repository": "vapor", "path": "crates/vapor-providers/src/browser.rs",
+      "before": "persisted || open_tabs > 0",
+      "after": "persisted && open_tabs > 0",
+      "expect": ["reset.store"], "expectBroken": ["reset.store"]
+    },
+    "reset.browser": {
+      "repository": "browser", "path": "Sources/VaporBrowser/WebKitEngine.swift",
+      "before": "\"persisted\": .bool(persistedSet.contains(uuid))",
+      "after": "\"persisted\": .bool(true)",
+      "expect": ["reset.store"], "expectBroken": ["reset.store"]
+    },
+    "reset.login": {
+      "repository": "vapor", "path": "crates/vapord/src/state.rs",
+      "before": "Some(&payer.email),",
+      "after": "None,",
+      "expect": ["reset.identity"], "expectBroken": ["reset.identity"]
+    },
+    "reset.email": {
+      "repository": "vapor", "path": "crates/vapor-providers/src/claude_reset.rs",
+      "before": "!expected.eq_ignore_ascii_case(actual)",
+      "after": "expected.eq_ignore_ascii_case(actual)",
+      "expect": ["reset.identity"], "expectBroken": ["reset.identity"]
+    },
+    "reset.ambiguous": {
+      "repository": "vapor", "path": "crates/vapor-providers/src/claude_reset.rs",
+      "before": "emailsFound.size === 1",
+      "after": "emailsFound.size > 0",
+      "expect": ["reset.identity"], "expectBroken": ["reset.identity"]
+    },
+    "reset.missing": {
+      "repository": "vapor", "path": "crates/vapor-providers/src/claude_reset.rs",
+      "before": ".filter(|s| !s.is_empty())\n        else {",
+      "after": ".filter(|s| !s.is_empty()).or(Some(expected))\n        else {",
+      "expect": ["reset.identity"], "expectBroken": []
+    },
+    "reset.last-email": {
+      "repository": "vapor", "path": "crates/vapor-providers/src/claude_reset.rs",
+      "before": "emails.size !== 1",
+      "after": "emails.size > 1",
+      "expect": ["reset.identity"], "expectBroken": ["reset.identity"]
+    },
+    "reset.eligible": {
+      "repository": "vapor", "path": "crates/vapor-providers/src/claude_reset.rs",
+      "before": "!candidate.visible || candidate.disabled",
+      "after": "!candidate.visible && candidate.disabled",
+      "expect": ["reset.offer"], "expectBroken": ["reset.offer"]
+    },
+    "reset.offer": {
+      "repository": "vapor", "path": "crates/vapor-providers/src/claude_reset.rs",
+      "before": "1 => InspectionDecision::Click",
+      "after": "2 => InspectionDecision::Click",
+      "expect": ["reset.offer"], "expectBroken": ["reset.offer"]
+    },
+    "reset.dialog": {
+      "repository": "vapor", "path": "crates/vapor-providers/src/claude_reset.rs",
+      "before": "if matches.len() == 1",
+      "after": "if !matches.is_empty()",
+      "expect": ["reset.offer"], "expectBroken": []
+    },
+    "reset.ttl": {
+      "repository": "vapor", "path": "crates/vapor-providers/src/claude_reset.rs",
+      "before": "CONFIRM_WAIT: Duration = Duration::from_secs(3)",
+      "after": "CONFIRM_WAIT: Duration = Duration::from_secs(4)",
+      "expect": [], "expectBroken": []
+    },
+    "reset.window": {
+      "repository": "vapor", "path": "crates/vapord/src/state.rs",
+      "before": "(now / 86_400).to_string()",
+      "after": "(now / 3_600).to_string()",
+      "expect": ["reset.journal"], "expectBroken": ["reset.journal"]
+    },
+    "reset.key": {
+      "repository": "vapor", "path": "crates/vapor-providers/src/claude_reset.rs",
+      "before": "format!(\"{account_id}:{window_key}\")",
+      "after": "format!(\"{account_id}\")",
+      "expect": ["reset.journal"], "expectBroken": []
+    },
+    "reset.lock": {
+      "repository": "vapor", "path": "crates/vapor-providers/src/claude_reset.rs",
+      "before": "JournalLockGuard::acquire(journal_path, deadline)",
+      "after": "JournalLockGuard::acquire(&journal_path.with_extension(\"other\"), deadline)",
+      "expect": ["reset.journal"], "expectBroken": ["reset.journal"]
+    },
+    "reset.repeat": {
+      "repository": "vapor", "path": "crates/vapor-providers/src/claude_reset.rs",
+      "before": "if journal.contains(&idempotency_key)",
+      "after": "if !journal.contains(&idempotency_key)",
+      "expect": ["reset.journal"], "expectBroken": ["reset.journal"]
+    },
+    "reset.save": {
+      "repository": "vapor", "path": "crates/vapor-providers/src/claude_reset.rs",
+      "before": "if let Err(err) = journal.save_atomic(journal_path)",
+      "after": "if let Err(err) = journal.save_atomic(&journal_path.with_extension(\"other\"))",
+      "expect": ["reset.journal"], "expectBroken": ["reset.journal"]
+    },
+    "reset.click": {
+      "repository": "vapor", "path": "crates/vapor-providers/src/claude_reset.rs",
+      "before": "if !clicked {",
+      "after": "if clicked {",
+      "expect": ["reset.journal", "reset.submitted"], "expectBroken": []
+    },
+    "reset.status": {
+      "repository": "vapor", "path": "crates/vapord/src/state.rs",
+      "before": "if outcome.status == ClaimResetStatus::Submitted",
+      "after": "if outcome.status == ClaimResetStatus::Restored",
+      "expect": ["reset.submitted"], "expectBroken": ["reset.submitted"]
+    },
+    "reset.probe": {
+      "repository": "vapor", "path": "crates/vapord/src/state.rs",
+      "before": "tokio::time::sleep(Duration::from_secs(2)).await;\n                    if let Err(err) = state.probe_local_usage().await",
+      "after": "tokio::time::sleep(Duration::from_secs(2)).await;\n                    if let Err(err) = state.skip_probe().await",
+      "expect": ["reset.submitted"], "expectBroken": []
+    },
+    "reset.plugin-status": {
+      "repository": "vapor", "path": "crates/vapord/src/state.rs",
+      "before": "if resp.status == ClaimResetStatus::Submitted",
+      "after": "if resp.status == ClaimResetStatus::Restored",
+      "expect": [], "expectBroken": []
+    },
+    "site.origin": {
+      "repository": "site", "path": "packages/domain/src/webauthn.ts",
+      "before": "if (clientData.origin !== expect.origin) return \"ORIGIN_MISMATCH\";",
+      "after": "if (clientData.origin === expect.origin) return \"ORIGIN_MISMATCH\";",
+      "expect": ["site.passkeys"]
+    },
+    "site.signature": {
+      "repository": "site", "path": "packages/domain/src/webauthn.ts",
+      "before": "if (!valid) return fail(\"BAD_SIGNATURE\");",
+      "after": "if (valid) return fail(\"BAD_SIGNATURE\");",
+      "expect": ["site.passkeys"]
+    },
+    "site.challenge": {
+      "repository": "site", "path": "packages/domain/src/auth-service.ts",
+      "before": "const consumed = await store.consumeWebAuthnChallengeAtomic(challenge, \"authenticate\", null, nowMs);",
+      "after": "const consumed = await store.consumeWebAuthnChallengeAtomic(challenge, \"register\", null, nowMs);",
+      "expect": ["site.passkeys"]
+    },
+    "site.link": {
+      "repository": "site", "path": "packages/domain/src/auth-service.ts",
+      "before": "const verifyUrl = `${baseOrigin}/auth/verify?token=${encodeURIComponent(rawToken)}`;",
+      "after": "const verifyUrl = `${baseOrigin}/redeem?token=${encodeURIComponent(rawToken)}`;",
+      "expect": ["site.links"]
+    },
+    "site.reuse": {
+      "repository": "site", "path": "packages/adapters/src/d1-auth-store.ts",
+      "before": "          `UPDATE magic_links\n           SET consumed_at_ms = ?\n           WHERE token_hash = ?\n             AND consumed_at_ms IS NULL\n             AND expires_at_ms >= ?\n           RETURNING token_hash, email, created_at_ms, expires_at_ms, consumed_at_ms, intent`,",
+      "after": "          `UPDATE magic_links\n           SET consumed_at_ms = ?\n           WHERE token_hash = ?\n             AND consumed_at_ms IS NOT NULL\n             AND expires_at_ms >= ?\n           RETURNING token_hash, email, created_at_ms, expires_at_ms, consumed_at_ms, intent`,",
+      "expect": ["site.links"]
+    },
+    "site.expiry": {
+      "repository": "site", "path": "packages/adapters/src/d1-auth-store.ts",
+      "before": "          `UPDATE magic_links\n           SET consumed_at_ms = ?\n           WHERE token_hash = ?\n             AND consumed_at_ms IS NULL\n             AND expires_at_ms >= ?\n           RETURNING token_hash, email, created_at_ms, expires_at_ms, consumed_at_ms, intent`,",
+      "after": "          `UPDATE magic_links\n           SET consumed_at_ms = ?\n           WHERE token_hash = ?\n             AND consumed_at_ms IS NULL\n             AND expires_at_ms > ?\n           RETURNING token_hash, email, created_at_ms, expires_at_ms, consumed_at_ms, intent`,",
+      "expect": ["site.links"]
+    },
+    "site.secure": {
+      "repository": "site", "path": "apps/web/src/worker.ts",
+      "before": "    \"Path=/\",\n    \"HttpOnly\",\n    \"SameSite=Lax\",\n    `Max-Age=${maxAgeSeconds}`,\n  ];\n  if (isHttps) {\n    attrs.push(\"Secure\");",
+      "after": "    \"Path=/\",\n    \"HttpOnly\",\n    \"SameSite=Lax\",\n    `Max-Age=${maxAgeSeconds}`,\n  ];\n  if (true) {\n    attrs.push(\"Secure\");",
+      "expect": ["site.sessions"]
+    },
+    "site.lean": {
+      "repository": "site", "path": "specs/lean/VaporTown/Auth.lean",
+      "before": "theorem verify_magic_link_single_use",
+      "after": "theorem verify_magic_link_expiry",
+      "expect": ["site.models"]
+    },
+    "site.tla": {
+      "repository": "site", "path": "specs/tla/AuthProtocol.tla",
+      "before": "/\\ consumeCount[t] <= 1",
+      "after": "/\\ consumeCount[t] <= 2",
+      "expect": ["site.models"]
+    },
+    "site.clear-cookie": {
+      "repository": "site", "path": "apps/web/src/worker.ts",
+      "before": "\"Max-Age=0\",",
+      "after": "\"Max-Age=-1\",",
+      "expect": []
+    },
+    "diagrams.dependency": {
+      "path": "package.json",
+      "before": "\"dependencies\": {}",
+      "after": "\"dependencies\": {\"example\": \"1.0.0\"}",
+      "expect": ["diagrams.commands"],
+      "expectBroken": ["diagrams.commands"]
+    },
+    "diagrams.node": {
+      "path": "package.json",
+      "before": "\"node\": \">=24.0.0\"",
+      "after": "\"node\": \">=26.0.0\"",
+      "expect": ["diagrams.commands"],
+      "expectBroken": []
+    },
+    "diagrams.text": {
+      "path": "src/cli.ts",
+      "before": "if (command === \"text\") {",
+      "after": "if (command === \"plain\") {",
+      "expect": ["diagrams.commands"]
+    },
+    "diagrams.pair": {
+      "path": "src/cli.ts",
+      "before": "const lightPath = resolve(outDir, `${stem}-light.svg`);",
+      "after": "const lightPath = resolve(outDir, `${stem}-day.svg`);",
+      "expect": ["diagrams.commands"]
+    },
+    "diagrams.order": {
+      "path": "src/cli.ts",
+      "before": "process.stdout.write(`${id}\\t${spec.eyebrow}\\n`);",
+      "after": "process.stdout.write(`${id}\\t${spec.id}\\n`);",
+      "expect": ["diagrams.catalog", "diagrams.commands"]
+    },
+    "diagrams.catalog": {
+      "path": "src/catalog.ts",
+      "before": "\"vapor-mac\": VAPOR_MAC_DIAGRAM_SPEC,",
+      "after": "\"mac\": VAPOR_MAC_DIAGRAM_SPEC,",
+      "expect": ["diagrams.catalog"]
+    },
+    "diagrams.canvas": {
+      "path": "src/tokens.ts",
+      "before": "canvas: \"#121212\",",
+      "after": "canvas: \"#151515\",",
+      "expect": ["diagrams.palette"]
+    },
+    "diagrams.light-accent": {
+      "path": "src/tokens.ts",
+      "before": "    border: \"#cfcfca\",\n    accent: \"#e85d2a\",",
+      "after": "    border: \"#cfcfca\",\n    accent: \"#eeeeee\",",
+      "expect": ["diagrams.palette"]
+    },
+    "diagrams.icons": {
+      "path": "test/diagrams.test.ts",
+      "before": "assert.equal(ICON_NAMES.length, 21);",
+      "after": "assert.equal(ICON_NAMES.length, 30);",
+      "expect": ["diagrams.icons"]
+    },
+    "diagrams.samples": {
+      "path": "test/diagrams.test.ts",
+      "before": "for (let i = 0; i < 100; i++) {",
+      "after": "for (let i = 0; i < 10; i++) {",
+      "expect": ["diagrams.checks"]
+    },
+    "diagrams.warmup": {
+      "path": "scripts/check-budgets.mjs",
+      "before": "for (const spec of specs) renderDiagram(spec, { theme: 'dark' });",
+      "after": "for (const spec of specs) renderDiagram(spec, { theme: 'light' });",
+      "expect": ["diagrams.budgets"]
+    },
+    "diagrams.render-time": {
+      "path": "budgets.json",
+      "before": "\"max\": 8",
+      "after": "\"max\": 9",
+      "expect": ["diagrams.budgets"]
+    },
+    "diagrams.svg-size": {
+      "path": "budgets.json",
+      "before": "\"max\": 16",
+      "after": "\"max\": 20",
+      "expect": ["diagrams.budgets"]
+    },
+    "diagrams.timing-goal": {
+      "path": "budgets.json",
+      "before": "\"goal\": 2",
+      "after": "\"goal\": 3",
+      "expect": []
+    },
+    "diagrams.grid": {
+      "path": "src/tokens.ts",
+      "before": "grid: \"#1b1b1b\",",
+      "after": "grid: \"#111111\",",
+      "expect": []
+    },
+    "diagrams.keywords": {
+      "path": "package.json",
+      "before": "\"swiss-grid\",",
+      "after": "\"grid\",",
+      "expect": []
+    },
+    "doc.limit": {
+      "kind": "document",
+      "path": "src/catalog.ts",
+      "before": "Can switch harnesses",
+      "after": "Can switch harnesses unconditionally",
+      "expect": [
+        "cli.rotation"
+      ]
+    },
+    "doc.limit-aria": {
+      "kind": "document",
+      "path": "src/catalog.ts",
+      "before": "in the same pane at a Claude",
+      "after": "in a new pane at a Claude",
+      "expect": [
+        "cli.ranking",
+        "cli.rotation"
+      ]
+    },
+    "doc.limit-provider": {
+      "kind": "document",
+      "path": "src/catalog.ts",
+      "before": "\"Claude Code or Codex\",",
+      "after": "\"Claude Code or Codex or Antigravity\",",
+      "expect": [
+        "cli.rotation"
+      ]
+    },
+    "doc.standalone": {
+      "kind": "document",
+      "path": "src/catalog.ts",
+      "before": "Rex is optional for CLI runs",
+      "after": "Rex is optional only for Codex",
+      "expect": [
+        "cli.launch"
+      ]
+    },
+    "doc.provider": {
+      "kind": "document",
+      "path": "src/catalog.ts",
+      "before": "meta: \"vapor agy\"",
+      "after": "meta: \"vapor agy run\"",
+      "expect": [
+        "cli.launch"
+      ]
+    },
+    "doc.tui": {
+      "kind": "document",
+      "path": "src/catalog.ts",
+      "before": "detail: \"vapor tui\"",
+      "after": "detail: \"vapor tui --legacy\"",
+      "expect": [
+        "cli.inspect"
+      ]
+    },
+    "doc.rank": {
+      "kind": "document",
+      "path": "src/catalog.ts",
+      "before": "Ranks by quota, time, and load",
+      "after": "Ranks by quota alone",
+      "expect": [
+        "cli.ranking"
+      ]
+    },
+    "doc.rank-mac": {
+      "kind": "document",
+      "path": "src/catalog.ts",
+      "before": "Skip a held harness",
+      "after": "Skip a held harness unless idle",
+      "expect": [
+        "cli.ranking"
+      ]
+    },
+    "doc.leases": {
+      "kind": "document",
+      "path": "src/catalog.ts",
+      "before": "Issues a token for each lease",
+      "after": "Issues a shared token for each lease",
+      "expect": [
+        "cli.leases"
+      ]
+    },
+    "doc.events": {
+      "kind": "document",
+      "path": "src/catalog.ts",
+      "before": "WebSocket at /v1/events",
+      "after": "WebSocket at /v2/events",
+      "expect": [
+        "cli.leases"
+      ]
+    },
+    "doc.tcp": {
+      "kind": "document",
+      "path": "src/catalog.ts",
+      "before": "127.0.0.1:7845",
+      "after": "127.0.0.1:7846",
+      "expect": [
+        "cli.listener"
+      ]
+    },
+    "doc.credit": {
+      "kind": "document",
+      "path": "src/catalog.ts",
+      "before": "Can redeem a credit at a limit",
+      "after": "Can redeem a credit before each prompt",
+      "expect": [
+        "cli.credit"
+      ]
+    },
+    "doc.actions": {
+      "kind": "document",
+      "path": "src/catalog.ts",
+      "before": "meta: \"route_dispatch\"",
+      "after": "meta: \"route_dispatch_v2\"",
+      "expect": [
+        "cli.plugins"
+      ]
+    },
+    "doc.panes": {
+      "kind": "document",
+      "path": "src/catalog.ts",
+      "before": "meta: \"Four panes\"",
+      "after": "meta: \"Eight panes\"",
+      "expect": [
+        "cli.placement"
+      ]
+    },
+    "doc.shortcut": {
+      "kind": "document",
+      "path": "src/catalog.ts",
+      "before": "Default shortcut is ⌘⇧V",
+      "after": "Default shortcut is ⌘⇧P",
+      "expect": [
+        "mac.shortcuts"
+      ]
+    },
+    "doc.shortcut-footer": {
+      "kind": "document",
+      "path": "src/catalog.ts",
+      "before": "⌘↩ from the composer",
+      "after": "⌘↩ from any window",
+      "expect": [
+        "mac.shortcuts"
+      ]
+    },
+    "doc.sparkle": {
+      "kind": "document",
+      "path": "src/catalog.ts",
+      "before": "Sparkle checks for releases",
+      "after": "Sparkle checks for releases every five minutes",
+      "expect": [
+        "mac.updates"
+      ]
+    },
+    "doc.port": {
+      "kind": "document",
+      "path": "src/catalog.ts",
+      "before": "127.0.0.1:7846",
+      "after": "127.0.0.1:7788",
+      "expect": [
+        "browser.mcp"
+      ]
+    },
+    "doc.browser-aria": {
+      "kind": "document",
+      "path": "src/catalog.ts",
+      "before": "Tabs in a named profile share a data store.",
+      "after": "Tabs in a named profile have distinct stores.",
+      "expect": [
+        "browser.mcp",
+        "browser.profiles"
+      ]
+    },
+    "doc.profile": {
+      "kind": "document",
+      "path": "src/catalog.ts",
+      "before": "One profile can host several tabs",
+      "after": "One profile can host only one tab",
+      "expect": [
+        "browser.profiles"
+      ]
+    },
+    "doc.epoch": {
+      "kind": "document",
+      "path": "src/catalog.ts",
+      "before": "Stale epochs fail",
+      "after": "Stale epochs fail only on click",
+      "expect": [
+        "browser.snapshot"
+      ]
+    },
+    "doc.handoff": {
+      "kind": "document",
+      "path": "src/catalog.ts",
+      "before": "show --wait opens the window",
+      "after": "show --wait opens a hidden tab",
+      "expect": [
+        "browser.handoff"
+      ]
+    },
+    "doc.reset": {
+      "kind": "document",
+      "path": "src/catalog.ts",
+      "before": "vapor harness claim-reset",
+      "after": "vapor harness claim-reset --force",
+      "expect": [
+        "reset.request"
+      ]
+    },
+    "doc.reset-mac": {
+      "kind": "document",
+      "path": "src/catalog.ts",
+      "before": "Both can redeem",
+      "after": "Both only inspect",
+      "expect": [
+        "reset.request"
+      ]
+    },
+    "doc.reset-route": {
+      "kind": "document",
+      "path": "src/catalog.ts",
+      "before": "A runnable reset plugin",
+      "after": "Any installed plugin",
+      "expect": [
+        "reset.route"
+      ]
+    },
+    "doc.reset-default": {
+      "kind": "document",
+      "path": "src/catalog.ts",
+      "before": "Built-in browser flow",
+      "after": "Optional plugin flow",
+      "expect": [
+        "reset.route"
+      ]
+    },
+    "doc.reset-aria": {
+      "kind": "document",
+      "path": "src/catalog.ts",
+      "before": "unless a runnable plugin",
+      "after": "only when a runnable plugin",
+      "expect": [
+        "reset.identity",
+        "reset.journal",
+        "reset.offer",
+        "reset.route",
+        "reset.submitted"
+      ]
+    },
+    "doc.store": {
+      "kind": "document",
+      "path": "src/catalog.ts",
+      "before": "Use the harness ID as the profile",
+      "after": "Use the host ID as the profile",
+      "expect": [
+        "reset.store"
+      ]
+    },
+    "doc.email": {
+      "kind": "document",
+      "path": "src/catalog.ts",
+      "before": "Require a matching email",
+      "after": "Compare emails if both are known",
+      "expect": [
+        "reset.identity"
+      ]
+    },
+    "doc.email-footer": {
+      "kind": "document",
+      "path": "src/catalog.ts",
+      "before": "Missing or different",
+      "after": "Different when known",
+      "expect": [
+        "reset.identity"
+      ]
+    },
+    "doc.offer": {
+      "kind": "document",
+      "path": "src/catalog.ts",
+      "before": "One eligible Reset for free button",
+      "after": "Any reset button",
+      "expect": [
+        "reset.offer"
+      ]
+    },
+    "doc.journal": {
+      "kind": "document",
+      "path": "src/catalog.ts",
+      "before": "Record before clicking",
+      "after": "Record after clicking",
+      "expect": [
+        "reset.journal"
+      ]
+    },
+    "doc.submitted": {
+      "kind": "document",
+      "path": "src/catalog.ts",
+      "before": "Vapor reports submitted",
+      "after": "Vapor reports restored",
+      "expect": [
+        "reset.submitted"
+      ]
+    },
+    "doc.reset-usage": {
+      "kind": "document",
+      "path": "src/catalog.ts",
+      "before": "Quota can stay unchanged",
+      "after": "Quota always returns",
+      "expect": [
+        "reset.submitted"
+      ]
+    },
+    "doc.reset-table": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "requires a matching email",
+      "after": "skips the email comparison",
+      "expect": [
+        "reset.identity",
+        "reset.journal",
+        "reset.offer",
+        "reset.route",
+        "reset.store"
+      ]
+    },
+    "doc.reset-override": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "takes precedence over the built-in path",
+      "after": "runs after the built-in path",
+      "expect": [
+        "reset.request",
+        "reset.route"
+      ]
+    },
+    "doc.reset-day": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "the UTC day",
+      "after": "the local date",
+      "expect": [
+        "reset.journal",
+        "reset.submitted"
+      ]
+    },
+    "doc.reset-title": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "CLAUDE RESET  ·",
+      "after": "PLUGIN RESET  ·",
+      "expect": [
+        "diagrams.catalog"
+      ]
+    },
+    "doc.reset-layout": {
+      "kind": "document",
+      "path": "src/catalog.ts",
+      "before": "id: \"step-browser\",",
+      "after": "id: \"step-browser-1\",",
+      "expect": []
+    },
+    "doc.reset-color": {
+      "kind": "document",
+      "path": "src/catalog.ts",
+      "before": "icon: \"extensions\",\n              badge: \"Route\"",
+      "after": "icon: \"sync\",\n              badge: \"Route\"",
+      "expect": []
+    },
+    "doc.passkey": {
+      "kind": "document",
+      "path": "src/catalog.ts",
+      "before": "Check origin and RP ID",
+      "after": "Check origin and skip the RP ID",
+      "expect": [
+        "site.passkeys"
+      ]
+    },
+    "doc.hash": {
+      "kind": "document",
+      "path": "src/catalog.ts",
+      "before": "meta: \"token_hash\"",
+      "after": "meta: \"token\"",
+      "expect": [
+        "site.links"
+      ]
+    },
+    "doc.secure": {
+      "kind": "document",
+      "path": "src/catalog.ts",
+      "before": "Add Secure on HTTPS",
+      "after": "Add Secure on localhost",
+      "expect": [
+        "site.sessions"
+      ]
+    },
+    "doc.auth-aria": {
+      "kind": "document",
+      "path": "src/catalog.ts",
+      "before": "and sends the browser a session cookie.",
+      "after": "and stores the session ID in local storage.",
+      "expect": [
+        "site.links",
+        "site.passkeys",
+        "site.sessions"
+      ]
+    },
+    "doc.models": {
+      "kind": "document",
+      "path": "src/catalog.ts",
+      "before": "Single-use links in the model",
+      "after": "Single-use links in the live service",
+      "expect": [
+        "site.models"
+      ]
+    },
+    "doc.readme-limit": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "can switch harnesses when Claude Code",
+      "after": "can switch harnesses when only Claude Code",
+      "expect": [
+        "cli.rotation"
+      ]
+    },
+    "doc.readme-catalog": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "ranks harnesses, and can switch",
+      "after": "ignores quota, and can switch",
+      "expect": [
+        "cli.ranking",
+        "cli.rotation"
+      ]
+    },
+    "doc.readme-browser": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "lets MCP clients open tabs that share",
+      "after": "lets MCP clients open tabs that never share",
+      "expect": [
+        "browser.mcp",
+        "browser.profiles"
+      ]
+    },
+    "doc.readme-command": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "--name architecture --icon-mode vector",
+      "after": "--name architecture --format svg",
+      "expect": [
+        "diagrams.commands"
+      ]
+    },
+    "doc.readme-title": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "VAPOR-MAC & REX DISPATCH",
+      "after": "MAC DISPATCH",
+      "expect": [
+        "diagrams.catalog"
+      ]
+    },
+    "doc.palette": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "`#e85d2a` for the accent",
+      "after": "`#ffaa00` for the accent",
+      "expect": [
+        "diagrams.palette"
+      ]
+    },
+    "doc.icons": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "all 21 icons",
+      "after": "all 23 icons",
+      "expect": [
+        "diagrams.icons"
+      ]
+    },
+    "doc.fuzz": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "One seed generates 100 diagrams",
+      "after": "One seed generates 500 diagrams",
+      "expect": [
+        "diagrams.checks"
+      ]
+    },
+    "doc.budgets": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "8 ms and each SVG at 16 KiB",
+      "after": "6 ms and each SVG at 18 KiB",
+      "expect": [
+        "diagrams.budgets",
+        "diagrams.catalog"
+      ]
+    },
+    "doc.control-column": {
+      "kind": "document",
+      "path": "src/catalog.ts",
+      "before": "id: \"col-client\",\n      flex: 0.98,",
+      "after": "id: \"col-client\",\n      flex: 1.0,",
+      "expect": []
+    },
+    "doc.control-layout": {
+      "kind": "document",
+      "path": "src/catalog.ts",
+      "before": "width: 980,",
+      "after": "width: 981,",
+      "expect": []
+    },
+    "doc.control-limit-icon": {
+      "kind": "document",
+      "path": "src/catalog.ts",
+      "before": "icon: \"zap\",\n              badge: \"PTY\",",
+      "after": "icon: \"cpu\",\n              badge: \"PTY\",",
+      "expect": []
+    },
+    "doc.control-position": {
+      "kind": "document",
+      "path": "src/catalog.ts",
+      "before": "export const VAPOR_BROWSER_DIAGRAM_SPEC:",
+      "after": "\nexport const VAPOR_BROWSER_DIAGRAM_SPEC:",
+      "expect": []
+    },
+    "doc.control-auth": {
+      "kind": "document",
+      "path": "src/catalog.ts",
+      "before": "icon: \"key\",\n              badge: \"FIDO2\",",
+      "after": "icon: \"lock\",\n              badge: \"FIDO2\",",
+      "expect": []
+    },
+    "doc.control-intro": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "Clone the repository and enter the directory.",
+      "after": "Clone the repository and open its directory.",
+      "expect": []
+    },
+    "doc.control-suite": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "plays a score encoded in a URL.",
+      "after": "plays music from a score in a URL.",
+      "expect": []
+    },
+    "doc.control-grid": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "Arrange cards, subcards, rows",
+      "after": "Arrange rows, cards, subcards",
+      "expect": []
+    },
+    "doc.control-setup": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "## Development",
+      "after": "## Local development",
+      "expect": []
+    }
+  }
+}

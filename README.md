@@ -32,7 +32,7 @@
 
 ## Quickstart
 
-Requires Node.js 24 or later (native TypeScript execution):
+Use Node.js 24 or later to run the TypeScript CLI.
 
 1. Clone the repository and enter the directory.
 2. List the built-in catalog diagram IDs.
@@ -44,21 +44,21 @@ node src/cli.ts list
 node src/cli.ts render vapor --out docs --name architecture --icon-mode vector
 ```
 
-Output from `node src/cli.ts list`:
+`node src/cli.ts list` prints the available IDs and titles.
 
 ```text
 vapor	VAPOR ARCHITECTURE  ·  vapor.town
 vapor-browser	VAPOR-BROWSER ARCHITECTURE  ·  vapor.town
 vapor-mac	VAPOR-MAC & REX DISPATCH  ·  vapor.town
-claude-reset	VAPOR-PLUGIN-CLAUDE-RESET  ·  vapor.town
+claude-reset	CLAUDE RESET  ·  vapor.town
 vaportown-auth	VAPOR.TOWN AUTH & VERIFICATION  ·  vapor.town
 ```
 
-Additional CLI commands:
+Render an example with font icons or refresh every built-in diagram.
 
 ```bash
-# Render a custom JSON spec using OpenMono Nerd font characters
-node src/cli.ts render ./my-diagram.json --out docs --icon-mode nerd-font
+# Render a JSON spec for a page that loads OpenMono Nerd
+node src/cli.ts render examples/systems/release-guide.json --out docs --icon-mode nerd-font
 
 # Render all five built-in catalog diagrams (dark and light)
 node src/cli.ts render-all --out docs
@@ -77,13 +77,13 @@ The examples include a review with two independent checks and a batch that colle
 
 ## How it works
 
-Each Vapor repository and [vapor.town](https://vapor.town) guide renders its architecture diagrams from typed JSON specifications defined in this package:
+Use a typed diagram spec to share labels, connections, and layout between a README and a web page.
 
-- **Zero runtime dependencies.** Pure TypeScript module that executes identically in browsers, Cloudflare Workers, server renderers, and Node.js 24+.
+- **Zero runtime dependencies.** The renderer uses standard JavaScript APIs. Run the CLI in Node.js 24 or bundle the library for a browser or worker.
 - **Repeatable SVG output.** Identical specs emit identical SVG bytes on every run, so diagrams can be committed to Git and reviewed in pull-request diffs.
 - **Two icon modes.** `vector` draws inline 16×16 SVG stroke icons so standalone diagram files render on GitHub, which blocks external web fonts inside `<img>` tags. `nerd-font` emits `OpenMono Nerd` icon characters for web pages that load that font directly.
-- **Matched dark and light palettes.** Shares foundation hex tokens (`#121212` dark canvas, `#ededeb` light paper, and `#e85d2a` accent) with `vapor.town`.
-- **Verified label geometry.** `clippedLabels(spec)` reports any label that exceeds its card width, and the test suite fails if any built-in catalog diagram clips text.
+- **Matched dark and light palettes.** The canvas uses `#121212` in dark mode and `#ededeb` in light mode. Both use `#e85d2a` for the accent.
+- **Label widths.** `clippedLabels(spec)` estimates how much text fits in each card. Check both icon modes before publishing a diagram.
 
 ## Library usage
 
@@ -110,36 +110,40 @@ const clipped = clippedLabels(DIAGRAM_CATALOG.vapor, { iconMode: "vector" });
 
 | ID | Diagram subject |
 | --- | --- |
-| `vapor` | [Vapor](https://github.com/vaportown/vapor): terminal wrapper, `vapord` coordinator, local provider sign-ins, and plugins |
-| `vapor-mac` | [Vapor for Mac](https://github.com/vaportown/vapor-mac): menu bar and session window, `vapord`, and [Rex](https://www.superlogical.com/rex) programmable terminal panes |
-| `vapor-browser` | [Vapor Browser](https://github.com/vaportown/vapor-browser): CLI and MCP clients, local request checks, and isolated WebKit profiles |
-| `claude-reset` | [Reset claiming](https://vapor.town/docs/reset-claiming): isolated WebKit store, journal lock, and `Reset for free` click |
-| `vaportown-auth` | [vapor.town](https://vapor.town): magic-link sign-in, device pairing, and Cloud Relay session verification |
+| `vapor` | [Vapor](https://github.com/vaportown/vapor) runs sessions, ranks harnesses, and can switch harnesses in the same pane at a Claude Code or Codex limit. |
+| `vapor-mac` | [Vapor for Mac](https://github.com/vaportown/vapor-mac) sends a prompt from the menu bar to a [Rex](https://www.superlogical.com/rex) pane. |
+| `vapor-browser` | [Vapor Browser](https://github.com/vaportown/vapor-browser) lets MCP clients open tabs that share a named WebKit profile. |
+| `claude-reset` | The built-in [Claude reset](https://vapor.town/docs/reset-claiming) uses Vapor Browser. Vapor requires a matching email and a single eligible `Reset for free` button. It records the key before clicking. |
+| `vaportown-auth` | [vapor.town](https://vapor.town) accepts passkeys and emailed links for web sign-in and stores sessions in Cloudflare D1. |
+
+A runnable `claim_reset:claude` plugin takes precedence over the built-in path. On Mac, both **Claim reset** and **Check for reset** can redeem an offer.
+
+On the built-in path, Vapor pairs the harness ID with the weekly reset time, or the UTC day if that time is missing. A failed click can leave that key in the local journal. A `submitted` response means the first click succeeded. Check usage to confirm that quota returned.
 
 ## Limits
 
-- **Node.js 24+ required for direct CLI execution.** `src/cli.ts` runs TypeScript directly under Node.js 24's built-in type stripper without a pre-compiled JavaScript build step.
-- **Columnar Swiss-grid layout only.** Renders multi-column architecture cards, subcards, rows, footers, and orthogonal connectors; it is not a general-purpose force-directed graph layout engine.
+- **CLI support starts at Node.js 24.** Node strips TypeScript types when it runs `src/cli.ts`.
+- **Column layout.** Arrange cards, subcards, rows, footers, and orthogonal connectors in a grid.
 
 ## Verification & architecture
 
-`test/diagrams.test.ts` and `scripts/check-budgets.mjs` enforce five invariants on every commit:
+`test/diagrams.test.ts` and `scripts/check-budgets.mjs` run these checks in CI.
 
 - **Token and dual-mode icon parity** across all 21 icons in `vector` (zero Private Use Area codepoints) and `nerd-font` modes.
 - **Byte-for-byte determinism** across dark and light themes for all five catalog specs.
-- **100-seed property-based fuzzing** generating random multi-column specs with adversarial XML, Unicode, and quote payloads.
-- **Strict XML and XSS safety** rejecting raw `<script>`, `<iframe>`, unescaped `&` or `<`, and inline `on*=` attributes.
-- **Geometry and performance budgets** requiring `clippedLabels(spec)` to return `[]` and enforcing `render_all_ms <= 8 ms` and `max_svg_kb <= 16 kB` (`budgets.json`).
+- **Generated inputs.** One seed generates 100 diagrams with XML, Unicode, and quotes in the labels.
+- **XML escaping.** Fixtures include HTML tags, event attributes, control characters, and XML delimiters.
+- **Geometry and performance budgets.** Every built-in diagram must pass `clippedLabels` in both modes. [The budgets](budgets.json) cap a warm render of all ten SVGs at 8 ms and each SVG at 16 KiB.
 
 ## Vapor suite
 
-- **[vapor](https://github.com/vaportown/vapor)**: pools your coding subscriptions and rotates sessions in place at a quota limit
-- **[vapor-mac](https://github.com/vaportown/vapor-mac)**: macOS menu bar app (`⌘⇧V`), desktop session window (`⌘O`), and iOS companion
-- **[vapor-trail](https://github.com/vaportown/vapor-trail)**: prices local coding transcripts in cents (`fuel`) and forecasts quota runway
-- **[vapor-browser](https://github.com/vaportown/vapor-browser)**: shared, isolated WebKit profiles with sign-in handoff and workflows
-- **[Reset claiming](https://vapor.town/docs/reset-claiming)**: automated Codex reset redemption and isolated macOS Claude reset claiming
-- **[vapor-music](https://github.com/vaportown/vapor-music)**: text music scores that fit in a shareable URL, with a pure-JavaScript synthesizer and composer
-- **[vapor-forum](https://github.com/vaportown/vapor-forum)**: architecture blueprints for shared project threads, task claims, and saved decisions
+- [Vapor](https://github.com/vaportown/vapor) can switch harnesses when Claude Code or Codex reaches a usage limit.
+- [Vapor for Mac](https://github.com/vaportown/vapor-mac) opens the menu with `⌘⇧V` by default. Press `⌘O` from the menu to open the session window.
+- [Vapor Trail](https://github.com/vaportown/vapor-trail) can estimate how long your remaining quota will last.
+- [Vapor Browser](https://github.com/vaportown/vapor-browser) keeps WebKit profiles separate and can show a window for sign-in.
+- [Reset claiming](https://vapor.town/docs/reset-claiming) covers banked Codex resets and how to request a Claude reset.
+- [Vapor Music](https://github.com/vaportown/vapor-music) plays a score encoded in a URL.
+- [Vapor Forum](https://github.com/vaportown/vapor-forum) keeps project threads, questions, and decisions together.
 
 ## Development
 
