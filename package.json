@@ -12,6 +12,7 @@
   "engines": {
     "node": ">=24.0.0"
   },
+  "dependencies": {},
   "bin": {
     "vapor-diagrams": "./src/cli.ts"
   },

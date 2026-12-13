@@ -1,8 +1,182 @@
 {
+  "browser.handoff": {
+    "assessment": "supported",
+    "date": "2026-12-13",
+    "evidence": "Vapor Browser 0.9.2. main.swift forwards wait to showWindow. WebKitEngine presents the window and awaits the handoff. HandoffFooter labels the completion button Return to agent, matching the card.",
+    "fingerprint": "64dd7113395f1656ee32f1afbc11050a73cc78063ad0058fe2541725ef110dde"
+  },
+  "browser.mcp": {
+    "assessment": "supported",
+    "date": "2026-12-13",
+    "evidence": "Vapor Browser 0.9.2. main.swift starts the daemon proxy unless --standalone is set. McpStdio sends a POST to /mcp. HttpServer serves that route with loopback and port 7846 as defaults. Both themes show the listener.",
+    "fingerprint": "a5cd3e3255f352a70683c5d241aeda4a8c94d357e97f68e84f2d292530a72915"
+  },
+  "browser.profiles": {
+    "assessment": "supported",
+    "date": "2026-12-13",
+    "evidence": "Vapor Browser 0.9.2. SessionState assigns IDs per tab. WebKitEngine caches the UUIDv5 store by normalized name and uses nonPersistent for ephemeral tabs. The labels reflect shared sign-ins within a profile.",
+    "fingerprint": "b97d01b1720ecd0a62c8e091714e669d4ef30fe5ad747b7a2b6f552bd6fa65a2"
+  },
+  "browser.snapshot": {
+    "assessment": "supported",
+    "date": "2026-12-13",
+    "evidence": "Vapor Browser 0.9.2. Both WebKit actions validate the supplied epoch and reference before building the script. SessionState throws staleEpoch on a mismatch. Both footers flag the failure.",
+    "fingerprint": "cd5019fb3bbd7117e26521f502a651f450b9693a5c1cc64fa7553e649483d1d1"
+  },
+  "cli.credit": {
+    "assessment": "supported",
+    "date": "2026-12-13",
+    "evidence": "Vapor 0.7.25. The Codex branch invokes the reset callback before switching. A restored response marks the limit resolved and continues the loop. The label says the credit can preserve the session.",
+    "fingerprint": "cc71df4e94bbafba371376869dffb7da6bf2a6f8d234cb45582179ef1db40110"
+  },
+  "cli.inspect": {
+    "assessment": "supported",
+    "date": "2026-12-13",
+    "evidence": "Vapor 0.7.25. command.rs maps the four names to PoolLs, Tasks, the terminal parser, and the doctor parser. The signed Mac build lists all four in vapor --help, matching the Vapor footer in both themes.",
+    "fingerprint": "a3e23bf678928f1a4fc8cf8e0a3e921df5debda2864dfe0fcad8d7c955807209"
+  },
+  "cli.launch": {
+    "assessment": "supported",
+    "date": "2026-12-13",
+    "evidence": "Vapor 0.7.25. The three command branches pass their providers to run_session_command. The runner sets the initial provider for a standalone launch and answers status queries outside Rex. Both diagrams use the provider commands.",
+    "fingerprint": "edb6043b57c1fa7a216a7dad9d5566e005f7713b84f086f405d344622e106767"
+  },
+  "cli.leases": {
+    "assessment": "supported",
+    "date": "2026-12-13",
+    "evidence": "Vapor 0.7.25. http.rs registers POST for acquiring, renewing, and releasing leases and GET for the events WebSocket. PoolLedger advances the token on acquisition. The lease conservation property passed.",
+    "fingerprint": "444f0d49cbfe6f9434cb9b029e0172da9a74101787df45fe9ee39987d3874590"
+  },
+  "cli.listener": {
+    "assessment": "supported",
+    "date": "2026-12-13",
+    "evidence": "Vapor 0.7.25. The listener match uses DEFAULT_LISTEN when both options are absent and returns None for a socket alone. The Mac footer describes the TCP default.",
+    "fingerprint": "05bae3a3393a6d708525d6d2ec1b5545166273ac1987c36240ad4567805b2d56"
+  },
+  "cli.placement": {
+    "assessment": "supported",
+    "date": "2026-12-13",
+    "evidence": "Vapor 0.7.25. find_splittable_window runs before reusable_split. DEFAULT_MAX_PANES_PER_WINDOW is four. The dispatch tests passed, including the 200-seed placement simulation.",
+    "fingerprint": "c2a7a33366af0e0a16d3f578019e6005714bee513b2de9bf79a767445324d72e"
+  },
+  "cli.plugins": {
+    "assessment": "supported",
+    "date": "2026-12-13",
+    "evidence": "Vapor 0.7.25. state.rs sends name_task and route_dispatch. PluginActionRequest serializes ClaimReset as claim_reset under the action tag. The capability name has a provider suffix.",
+    "fingerprint": "c9755d6a4ed6df43233e0411f294716be44ae6a0f9a51557b0b34b1cdca3dc53"
+  },
+  "cli.ranking": {
+    "assessment": "supported",
+    "date": "2026-12-13",
+    "evidence": "Vapor 0.7.25. project_window uses remaining basis points, time, and active sessions. is_account_eligible requires Ready. The ranking tests passed for deterministic order and five-hour demotion. The lease tests passed.",
+    "fingerprint": "fc469b58fdfa346863e7a03271e4f0d5657e819ea484cad3a58deea0349abf1a"
+  },
   "cli.rotation": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "vaportown/vapor v0.7.24 (e2aba4d). swap.rs recognizes Claude Code and Codex quota stops. rotation.rs withdraws a pending switch when the original advances, its quota renews, or it leaves the limit screen. Both vapor-dark.svg and vapor-light.svg show “At a limit”, “Claude Code or Codex”, and “Can switch harnesses”. The card fits in both icon modes.",
-    "fingerprint": "b29515a9489f555cfba0307396d2a504b343f2771d0b7b88a7b775c5e963d89c"
+    "evidence": "Vapor 0.7.25 (d63828e). swap.rs reports both limit screens, waits for a ready replacement, checks input and progress, and redirects the writer before installing the new client. The rotation tests cover recovery, withdrawal, and commit. Both SVGs say a switch is possible.",
+    "fingerprint": "4b5a89d7b9a50c636a8f15265efb376550c96b38e638cf6e450e1285bc156254"
+  },
+  "diagrams.budgets": {
+    "assessment": "supported",
+    "date": "2026-12-13",
+    "evidence": "budgets.json caps time at 8 ms and size at 16 KiB. check-budgets.mjs measured 2.03 ms after warmup and 12.67 KiB at most, dividing bytes by 1024. All five diagrams fit in both icon modes.",
+    "fingerprint": "379f162ff150e351738b3d53168156f910fbda63dae524c29be002624e6d2b67"
+  },
+  "diagrams.catalog": {
+    "assessment": "supported",
+    "date": "2026-12-13",
+    "evidence": "The five CATALOG_IDS and their printed titles match the README list. The CLI produced ten SVGs, one pair per ID. The catalog test compared all five IDs.",
+    "fingerprint": "f6a12cb4da26f5a0b32e5d6738afbb6da70fa4f9e68e1ed36c79266dc49fb4f6"
+  },
+  "diagrams.checks": {
+    "assessment": "supported",
+    "date": "2026-12-13",
+    "evidence": "test/diagrams.test.ts starts one generator and loops 100 times. Inputs include Unicode, quotes, and XML delimiters. The repeat-render comparisons, generated diagrams, and XML escaping tests passed.",
+    "fingerprint": "d0661e0ed5b061ada09b63765f8b782f7f0afda57e4fc22593d6109f1904cbdb"
+  },
+  "diagrams.commands": {
+    "assessment": "supported",
+    "date": "2026-12-13",
+    "evidence": "package.json sets >=24.0.0 and declares no runtime dependencies. On Node 24.22.3, the documented list, render, text, and render-all commands worked with the shipped examples. The named render produced architecture-dark.svg and architecture-light.svg.",
+    "fingerprint": "d4c0503aaa9747ad196f5a90d79622253dbb997ad4e62dd9d659b6ae2432e1b5"
+  },
+  "diagrams.icons": {
+    "assessment": "supported",
+    "date": "2026-12-13",
+    "evidence": "src/icons.ts uses 16-unit stroke paths and the OpenMono Nerd font stack. npm test passed the 21-icon loop and the catalog checks for glyphs in font mode and their absence in vector mode.",
+    "fingerprint": "191bbc69820563eb17205a6d6c44d701a8d9ca2ec75489aab953ef6582dc7d1d"
+  },
+  "diagrams.palette": {
+    "assessment": "supported",
+    "date": "2026-12-13",
+    "evidence": "src/tokens.ts sets each canvas and both accents. The five dark and five light SVGs each contain their expected canvas and the common accent.",
+    "fingerprint": "a4aed991e5e90fd30141dd0b2eb04fb921e238a444959f2cc3244352295c8934"
+  },
+  "mac.shortcuts": {
+    "assessment": "supported",
+    "date": "2026-12-13",
+    "evidence": "Vapor for Mac 0.14.27. The global controller binds Command-Shift-V by default. AppDelegate opens the main window on Command-O in the panel. VaporComposer submits editable input on Command-Return. Both themes name the menu and composer.",
+    "fingerprint": "695ca9c0f8316dca65db8e6643b4875acfda59148e210a66b4194f4fc3c240b7"
+  },
+  "mac.updates": {
+    "assessment": "supported",
+    "date": "2026-12-13",
+    "evidence": "Vapor for Mac 0.14.27. The macOS package declares Sparkle. AppDelegate starts the updater and UpdateRecordingGate can defer a relaunch while recording. The labels make the relaunch conditional.",
+    "fingerprint": "2a4ca35cfa780c0c54ece27a68730fa32f5d0717a36d0e582375a440848d05cf"
+  },
+  "reset.journal": {
+    "assessment": "supported",
+    "date": "2026-12-13",
+    "evidence": "Plugin e91a082. Both decision paths call recordAndClick. The locked journal writes a missing key and rejects a duplicate before the click. Swift journal and simulation tests passed. The labels describe a key per request.",
+    "fingerprint": "c652af9c4116c71bb60b631640958a9c5253d658bb1a6e465e33ebc1a5e3d845"
+  },
+  "reset.offer": {
+    "assessment": "supported",
+    "date": "2026-12-13",
+    "evidence": "Plugin e91a082. PageInspection rejects login, known email mismatches, and zero or multiple eligible controls. The Swift tests passed for eligibility and identity. The diagram qualifies the email check and the README names the required button.",
+    "fingerprint": "bde2b35877468f6bf494da244070ab08169173a8bd46f55fa432511c4c3dfc8e"
+  },
+  "reset.request": {
+    "assessment": "supported",
+    "date": "2026-12-13",
+    "evidence": "Vapor 0.7.25, Mac 0.14.28 build 71, plugin e91a082. AccountsSection sends the selected target from Claim reset. PoolStore checks the selection and sends the host and harness ID. The CLI accepts a harness ID. The daemon sends claim_reset and a key based on the ID and time. The plugin accepts that action for Claude. Comparing the Mac releases identified both changed ranges. Removing the selection check and losing the target each reached this diagram.",
+    "fingerprint": "5e7ea5eae9ce65c02564f4541f8192b3b5d1bf3f344496268c490c4f9c8a130c"
+  },
+  "reset.store": {
+    "assessment": "supported",
+    "date": "2026-12-13",
+    "evidence": "Vapor 0.7.25 sends no URL override. Plugin e91a082 defaults to https://claude.ai/settings/usage and passes the UUID derived from the account ID to WKWebsiteDataStore. The Swift store ID tests passed.",
+    "fingerprint": "30702ee333e7da0dd6f3856f9fd65b59155ca7b17bb8ec66d4bf454399a99f05"
+  },
+  "reset.submitted": {
+    "assessment": "supported",
+    "date": "2026-12-13",
+    "evidence": "Vapor 0.7.25 and plugin e91a082. HeadlessClaimer returns submitted after clicking. On Submitted, vapord invalidates the cache and schedules a probe with an error branch. The cards describe the probe and possible failure.",
+    "fingerprint": "c417b0e9b8ebabb5db11a173396246fbf529231249ba537d35d0d74774340263"
+  },
+  "site.links": {
+    "assessment": "supported",
+    "date": "2026-12-13",
+    "evidence": "vapor.town 886427b. auth-service.ts builds the /auth/verify URL and hashes the token. The live adapter uses Cloudflare email. D1 updates only unconsumed magic_links with expires_at_ms at or after the supplied time. The local D1 tests passed.",
+    "fingerprint": "7b06646874832f143dff96388614db4405c1502d09b9cc76e644ec5175815ac1"
+  },
+  "site.models": {
+    "assessment": "supported",
+    "date": "2026-12-13",
+    "evidence": "vapor.town 886427b. Auth.lean states verify_magic_link_single_use. AuthProtocol.tla names SingleUseMagicLinks and RevokedSessionNeverRotates. The command property test and 200 deterministic simulation seeds passed. The footer limits the proof to the model.",
+    "fingerprint": "54c62a77e2c9d0bc837dec08b9b6164f3274611eb628928773bb23df6881a154"
+  },
+  "site.passkeys": {
+    "assessment": "supported",
+    "date": "2026-12-13",
+    "evidence": "vapor.town 886427b. The verifier and D1 update compare the WebAuthn inputs and consume an unused challenge. The SQLite-backed passkey integration suite passed, including replay and signature cases. The passkeys table has a counter.",
+    "fingerprint": "66e9c1ffdbb2f11f244a973bafa9b46eb9f1008d9e620f76058ef18b8fe720c9"
+  },
+  "site.sessions": {
+    "assessment": "supported",
+    "date": "2026-12-13",
+    "evidence": "vapor.town 886427b. The live worker requires D1. insertSession writes sessions including expires_at_ms. Both sign-in routes pass the request scheme into buildSessionCookie. HttpOnly and SameSite=Lax are unconditional. Secure depends on HTTPS.",
+    "fingerprint": "13297e1796b3b4e14bf2f5675800ea26c6b6607e403ee13b58d7cfb49f39eff5"
   }
 }

@@ -281,7 +281,7 @@ describe("Seeded property-based fuzz tests (100 random specs)", () => {
   const trickySnippets = [
     `<script>alert("xss")</script>`,
     `a & b < c > d "e" 'f'`,
-    `claim_reset:claude >= 98% && > 24h`,
+    `⌘⇧V · Résumé & 設定 >= 98% && > 24h`,
     `{"status":"submitted"}`,
     `WKWebsiteDataStore (UUIDv5) & flock()`,
     `A very long title that tests graceful truncation without overflowing the card boundary at all`,
