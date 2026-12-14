@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "documents": ["AGENTS.md", "src/catalog.ts", "README.md"],
+  "documents": ["AGENTS.md", "src/catalog.ts", "README.md", "examples/systems/README.md"],
   "claims": {
     "cli.rotation": {
       "maxAgeDays": 180,
@@ -578,6 +578,8 @@
         {"path": "README.md", "quote": "render-all --out docs", "context": "line"},
         {"path": "README.md", "quote": "render examples/systems/dependency-gate", "context": "line"},
         {"path": "README.md", "quote": "text examples/systems/dependency-gate", "context": "line"},
+        {"path": "examples/systems/README.md", "quote": "render examples/systems/dependency-gate", "context": "line"},
+        {"path": "examples/systems/README.md", "quote": "node src/cli.ts text", "context": "line"},
         {"path": "README.md", "quote": "**Zero runtime dependencies.", "context": "line"},
         {"path": "README.md", "quote": "**CLI support starts", "context": "line"},
         {"path": "README.md", "quote": "npm run render-all", "context": "line"}
@@ -693,6 +695,29 @@
         {"path": "README.md", "quote": "node scripts/check-budgets.mjs", "context": "line"}
       ],
       "terms": ["clippedLabels", "KiB", " ms"]
+    },
+    "diagrams.gate": {
+      "maxAgeDays": 180,
+      "statement": "Both themes show Test and Review running independently after Build. Summarize requires both. A failed check skips the summary.",
+      "review": "Compare the plan’s prerequisites with the four text connections and the footer with the linked scheduler. Check the guide’s picture, accessible labels, and both saved SVGs. Try a missing prerequisite, a redirected arrow, the wrong dark image, and a reversed failure instruction.",
+      "sources": [
+        {"path": "examples/systems/dependency-gate.json", "pointer": "/columns/0/cards", "each": "/title"},
+        {"path": "examples/systems/dependency-gate.json", "pointer": "/columns/1/cards", "each": "/id", "equals": ["tests", "review"]},
+        {"path": "examples/systems/dependency-gate.json", "pointer": "/columns/1/cards", "each": "/title"},
+        {"path": "examples/systems/dependency-gate.json", "pointer": "/columns/2/cards", "each": "/title"},
+        {"path": "examples/systems/dependency-gate.json", "pointer": "/arrows", "equals": [{"from": "build", "to": "tests"}, {"from": "build", "to": "review"}, {"from": "tests", "to": "summarize"}, {"from": "review", "to": "summarize"}]},
+        {"path": "examples/systems/dependency-gate.json", "pointer": "/ariaLabel"},
+        {"path": "examples/systems/dependency-gate.json", "pointer": "/columns/2/cards/0/subtitle"},
+        {"path": "examples/systems/dependency-gate.json", "pointer": "/footer/items", "each": "/label"},
+        {"path": "examples/systems/dependency-gate.json", "pointer": "/footer/items", "each": "/detail"},
+        {"path": "test/diagrams.test.ts", "range": {"start": "it(\"renders the dependencies in the review plan from the guide\", () => {", "end": "assert.deepEqual(connections?.split(\"\\n\").sort(), expected.sort());"}}
+      ],
+      "targets": [
+        {"path": "README.md", "quote": "The examples include a review", "context": "line"},
+        {"path": "examples/systems/README.md", "quote": "dependency-gate-light.svg"},
+        {"path": "examples/systems/README.md", "quote": "Start the build.", "context": "line"},
+        {"path": "examples/systems/README.md", "quote": "{\"tasks\":", "context": "line"}
+      ]
     },
     "review.commands": {
       "statement": "The diagram checks read four sibling checkouts. The local report includes README edits. The release comparison lists claims whose selected sources changed.",
