@@ -587,6 +587,21 @@ describe("built-in diagrams fit their labels", () => {
 });
 
 describe("Work system diagrams", () => {
+  it("renders the dependencies in the review plan from the guide", () => {
+    const root = resolve(__dirname, "../examples/systems");
+    const guide = readFileSync(join(root, "README.md"), "utf8");
+    const plans = guide.split(/\r?\n/).filter(line => line.startsWith('{"tasks":'));
+    assert.equal(plans.length, 1);
+    const tasks: Record<string, string[]> = JSON.parse(plans[0]!).tasks;
+    const diagram: DiagramSpec = JSON.parse(readFileSync(join(root, "dependency-gate.json"), "utf8"));
+    const labels = new Map(diagram.columns.flatMap(column => column.cards.map(card => [card.id, card.title] as const)));
+    assert.deepEqual([...labels.keys()].sort(), Object.keys(tasks).sort());
+    const expected = Object.entries(tasks).flatMap(([to, prerequisites]) =>
+      prerequisites.map(from => `${labels.get(from)} -> ${labels.get(to)}`));
+    const connections = renderDiagramText(diagram).split("\nConnections\n")[1]?.split("\n\n")[0];
+    assert.deepEqual(connections?.split("\n").sort(), expected.sort());
+  });
+
   for (const id of ["release-guide", "dependency-gate", "compare-items", "system-model-work"]) {
     it(`renders ${id} in either theme and as terminal text`, () => {
       const source = resolve(__dirname, `../examples/systems/${id}.json`);

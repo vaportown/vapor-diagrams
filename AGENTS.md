@@ -34,7 +34,7 @@ When TypeScript `tsc` is installed in the environment, also run `npx tsc --noEmi
 
 ## Review diagram claims
 
-Use [Cumulus](https://github.com/vaportown/cumulus) 0.10 or later to find the diagrams that a release might affect. Choose `vapor`, `mac`, `browser`, or `site`. The first command reads only the [registry](cumulus.json). The second locates labels and README passages. Neither needs a checkout of the upstream repository.
+Use [Cumulus](https://github.com/vaportown/cumulus) 0.13 or later to find the diagrams that a release might affect. Choose `vapor`, `mac`, `browser`, or `site`. The first command reads only the [registry](cumulus.json). The second locates labels and README passages. Neither needs a checkout of the upstream repository.
 
 <!-- watch[review.commands] -->
 ```sh
@@ -66,6 +66,15 @@ cumulus probe README.md "$@" \
 
 <!-- watch[review.commands] -->
 Expect exit 0 and `cli.credit` in `document`. If you save the edit, `affected` lists the claim and `check --require-reviews` rejects the stale review.
+
+<!-- watch[diagrams.gate] -->
+With the same bindings, redirect the last arrow from Summarize to Test. Expect `diagrams.gate` in both `affected` and `broken`. A change to the review card’s subtitle leaves the connections alone.
+
+<!-- watch[diagrams.gate] -->
+```sh
+cumulus probe examples/systems/dependency-gate.json "$@" \
+  --pointer /arrows/3/to --value '"tests"' --json
+```
 
 When advancing a pin, use a checkout with both revisions. Run `cumulus affected "$@" --in vapor --since PREVIOUS_SHA --changes-only --selectors` with the corresponding name and previous commit. Keep the sparse file list in CI in sync with the registry.
 

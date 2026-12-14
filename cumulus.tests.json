@@ -1519,6 +1519,125 @@
       "after": "## Local development",
       "expect": []
     },
+    "gate.redirect": {
+      "path": "examples/systems/dependency-gate.json",
+      "pointer": "/arrows/3/to",
+      "value": "tests",
+      "expect": ["diagrams.gate"],
+      "expectBroken": ["diagrams.gate"]
+    },
+    "gate.missing": {
+      "path": "examples/systems/dependency-gate.json",
+      "pointer": "/arrows",
+      "value": [{"from":"build","to":"tests"},{"from":"build","to":"review"},{"from":"tests","to":"summarize"}],
+      "expect": ["diagrams.gate"],
+      "expectBroken": ["diagrams.gate"]
+    },
+    "gate.columns": {
+      "path": "examples/systems/dependency-gate.json",
+      "pointer": "/columns/1/cards/1/id",
+      "value": "ship",
+      "expect": ["diagrams.gate"],
+      "expectBroken": ["diagrams.gate"]
+    },
+    "gate.finish": {
+      "path": "examples/systems/dependency-gate.json",
+      "pointer": "/columns/2/cards/0/title",
+      "value": "Publish",
+      "expect": ["diagrams.gate"],
+      "expectBroken": []
+    },
+    "gate.subtitle": {
+      "path": "examples/systems/dependency-gate.json",
+      "pointer": "/columns/1/cards/1/subtitle",
+      "value": "Review the work.",
+      "expect": [],
+      "expectBroken": []
+    },
+    "gate.description": {
+      "path": "examples/systems/dependency-gate.json",
+      "pointer": "/ariaLabel",
+      "value": "Summarize after the first check.",
+      "expect": ["diagrams.gate"],
+      "expectBroken": []
+    },
+    "gate.guide": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "two independent checks",
+      "after": "two sequential checks",
+      "expect": ["diagrams.gate"]
+    },
+    "gate.plan": {
+      "kind": "document",
+      "path": "examples/systems/README.md",
+      "before": "\"summarize\":[\"tests\",\"review\"]",
+      "after": "\"summarize\":[\"tests\"]",
+      "expect": ["diagrams.gate"]
+    },
+    "gate.alt": {
+      "kind": "document",
+      "path": "examples/systems/README.md",
+      "before": "Both must pass before the summary.",
+      "after": "One must pass before the summary.",
+      "expect": ["diagrams.gate"]
+    },
+    "gate.instructions": {
+      "kind": "document",
+      "path": "examples/systems/README.md",
+      "before": "The summary waits for both.",
+      "after": "The summary waits for either.",
+      "expect": ["diagrams.gate"]
+    },
+    "gate.neighbor": {
+      "kind": "document",
+      "path": "examples/systems/README.md",
+      "before": "The scheduler accepts",
+      "after": "The example scheduler accepts",
+      "expect": []
+    },
+    "gate.probe": {
+      "kind": "document",
+      "path": "AGENTS.md",
+      "before": "--pointer /arrows/3/to",
+      "after": "--pointer /arrows/2/to",
+      "expect": ["diagrams.gate"]
+    },
+    "gate.test": {
+      "path": "test/diagrams.test.ts",
+      "before": "assert.deepEqual(connections?.split(\"\\n\").sort(), expected.sort());",
+      "after": "assert.ok(connections);",
+      "expect": ["diagrams.gate"],
+      "expectBroken": ["diagrams.gate"]
+    },
+    "gate.text": {
+      "kind": "document",
+      "path": "examples/systems/README.md",
+      "before": "text examples/systems/dependency-gate.json",
+      "after": "text examples/systems/release-guide.json",
+      "expect": ["diagrams.commands"]
+    },
+    "gate.render": {
+      "kind": "document",
+      "path": "examples/systems/README.md",
+      "before": "--out /tmp/work-systems",
+      "after": "--output /tmp/work-systems",
+      "expect": ["diagrams.commands"]
+    },
+    "review.minimum": {
+      "kind": "document",
+      "path": "AGENTS.md",
+      "before": "0.13 or later",
+      "after": "0.12 or later",
+      "expect": ["review.commands"]
+    },
+    "review.installer": {
+      "path": ".github/workflows/ci.yml",
+      "before": "uses: vaportown/cumulus@",
+      "after": "uses: example/cumulus@",
+      "expect": ["review.commands"],
+      "expectBroken": []
+    },
     "review.registry": {
       "kind": "document",
       "path": "AGENTS.md",

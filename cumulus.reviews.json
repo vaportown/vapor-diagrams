@@ -97,9 +97,15 @@
   },
   "diagrams.commands": {
     "assessment": "supported",
-    "date": "2026-12-13",
-    "evidence": "package.json sets >=24.0.0 and declares no runtime dependencies. On Node 24.22.3, the documented list, render, text, and render-all commands worked with the shipped examples. The named render produced architecture-dark.svg and architecture-light.svg.",
-    "fingerprint": "d4c0503aaa9747ad196f5a90d79622253dbb997ad4e62dd9d659b6ae2432e1b5"
+    "date": "2026-12-14",
+    "evidence": "Node 24.22.3 listed five diagrams. The CLI rendered both vector themes and the release guide with font icons. Both commands in the work systems guide produced the expected review diagram and four text connections. The ten catalog SVGs matched the repository. The package targets Node 24 or later with no runtime dependencies.",
+    "fingerprint": "81651f163663a107253e8c2ce7906fe1ab34ae7306ef16d1c2002339a2bdf813"
+  },
+  "diagrams.gate": {
+    "assessment": "supported",
+    "date": "2026-12-14",
+    "evidence": "At ee2289b, both saved SVGs matched the review diagram and its accessible description. The four text connections matched the printed plan. Removing Review from the summary prerequisites failed the comparison. Redirecting its arrow broke the claim. Changing only the review card subtitle left the claim current.",
+    "fingerprint": "7110be250b5115a144d9afefbbaf8e2d2bc9d704cdbdb0259a1753f501172261"
   },
   "diagrams.icons": {
     "assessment": "supported",
@@ -169,9 +175,9 @@
   },
   "review.commands": {
     "assessment": "supported",
-    "date": "2026-12-13",
-    "evidence": "Matched 40 source files at the four CI revisions. Full and registry lookups returned the same 16 Vapor claims. The full scan located 106 passages. A wrong checkout failed validation. On both 0.10.0 and 0.10.1, limiting the warning to a trial plan reopened cli.credit. A file edit produced the same result and the required check failed. Compared all 241 simulated edits with fresh disk scans using the 0.10.1 release.",
-    "fingerprint": "cae0baa848513a719abd486ba41679c7761e1135549d78734ba85adc1b900bff"
+    "date": "2026-12-14",
+    "evidence": "Cumulus 0.13.0 matched 40 files across the four CI revisions. Both Vapor lookups found 16 claims. The trial plan edit reopened cli.credit in memory and on disk. All 258 cases passed, the release comparison stayed quiet, and the required review rejected the edit.",
+    "fingerprint": "8e582dec9f3998eb030433013f9a2686dfb38951d98eaf9014b5ccc5582f7ba1"
   },
   "site.links": {
     "assessment": "supported",
