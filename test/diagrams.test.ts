@@ -594,6 +594,14 @@ describe("Work system diagrams", () => {
     assert.equal(plans.length, 1);
     const tasks: Record<string, string[]> = JSON.parse(plans[0]!).tasks;
     const diagram: DiagramSpec = JSON.parse(readFileSync(join(root, "dependency-gate.json"), "utf8"));
+    const pictures = guide.match(/<picture>[\s\S]*?<\/picture>/g) ?? [];
+    const pair = pictures.filter(block => block.includes(`src="${diagram.id}-light.svg"`));
+    assert.equal(pair.length, 1);
+    const sources = pair[0]!.match(/<source\b[^>]*>/g) ?? [];
+    assert.equal(sources.length, 1);
+    assert.ok(sources[0]!.includes('media="(prefers-color-scheme: dark)"'));
+    assert.ok(sources[0]!.includes(`srcset="${diagram.id}-dark.svg"`));
+
     const labels = new Map(diagram.columns.flatMap(column => column.cards.map(card => [card.id, card.title] as const)));
     assert.deepEqual([...labels.keys()].sort(), Object.keys(tasks).sort());
     const expected = Object.entries(tasks).flatMap(([to, prerequisites]) =>

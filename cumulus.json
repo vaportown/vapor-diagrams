@@ -698,8 +698,8 @@
     },
     "diagrams.gate": {
       "maxAgeDays": 180,
-      "statement": "The review diagram shows independent Test and Review steps after Build. Summarize requires both, matching the plan in the guide.",
-      "review": "Compare the plan’s prerequisites with the four connections in the text output. Check the accessible labels and both saved SVGs. Try a missing prerequisite, a redirected arrow, and an edit to a card subtitle.",
+      "statement": "Both themes show Test and Review running independently after Build. Summarize requires both. A failed check skips the summary.",
+      "review": "Compare the plan’s prerequisites with the four text connections and the footer with the linked scheduler. Check the guide’s picture, accessible labels, and both saved SVGs. Try a missing prerequisite, a redirected arrow, the wrong dark image, and a reversed failure instruction.",
       "sources": [
         {"path": "examples/systems/dependency-gate.json", "pointer": "/columns/0/cards", "each": "/title"},
         {"path": "examples/systems/dependency-gate.json", "pointer": "/columns/1/cards", "each": "/id", "equals": ["tests", "review"]},
@@ -708,11 +708,13 @@
         {"path": "examples/systems/dependency-gate.json", "pointer": "/arrows", "equals": [{"from": "build", "to": "tests"}, {"from": "build", "to": "review"}, {"from": "tests", "to": "summarize"}, {"from": "review", "to": "summarize"}]},
         {"path": "examples/systems/dependency-gate.json", "pointer": "/ariaLabel"},
         {"path": "examples/systems/dependency-gate.json", "pointer": "/columns/2/cards/0/subtitle"},
+        {"path": "examples/systems/dependency-gate.json", "pointer": "/footer/items", "each": "/label"},
+        {"path": "examples/systems/dependency-gate.json", "pointer": "/footer/items", "each": "/detail"},
         {"path": "test/diagrams.test.ts", "range": {"start": "it(\"renders the dependencies in the review plan from the guide\", () => {", "end": "assert.deepEqual(connections?.split(\"\\n\").sort(), expected.sort());"}}
       ],
       "targets": [
         {"path": "README.md", "quote": "The examples include a review", "context": "line"},
-        {"path": "examples/systems/README.md", "quote": "dependency-gate-light.svg", "context": "line"},
+        {"path": "examples/systems/README.md", "quote": "dependency-gate-light.svg"},
         {"path": "examples/systems/README.md", "quote": "Start the build.", "context": "line"},
         {"path": "examples/systems/README.md", "quote": "{\"tasks\":", "context": "line"}
       ]

@@ -1575,6 +1575,41 @@
       "after": "\"summarize\":[\"tests\"]",
       "expect": ["diagrams.gate"]
     },
+    "gate.dark": {
+      "kind": "document",
+      "path": "examples/systems/README.md",
+      "before": "dependency-gate-dark.svg",
+      "after": "release-guide-dark.svg",
+      "expect": ["diagrams.gate"]
+    },
+    "gate.dark-control": {
+      "kind": "document",
+      "path": "examples/systems/README.md",
+      "before": "compare-items-dark.svg",
+      "after": "compare-items-night.svg",
+      "expect": []
+    },
+    "gate.failed-label": {
+      "path": "examples/systems/dependency-gate.json",
+      "pointer": "/footer/items/0/label",
+      "value": "If a prerequisite succeeds",
+      "expect": ["diagrams.gate"],
+      "expectBroken": []
+    },
+    "gate.failed-detail": {
+      "path": "examples/systems/dependency-gate.json",
+      "pointer": "/footer/items/0/detail",
+      "value": "Run its dependents.",
+      "expect": ["diagrams.gate"],
+      "expectBroken": []
+    },
+    "gate.footer-tone": {
+      "path": "examples/systems/dependency-gate.json",
+      "pointer": "/footer/items/0",
+      "value": {"label":"If a prerequisite fails","detail":"Skip its dependents.","tone":"warn"},
+      "expect": [],
+      "expectBroken": []
+    },
     "gate.alt": {
       "kind": "document",
       "path": "examples/systems/README.md",

@@ -104,8 +104,8 @@
   "diagrams.gate": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "At ee2289b, both saved SVGs matched the review diagram and its accessible description. The four text connections matched the printed plan. Removing Review from the summary prerequisites failed the comparison. Redirecting its arrow broke the claim. Changing only the review card subtitle left the claim current.",
-    "fingerprint": "7110be250b5115a144d9afefbbaf8e2d2bc9d704cdbdb0259a1753f501172261"
+    "evidence": "At d9e7c3a, both themes and the text showed four plan connections. The scheduler at 95c5588 skips failed prerequisites’ dependents. A release-guide image in the dark slot failed the pairing test. Reversing the footer and regenerating both SVGs passed render checks but reopened this review. The next picture and a footer tone edit stayed quiet.",
+    "fingerprint": "cde92951f8def029f2d79fce3b86877600c7d8c9aa90c9374a4508c6cfde9c36"
   },
   "diagrams.icons": {
     "assessment": "supported",
