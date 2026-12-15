@@ -1,6 +1,8 @@
 // Copyright (c) 2026 XTE Industries LLC
 // SPDX-License-Identifier: MIT
 
+import { isSketch, renderSketch } from "./sketch.ts";
+import { escapeXml } from "./xml.ts";
 import { renderIcon } from "./icons.ts";
 import {
   resolveToneColor,
@@ -15,10 +17,12 @@ import type {
   DiagramColumn,
   DiagramFooter,
   DiagramRow,
-  DiagramSpec,
+  DiagramInput,
   DiagramSubcard,
   RenderDiagramOptions,
 } from "./types.ts";
+
+export { escapeXml };
 
 interface Rect {
   readonly x: number;
@@ -46,20 +50,6 @@ const SUBCARD_GAP = 10;
 const ROW_H = 26;
 
 const ALL_TONES: readonly ToneName[] = ["accent", "ok", "warn", "err", "muted"];
-
-/**
- * Strict XML 1.0 escaping. Strips illegal control characters and escapes
- * all XML metacharacters so output is guaranteed well-formed XML.
- */
-export function escapeXml(value: string): string {
-  const cleaned = value.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g, "");
-  return cleaned
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&#39;");
-}
 
 function sanitizeId(raw: string): string {
   const cleaned = raw.replace(/[^a-zA-Z0-9_-]/g, "_");
@@ -554,12 +544,9 @@ function renderFooter(
   return parts.join("");
 }
 
-/**
- * Renders a declarative `DiagramSpec` to a deterministic, standalone SVG string.
- */
 /** The labels a diagram is too narrow to show in full, each with the length that would fit. */
 export function clippedLabels(
-  spec: DiagramSpec,
+  spec: DiagramInput,
   options: RenderDiagramOptions = {},
 ): { text: string; maxChars: number }[] {
   const found: { text: string; maxChars: number }[] = [];
@@ -572,11 +559,13 @@ export function clippedLabels(
   return found;
 }
 
+/** Renders a diagram or sketch as a deterministic, standalone SVG. */
 export function renderDiagram(
-  spec: DiagramSpec,
+  spec: DiagramInput,
   options: RenderDiagramOptions = {},
 ): string {
   const themeName = options.theme ?? "dark";
+  if (isSketch(spec)) return renderSketch(spec, themeName, fitText);
   const iconMode = options.iconMode ?? "vector";
   const theme = VAPOR_THEMES[themeName];
 

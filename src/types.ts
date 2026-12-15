@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 
 import type { IconMode, IconName } from "./icons.ts";
+import type { SketchSpec } from "./sketch.ts";
 import type { ToneName, VaporThemeName } from "./tokens.ts";
 
 export interface DiagramSubcard {
@@ -81,6 +82,8 @@ export interface DiagramSpec {
   readonly arrows?: readonly DiagramArrow[];
   readonly footer?: DiagramFooter;
 }
+
+export type DiagramInput = DiagramSpec | SketchSpec;
 
 export interface RenderDiagramOptions {
   readonly theme?: VaporThemeName;

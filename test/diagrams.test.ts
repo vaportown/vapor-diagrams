@@ -709,3 +709,95 @@ describe("Work system diagrams", () => {
     assert.ok(!output.includes("Batch\n"));
   });
 });
+
+describe("Whiteboard sketches", () => {
+  const spec = {
+    layout: "sketch", id: "jobs", width: 920, height: 460,
+    ariaLabel: "Several jobs share a worker. Jobs can retry.",
+    items: [
+      { kind: "frame", x: 40, y: 40, width: 340, height: 312 },
+      { kind: "box", x: 120, y: 100, width: 226, height: 102, text: "Jobs", color: "blue", copies: 3 },
+      { kind: "label", x: 210, y: 293, text: "Queue" },
+      { kind: "pill", x: 570, y: 84, width: 310, height: 134, text: "One\nworker" },
+      { kind: "arrow", points: [[405, 151], [541, 151]] },
+      { kind: "arrow", points: [[725, 240], [725, 390], [460, 345], [405, 260]] },
+      { kind: "label", x: 659, y: 395, text: "Retry", size: 27 },
+    ],
+  } as const;
+
+  it("keeps the stack, label lines, and return arrow in both themes", () => {
+    for (const theme of ["light", "dark"] as const) {
+      const svg = renderDiagram(spec, { theme });
+      assert.equal(renderDiagram(spec, { theme }), svg);
+      assertWellFormedSvg(svg, theme);
+      assert.match(svg, /viewBox="0 0 920 460"/);
+      assert.match(svg, /stroke-dasharray/);
+      assert.match(svg, /C725 390 460 345 405 260/);
+      assert.match(svg, />One<\/text>/);
+      assert.match(svg, />worker<\/text>/);
+      assert.equal(svg.match(/data-layer=/g)?.length, 4);
+      assert.deepEqual(clippedLabels(spec), []);
+    }
+    assert.equal(renderDiagramText(spec), [spec.ariaLabel, "Jobs", "Queue", "One worker", "Retry"].join("\n"));
+  });
+
+  it("renders both CLI files and leaves good output in place after bad input", () => {
+    const dir = mkdtempSync(join(tmpdir(), "sketch-"));
+    const input = join(dir, "sketch.json");
+    const args = [CLI_PATH, "render", input, "--out", dir];
+    try {
+      writeFileSync(input, JSON.stringify(spec));
+      execFileSync(process.execPath, args);
+      const text = execFileSync(process.execPath, [CLI_PATH, "text", input], { encoding: "utf8" });
+      assert.equal(text, renderDiagramText(spec) + "\n");
+      writeFileSync(input, JSON.stringify({ ...spec, items: [{ kind: "arrow", points: [[1, 2]] }] }));
+      assert.throws(() => execFileSync(process.execPath, args, { stdio: "pipe" }), /arrow points/);
+      for (const theme of ["light", "dark"] as const) {
+        const file = join(dir, `jobs-${theme}.svg`);
+        assert.equal(readFileSync(file, "utf8"), renderDiagram(spec, { theme }) + "\n");
+      }
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("rejects untrusted geometry, unsupported styles, and labels outside the drawing", () => {
+    const box = spec.items[1];
+    for (const item of [
+      null, { kind: "script" }, { ...box, x: NaN }, { ...box, y: -1 },
+      { ...box, width: '1" onload="bad()' }, { ...box, text: 1 },
+      { ...box, color: "toString" }, { ...box, copies: 0.5 }, { ...box, copies: 1e50 },
+      { ...box, size: 200 }, { ...box, font: "url(bad)" }, { ...box, text: "a\nb\nc\nd" },
+      { ...spec.items[2], align: 'middle" onload="bad()' }, { ...spec.items[2], x: 0 },
+      { kind: "arrow", points: [[5, 8], [5, 8]] }, { kind: "arrow", points: [[8, 7], [5, Infinity]] },
+      { kind: "arrow", points: [[8, 7], [5, 3], ["x", 1]] }, { kind: "arrow", points: [[10, 10], [930, 2]] },
+    ]) {
+      const bad = { ...spec, items: [item] } as unknown as typeof spec;
+      assert.throws(() => renderDiagram(bad), /Invalid sketch/);
+      assert.throws(() => renderDiagramText(bad), /Invalid sketch/);
+    }
+    assert.throws(() => renderDiagram({ ...spec, width: Infinity }), /dimensions/);
+  });
+
+  it("escapes attributes, preserves code indentation, and reports shortened labels", () => {
+    const label = '  <&"😃\ud800';
+    const source = {
+      ...spec, id: 'a"><script>', ariaLabel: 'A\u0001\u001b<iframe>',
+      items: [
+        { ...spec.items[2], text: label, font: "mono" },
+        { ...spec.items[1], text: "Queue another job" },
+        { kind: "arrow", head: "none", dashed: false, points: [[411, 173], [460, 85], [533, 175]] },
+      ],
+    } as const;
+    const svg = renderDiagram(source);
+    assertWellFormedSvg(svg, "sketch");
+    assert.doesNotMatch(svg, /<(?:iframe|script|pattern)\b|[\u0001\u001b]/);
+    assert.match(svg, /xml:space="preserve"/);
+    assert.ok(svg.includes(escapeXml(label)));
+    assert.ok(svg.isWellFormed());
+    assert.match(svg, /M411 173Q460 85 533 175/);
+    assert.doesNotMatch(svg, /stroke-dasharray|rotate\(/);
+    assert.deepEqual(clippedLabels(source), [{ text: "Queue another job", maxChars: 9 }]);
+    assert.doesNotMatch(renderDiagramText(source), /[\u0001\u001b]/);
+  });
+});

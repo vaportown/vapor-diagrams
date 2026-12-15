@@ -11,7 +11,8 @@ import type { CatalogDiagramId } from "./catalog.ts";
 import type { IconMode } from "./icons.ts";
 import { renderDiagram } from "./render.ts";
 import { renderDiagramText } from "./text.ts";
-import type { DiagramSpec } from "./types.ts";
+import type { DiagramInput } from "./types.ts";
+import { validateSketch, type SketchSpec } from "./sketch.ts";
 
 const VERSION = "0.1.0";
 
@@ -48,7 +49,7 @@ function parseIconMode(raw: string): IconMode {
   throw new Error(`Invalid --icon-mode "${raw}". Expected "vector" or "nerd-font".`);
 }
 
-function loadSpec(target: string): DiagramSpec {
+function loadSpec(target: string): DiagramInput {
   if (isCatalogId(target)) {
     return DIAGRAM_CATALOG[target];
   }
@@ -62,6 +63,11 @@ function loadSpec(target: string): DiagramSpec {
     );
   }
   const parsed: unknown = JSON.parse(raw);
+  if (parsed && typeof parsed === "object" && "layout" in parsed && parsed.layout === "sketch") {
+    const sketch = parsed as SketchSpec;
+    validateSketch(sketch);
+    return sketch;
+  }
   if (
     typeof parsed !== "object" ||
     parsed === null ||
@@ -72,11 +78,11 @@ function loadSpec(target: string): DiagramSpec {
   ) {
     throw new Error(`Invalid DiagramSpec JSON in "${target}".`);
   }
-  return parsed as DiagramSpec;
+  return parsed as DiagramInput;
 }
 
 function writeDiagramPair(
-  spec: DiagramSpec,
+  spec: DiagramInput,
   outDir: string,
   stem: string,
   iconMode: IconMode,

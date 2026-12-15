@@ -1,7 +1,8 @@
 // Copyright (c) 2026 XTE Industries LLC
 // SPDX-License-Identifier: MIT
 
-import type { DiagramCard, DiagramSpec } from "./types.ts";
+import { isSketch, validateSketch } from "./sketch.ts";
+import type { DiagramCard, DiagramInput } from "./types.ts";
 
 // Keep labels on one line and prevent their control characters from reaching a terminal.
 function label(...fields: (string | undefined)[]): string {
@@ -9,7 +10,15 @@ function label(...fields: (string | undefined)[]): string {
 }
 
 /** A single-column text alternative. The terminal controls line wrapping. */
-export function renderDiagramText(spec: DiagramSpec): string {
+export function renderDiagramText(spec: DiagramInput): string {
+  if (isSketch(spec)) {
+    validateSketch(spec);
+    const lines = [label(spec.ariaLabel)];
+    for (const item of spec.items) {
+      if (item.kind !== "arrow" && item.kind !== "frame") lines.push(label(item.text));
+    }
+    return lines.join("\n");
+  }
   const lines = [label(spec.eyebrow, spec.headerBadge), label(spec.ariaLabel)];
   const counts = new Map<string, number>();
   for (const card of spec.columns.flatMap(column => column.cards)) {

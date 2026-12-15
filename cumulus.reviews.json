@@ -79,9 +79,9 @@
   },
   "diagrams.budgets": {
     "assessment": "supported",
-    "date": "2026-12-13",
-    "evidence": "budgets.json caps time at 8 ms and size at 16 KiB. check-budgets.mjs measured 2.03 ms after warmup and 12.67 KiB at most, dividing bytes by 1024. All five diagrams fit in both icon modes.",
-    "fingerprint": "379f162ff150e351738b3d53168156f910fbda63dae524c29be002624e6d2b67"
+    "date": "2026-12-15",
+    "evidence": "On f7505a4 with the sketch input, all five catalog specs fit in both icon modes and ten regenerated SVGs matched byte for byte. On Node 24.22.3 the warm render took 1.32 ms and the largest SVG measured 12.67 KiB. The gate compares time with 8 ms and UTF-8 bytes divided by 1024 with 16 KiB.",
+    "fingerprint": "51abb45237f9b12a6f56ca1a6bed38b050cc70e7e365d73d86d17fb4a6fd7d47"
   },
   "diagrams.catalog": {
     "assessment": "supported",
@@ -97,9 +97,9 @@
   },
   "diagrams.commands": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "Node 24.22.3 listed five diagrams. The CLI rendered both vector themes and the release guide with font icons. Both commands in the work systems guide produced the expected review diagram and four text connections. The ten catalog SVGs matched the repository. The package targets Node 24 or later with no runtime dependencies.",
-    "fingerprint": "81651f163663a107253e8c2ce7906fe1ab34ae7306ef16d1c2002339a2bdf813"
+    "date": "2026-12-15",
+    "evidence": "Node 24.22.3 on f7505a4 with the sketch input. The CLI listed all five IDs. The vapor vector pair matched the catalog bytes. Release-guide font SVGs, dependency-gate SVGs and its four text edges, and the sketch JSON pair and text passed. The package has no runtime dependencies.",
+    "fingerprint": "7b9faa787395154365aa1ed3a0177f7f4e8b833f724f2b3814bb518ab1256ec7"
   },
   "diagrams.gate": {
     "assessment": "supported",
