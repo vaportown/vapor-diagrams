@@ -1410,6 +1410,20 @@
         "diagrams.commands"
       ]
     },
+    "doc.agent-preview": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "Compare the dark and light SVGs",
+      "after": "Compare the dark and light PNGs",
+      "expect": ["diagrams.commands"]
+    },
+    "doc.preview-path": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "dist/architecture-light.svg",
+      "after": "docs/architecture-light.svg",
+      "expect": ["diagrams.commands"]
+    },
     "doc.readme-title": {
       "kind": "document",
       "path": "README.md",
@@ -1494,8 +1508,8 @@
     "doc.control-intro": {
       "kind": "document",
       "path": "README.md",
-      "before": "Clone the repository and enter the directory.",
-      "after": "Clone the repository and open its directory.",
+      "before": "Ask your agent</a>",
+      "after": "Set up with an agent</a>",
       "expect": []
     },
     "doc.control-suite": {
@@ -1655,8 +1669,8 @@
     "gate.render": {
       "kind": "document",
       "path": "examples/systems/README.md",
-      "before": "--out /tmp/work-systems",
-      "after": "--output /tmp/work-systems",
+      "before": "--out dist/systems",
+      "after": "--output dist/systems",
       "expect": ["diagrams.commands"]
     },
     "review.minimum": {

@@ -4,7 +4,7 @@ A Mission can wait for a project event or a person’s answer between sessions. 
 
 ```sh
 node src/cli.ts text examples/systems/dependency-gate.json
-node src/cli.ts render examples/systems/dependency-gate.json --out /tmp/work-systems
+node src/cli.ts render examples/systems/dependency-gate.json --out dist/systems
 ```
 
 The same JSON describes the steps and connections in both outputs. Use the light and dark SVG files in READMEs, websites, and native image views. The text command prints the steps and their connections in one column. A terminal or screen reader can follow their order without color or a font download.
