@@ -726,6 +726,20 @@ describe("Whiteboard sketches", () => {
     ],
   } as const;
 
+  it("inherits theme and cue values without accepting arbitrary CSS", async () => {
+    const { renderAdaptiveSketch } = await import("../src/index.ts");
+    const drawing = { ...spec, items: spec.items.map(item => ({ ...item, cue: "retry" })) };
+    const svg = renderAdaptiveSketch(drawing);
+    assertWellFormedSvg(svg, "adaptive");
+    assert.equal(svg, renderAdaptiveSketch(drawing));
+    assert.match(svg, /id="drawing"/);
+    assert.match(svg, /prefers-color-scheme: dark/);
+    assert.match(svg, /var\(--font-mono/);
+    assert.equal(svg.match(/var\(--cue-retry, 1\)/g)?.length, 1);
+    assert.throws(() => renderAdaptiveSketch({ ...spec, items: [{ ...spec.items[1], cue: 'a)">bad' }] }), /cue/);
+    assert.throws(() => renderAdaptiveSketch({ ...spec, items: [{ ...spec.items[1], text: "word ".repeat(50) }] }), /Shorten/);
+  });
+
   it("keeps the stack, label lines, and return arrow in both themes", () => {
     for (const theme of ["light", "dark"] as const) {
       const svg = renderDiagram(spec, { theme });

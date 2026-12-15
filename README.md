@@ -24,11 +24,9 @@
   <a href="https://vapor.town">vapor.town</a>
 </p>
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./docs/vapor-dark.svg" />
-  <source media="(prefers-color-scheme: light)" srcset="./docs/vapor-light.svg" />
-  <img alt="Vapor architecture diagram" src="./docs/vapor-dark.svg" width="100%" />
-</picture>
+![An agent fixes a failed check locally. When checks pass, the files in the change select the formal jobs.](examples/sketches/loop.svg)
+
+[Draw a sketch for a page, talk, or video](DIAGRAMS.md) · [Edit the loop](examples/sketches/loop.json) · [Browse the architecture diagrams](#built-in-catalog)
 
 ## Quickstart
 
