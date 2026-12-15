@@ -16,6 +16,7 @@ type Caption = {
   readonly font?: "draw" | "mono";
 };
 
+const BORDER = 6;
 const STACK_X = 19;
 const STACK_Y = 16;
 const LINE_HEIGHT = 1.26;
@@ -118,7 +119,7 @@ function labelSpace(item: Extract<SketchItem, Caption>, spec: SketchSpec) {
   if (item.kind !== "label") {
     return {
       x: item.x + item.width / 2, y: item.y + item.height / 2,
-      space: item.width - 2 * TEXT_INSET, height: item.height, anchor: "middle",
+      space: item.width - 2 * TEXT_INSET, height: item.height, anchor: "middle" as const,
     };
   }
   const { x, y, align: anchor = "middle" } = item;
@@ -140,9 +141,13 @@ function connector(item: Extract<SketchItem, { kind: "arrow" }>): string {
   return line + `<path transform="translate(${x} ${y}) rotate(${angle.toFixed(3)})" d="M-15 -9L0 0 -15 9"/>`;
 }
 
+function radius(item: Bounds & { readonly kind: "box" | "pill" }): number {
+  return Math.min(item.kind === "pill" ? Infinity : 12, item.width / 2, item.height / 2);
+}
+
 function outline(item: Bounds & { readonly kind: "box" | "pill" }): string {
   const { width: w, height: h } = item;
-  const r = Math.min(item.kind === "pill" ? Infinity : 12, w / 2, h / 2);
+  const r = radius(item);
   // Shallow curves keep the pen stroke repeatable without a random seed.
   const corner = `a${r} ${r} 0 0 1`;
   return [
@@ -153,9 +158,36 @@ function outline(item: Bounds & { readonly kind: "box" | "pill" }): string {
   ].join("");
 }
 
+export interface SketchLine {
+  readonly value: string;
+  readonly font: "draw" | "mono";
+  readonly color: string;
+  readonly x: number;
+  readonly baseline: number;
+  readonly size: number;
+  readonly anchor: "start" | "middle" | "end";
+  readonly space: number;
+  readonly left: number;
+  readonly right: number;
+  readonly top: number;
+  readonly bottom: number;
+  readonly radius: number;
+}
+
 export function renderSketch(
   spec: SketchSpec, theme: VaporThemeName,
   fit: (value: string, width: number, size: number) => string,
+): string {
+  return paintSketch(spec, theme, ({ font, value, x, baseline, space, size, color, anchor }) => {
+    const family = font === "mono" ? VAPOR_FONT_FAMILY : "'Shantell Sans', 'Chalkboard SE', 'Comic Sans MS', cursive";
+    const text = fit(value, space, size);
+    return `<text x="${x}" y="${baseline}" fill="${color}" stroke="none" xml:space="preserve" text-anchor="${anchor}" font-family="${escapeXml(family)}" font-size="${size}">${escapeXml(text)}</text>`;
+  });
+}
+
+// Both exports share the canvas, shapes, order, and text geometry.
+export function paintSketch(
+  spec: SketchSpec, theme: VaporThemeName, letter: (line: SketchLine) => string,
 ): string {
   validateSketch(spec);
   const { width, height } = spec;
@@ -178,17 +210,22 @@ export function renderSketch(
       const d = outline(item);
       const color = palette[item.color ?? "ink"];
       for (let i = (item.copies ?? 1) - 1; i >= 0; i--) {
-        svg.push(`<path data-layer="${i}" transform="translate(${item.x - STACK_X * i} ${item.y + STACK_Y * i})" d="${d}" stroke="${color}" stroke-width="6" fill="${paper}"/>`);
+        svg.push(`<path data-layer="${i}" transform="translate(${item.x - STACK_X * i} ${item.y + STACK_Y * i})" d="${d}" stroke="${color}" stroke-width="${BORDER}" fill="${paper}"/>`);
       }
     }
     const { x, y, anchor, space } = labelSpace(item, spec);
     const lines = item.text.split(/\r?\n/);
     const size = item.size ?? 36;
-    const family = item.font === "mono" ? VAPOR_FONT_FAMILY : "'Shantell Sans', 'Chalkboard SE', 'Comic Sans MS', cursive";
     for (const [i, line] of lines.entries()) {
       const baseline = y + size * (0.302 + (i - (lines.length - 1) / 2) * LINE_HEIGHT);
-      const text = fit(line, space, size);
-      svg.push(`<text x="${x}" y="${baseline}" fill="${palette.ink}" stroke="none" xml:space="preserve" text-anchor="${anchor}" font-family="${escapeXml(family)}" font-size="${size}">${escapeXml(text)}</text>`);
+      svg.push(letter({
+        value: line, font: item.font ?? "draw", color: palette.ink, x, baseline, space, size, anchor,
+        left: item.kind === "label" ? 0 : item.x + BORDER / 2,
+        right: item.kind === "label" ? width : item.x + item.width - BORDER / 2,
+        top: item.kind === "label" ? 0 : item.y + BORDER / 2,
+        bottom: item.kind === "label" ? height : item.y + item.height - BORDER / 2,
+        radius: item.kind === "label" ? 0 : Math.max(0, radius(item) - BORDER / 2),
+      }));
     }
   }
   return svg.join("\n") + "\n</svg>";

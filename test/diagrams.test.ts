@@ -3,12 +3,13 @@
 
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 
+import { renderStandaloneSketch } from "../src/standalone.ts";
 import {
   CATALOG_IDS,
   DIAGRAM_CATALOG,
@@ -816,6 +817,99 @@ describe("Sketch label boundaries", () => {
       assert.ok(svg.isWellFormed());
       assert.doesNotMatch(svg, /\uFFFD/);
       assert.equal(clippedLabels(narrow)[0]?.text, text);
+    }
+  });
+});
+
+describe("Standalone sketches", () => {
+  const line = { kind: "label", x: 290, y: 130, size: 32, text: "Cost < 5 & ≥ 2" } as const;
+  const drawing = {
+    layout: "sketch", id: "check", width: 580, height: 320, ariaLabel: "Try < then ≥",
+    items: [
+      { kind: "frame", x: 16, y: 16, width: 548, height: 288 },
+      { kind: "box", x: 123, y: 54, width: 350, height: 118, text: line.text, copies: 2 },
+      { ...line, font: "mono", y: 240, text: 'x  >  "7"' },
+    ],
+  } as const;
+
+  it("allows an overhang at an inset anchor but rejects ink outside the drawing", () => {
+    const sample = (x: number) => renderStandaloneSketch({
+      ...drawing, items: [{ ...line, x, text: "jobs", align: "start" }],
+    });
+    assert.match(sample(36), /aria-label="jobs"/);
+    assert.throws(() => sample(0), /bounds/);
+    const right = (x: number) => renderStandaloneSketch({
+      ...drawing, items: [{ ...line, x, text: "R", align: "end" }],
+    });
+    assert.match(right(520), /aria-label="R"/);
+    assert.throws(() => right(580), /bounds/);
+  });
+
+  it("fits multiline ink inside the curved ends and the edge stroke", () => {
+    const sample = (kind: "box" | "pill", text: string) => renderStandaloneSketch({
+      ...drawing, items: [{ kind, text, x: 20, y: 20, width: 150, height: 150, font: "mono", size: 40 }],
+    });
+    const wide = "HELLO\nTEST\nHELLO";
+    assert.throws(() => sample("pill", wide), /bounds/);
+    assert.match(sample("box", wide), /HELLO/);
+    assert.match(sample("pill", "X\nHELLO\nX"), /HELLO/);
+  });
+
+  it("compares the same paths it reads and replaces when a symlink precedes ..", () => {
+    const dir = mkdtempSync(join(tmpdir(), "alias-"));
+    try {
+      const nested = join(dir, "nested");
+      mkdirSync(join(nested, "child"), { recursive: true });
+      symlinkSync(join(nested, "child"), join(dir, "link"), "junction");
+      const input = join(dir, "input.json");
+      writeFileSync(input, JSON.stringify(drawing));
+      writeFileSync(join(nested, "input.json"), "{}");
+      const alt = join(dir, "link") + "/../input.json";
+      const run = (src: string, dst: string) =>
+        execFileSync(process.execPath, [CLI_PATH, "export", src, "--out", dst], { stdio: "pipe" });
+      assert.throws(() => run(alt, input));
+      assert.throws(() => run(input, alt));
+      assert.equal(readFileSync(input, "utf8"), JSON.stringify(drawing));
+      assert.equal(readFileSync(join(nested, "input.json"), "utf8"), "{}");
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("exports one light SVG with portable lettering and accessible text", () => {
+    const dir = mkdtempSync(join(tmpdir(), "portable-"));
+    try {
+      const input = join(dir, "source.json");
+      const output = join(dir, "result.svg");
+      const args = [CLI_PATH, "export", input, "--out", output];
+      writeFileSync(input, JSON.stringify(drawing));
+      execFileSync(process.execPath, args);
+      const svg = readFileSync(output, "utf8");
+      assertWellFormedSvg(svg, "standalone");
+      assert.equal(svg, renderStandaloneSketch(drawing) + "\n");
+      assert.throws(() => execFileSync(process.execPath, [...args.slice(0, -1), input], { stdio: "pipe" }));
+      assert.equal(readFileSync(input, "utf8"), JSON.stringify(drawing));
+      assert.match(svg, /aria-label="Try &lt; then ≥"/);
+      assert.match(svg, /aria-label="Cost &lt; 5 &amp; ≥ 2"/);
+      assert.match(svg, /aria-label="x  &gt;  &quot;7&quot;"/);
+      assert.match(svg, /data-theme="light"/);
+      assert.match(svg, /data-layer="1"/);
+      assert.doesNotMatch(svg, /<text|<script|<style|font-family|href=|url\(/);
+      execFileSync(process.execPath, args);
+      assert.equal(readFileSync(output, "utf8"), svg);
+      for (const bad of [
+        { ...drawing, items: [{ ...line, text: "bad 🧩" }] },
+        { ...drawing, items: [{ ...line, x: 28, text: "WWW" }] },
+        { ...drawing, items: [{ ...line, font: "mono", text: "x".repeat(100) }] },
+        { ...drawing, items: [{ ...line, text: "bad\u0001" }] },
+        DIAGRAM_CATALOG.vapor,
+      ]) {
+        writeFileSync(input, JSON.stringify(bad));
+        assert.throws(() => execFileSync(process.execPath, args, { stdio: "pipe" }));
+        assert.equal(readFileSync(output, "utf8"), svg);
+      }
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
     }
   });
 });
