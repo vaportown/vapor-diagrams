@@ -7,9 +7,11 @@
 <h1 align="center">Vapor Diagrams</h1>
 
 <p align="center">
-  Render matching light and dark SVG architecture diagrams from JSON specs in Node.js 24+, browsers, and Cloudflare Workers, with zero runtime dependencies (MIT).
+  Render matching light and dark SVG architecture diagrams for a README and a website. Edit the labels and connections in one JSON file, then regenerate both diagrams with one command.
   <br /><br />
   <a href="#quickstart">Quickstart</a>
+  ·
+  <a href="#ask-your-agent">Ask your agent</a>
   ·
   <a href="#how-it-works">How it works</a>
   ·
@@ -30,17 +32,34 @@
 
 ## Quickstart
 
-Use Node.js 24 or later to run the TypeScript CLI.
+Use Node.js 24 or later and Git. The CLI runs from the checkout without a package install.
 
-1. Clone the repository and enter the directory.
-2. List the built-in catalog diagram IDs.
-3. Render dark and light vector SVGs for `vapor`.
-
-```bash
-git clone https://github.com/vaportown/vapor-diagrams.git && cd vapor-diagrams
-node src/cli.ts list
-node src/cli.ts render vapor --out docs --name architecture --icon-mode vector
+<!-- watch[diagrams.commands] -->
+```sh
+git clone https://github.com/vaportown/vapor-diagrams.git &&
+  cd vapor-diagrams &&
+  node src/cli.ts render vapor --out dist --name architecture --icon-mode vector
 ```
+
+Open `dist/architecture-dark.svg` and `dist/architecture-light.svg`. They should match the [dark](docs/vapor-dark.svg) and [light](docs/vapor-light.svg) diagrams in the catalog. From the repository root, repeat the `node` command to replace both previews.
+
+### Ask your agent
+
+<!-- watch[diagrams.commands] -->
+```text
+Try Vapor Diagrams (https://github.com/vaportown/vapor-diagrams).
+Check for Git. Reuse a local checkout or clone into a new folder.
+Check that Node meets the engines.node requirement in package.json.
+If I need to install or update either tool, tell me why and stop.
+From the repository root, run the quickstart’s node command.
+Use a new output folder if either preview already exists.
+Compare the dark and light SVGs with docs/vapor-dark.svg and
+docs/vapor-light.svg.
+Show me both paths, the result, and the command to run again.
+Do not install packages, replace files, commit, or publish.
+```
+
+### List the built-in diagrams
 
 `node src/cli.ts list` prints the available IDs and titles.
 
@@ -56,10 +75,10 @@ Render an example with font icons or refresh every built-in diagram.
 
 ```bash
 # Render a JSON spec for a page that loads OpenMono Nerd
-node src/cli.ts render examples/systems/release-guide.json --out docs --icon-mode nerd-font
+node src/cli.ts render examples/systems/release-guide.json --out dist --icon-mode nerd-font
 
 # Render all five built-in catalog diagrams (dark and light)
-node src/cli.ts render-all --out docs
+node src/cli.ts render-all --out dist/catalog
 ```
 
 ## Work systems
@@ -67,7 +86,7 @@ node src/cli.ts render-all --out docs
 Render a Mission's steps and connections from one diagram spec. Use the SVG pair for documents and apps or the single-column text for a terminal.
 
 ```sh
-node src/cli.ts render examples/systems/dependency-gate.json --out /tmp/work-systems
+node src/cli.ts render examples/systems/dependency-gate.json --out dist/systems
 node src/cli.ts text examples/systems/dependency-gate.json
 ```
 

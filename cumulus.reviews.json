@@ -85,9 +85,9 @@
   },
   "diagrams.catalog": {
     "assessment": "supported",
-    "date": "2026-12-13",
-    "evidence": "On Node 24.22.3 the list command matched the five README rows byte for byte, including the Claude reset title. Render-all generated ten files and only the two reset SVGs changed. The four shared specs kept their site labels in both themes and icon modes.",
-    "fingerprint": "f63cedf452ff4f7493ea540aa5d4508a49add9c6c07d3b09b5627f544a1e9d81"
+    "date": "2026-12-15",
+    "evidence": "All five IDs and titles from the CLI at 1b06d9a matched the README in order. All 51 tests passed. The ten files from render-all matched docs byte for byte and passed xmllint. The preview files in dist left the catalog comparison unchanged.",
+    "fingerprint": "facbfdee6017556b946afeed7908a3960bb8d692b2bc5bfe53ef623d6668253e"
   },
   "diagrams.checks": {
     "assessment": "supported",
@@ -98,8 +98,8 @@
   "diagrams.commands": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Node 24.22.3 on f7505a4 with the sketch input. The CLI listed all five IDs. The vapor vector pair matched the catalog bytes. Release-guide font SVGs, dependency-gate SVGs and its four text edges, and the sketch JSON pair and text passed. The package has no runtime dependencies.",
-    "fingerprint": "7b9faa787395154365aa1ed3a0177f7f4e8b833f724f2b3814bb518ab1256ec7"
+    "evidence": "Ran the README commands against the CLI at 1b06d9a on Node 24.22.3 without installing packages. Both previews matched the catalog on two runs. A fresh output directory preserved a previous preview. The font and vector examples produced valid SVGs. The text output named all four connections. An unknown ID and invalid icon mode failed. The trial left Git and docs unchanged.",
+    "fingerprint": "0329823ed3e29355e84f2db986bad825484b79de2a9b249d1f11f5d8d33d4ab8"
   },
   "diagrams.gate": {
     "assessment": "supported",

@@ -572,10 +572,9 @@
       "targets": [
         {"path": "README.md", "quote": "Render matching light", "context": "line"},
         {"path": "README.md", "quote": "Use Node.js", "context": "line"},
-        {"path": "README.md", "quote": "Render dark and light", "context": "line"},
-        {"path": "README.md", "quote": "--name architecture", "context": "line"},
+        {"path": "README.md", "quote": "Open `dist/architecture-dark.svg`", "context": "line"},
         {"path": "README.md", "quote": "render examples/systems/release-guide.json", "context": "line"},
-        {"path": "README.md", "quote": "render-all --out docs", "context": "line"},
+        {"path": "README.md", "quote": "node src/cli.ts render-all", "context": "line"},
         {"path": "README.md", "quote": "render examples/systems/dependency-gate", "context": "line"},
         {"path": "README.md", "quote": "text examples/systems/dependency-gate", "context": "line"},
         {"path": "examples/systems/README.md", "quote": "render examples/systems/dependency-gate", "context": "line"},

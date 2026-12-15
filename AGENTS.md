@@ -14,6 +14,8 @@ Prove the smallest useful change from start to finish before extending it. Try a
 
 Start with [the drawing guide](DIAGRAMS.md) for new artwork.
 
+Use the [Vapor README guide](https://github.com/vaportown/.github/blob/main/README_GUIDELINES.md#keep-readmes-and-vaportown-aligned) for the opening and first example. Keep a copyable [Ask your agent](https://github.com/vaportown/.github/blob/main/DOCUMENTATION_GUIDELINES.md#offer-a-copyable-agent-prompt) request beside the manual setup steps. Direct trial renders to `dist/` so the previews stay separate from the catalog in `docs/`.
+
 ## Verification & architecture
 
 - **Zero runtime dependencies (`src/`)**: `tokens.ts`, `icons.ts`, `catalog.ts`, `render.ts`, and `cli.ts` use standard ECMAScript APIs so the renderer runs identically in Node.js 24+, browsers, and Cloudflare Workers.
@@ -91,7 +93,5 @@ All coding and writing agents must read and obey synced [`WRITING.md`](WRITING.m
 - **Builder-to-builder register:** Lead with what the library or diagram shows in concrete developer English, state the mechanism in one sentence, and show a runnable CLI or TypeScript example immediately.
 - **Punctuation and casing:** Zero em dashes (`U+2014`) in authored prose, Oxford comma everywhere (`Claude Code, Codex, and Antigravity`), sentence case for headings, diagram card titles where prose-styled, and table headers, and zero exclamation marks or all-caps emphasis.
 - **Banned lexicon:** Never use AI-slop vocabulary (*delve, seamless, robust, powerful, unlock, empower, elevate, landscape, harness* as a verb, *battle-tested, first-class*), filler intensifiers (*simply, just, easily, effortlessly, cleanly, genuinely, really*), self-grading adjectives (*calm, honest, plain, clear, real, checked, lightweight, thoughtful*), or PR-diff markers (*now, no longer, still, existing, formerly, v0.2*) outside changelogs.
-- **Backstage vs. frontstage:** Keep internal test helpers and XML parser details inside `Start with [the drawing guide](DIAGRAMS.md) for new artwork.
-
-## Verification & architecture` or `## Development`, never in the README opening.
+- **Backstage vs. frontstage:** Keep internal test helpers and XML parser details in `## Verification & architecture` or `## Development`.
 - **Canonical names and URLs:** Write `Vapor` and `Vapor Diagrams` in prose (`vaportown` is the GitHub org; `vapor.town` is the domain). Point every repository URL to `vaportown/*` (never `hraness/*`).
