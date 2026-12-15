@@ -183,19 +183,22 @@ function main(argv: readonly string[]): number {
   }
 
   if (command === "export") {
-    const [target, flag, output] = rest;
-    if (rest.length !== 3 || !target || flag !== "--out" || !output) {
+    const [target, flag, file] = rest;
+    if (rest.length !== 3 || !target || flag !== "--out" || !file) {
       throw new Error("export requires <sketch.json> --out <file.svg>.");
     }
     const spec = loadSpec(target);
     if (!isSketch(spec)) throw new Error("export requires a sketch. Use render for other diagrams.");
     const svg = renderStandaloneSketch(spec);
-    const source = statSync(target);
+    // loadSpec resolves the input before reading it. Normalize both names once,
+    // including .. after a symlink, before comparing and writing the files.
+    const output = resolve(file);
+    const source = statSync(resolve(target));
     const destination = statSync(output, { throwIfNoEntry: false });
     if (destination?.dev === source.dev && destination.ino === source.ino) {
       throw new Error("Choose a different file for the SVG to preserve the sketch JSON.");
     }
-    const parent = dirname(resolve(output));
+    const parent = dirname(output);
     mkdirSync(parent, { recursive: true });
     const staging = mkdtempSync(resolve(parent, ".sketch-"));
     const temp = resolve(staging, "drawing.svg");
@@ -206,7 +209,7 @@ function main(argv: readonly string[]): number {
       if (statSync(temp, { throwIfNoEntry: false })) unlinkSync(temp);
       rmdirSync(staging);
     }
-    process.stdout.write(`wrote ${resolve(output)}\n`);
+    process.stdout.write(`wrote ${output}\n`);
     return 0;
   }
 

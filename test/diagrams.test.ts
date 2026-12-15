@@ -3,7 +3,7 @@
 
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { describe, it } from "node:test";
@@ -843,6 +843,37 @@ describe("Standalone sketches", () => {
     });
     assert.match(right(520), /aria-label="R"/);
     assert.throws(() => right(580), /bounds/);
+  });
+
+  it("fits multiline ink inside the curved ends and the edge stroke", () => {
+    const sample = (kind: "box" | "pill", text: string) => renderStandaloneSketch({
+      ...drawing, items: [{ kind, text, x: 20, y: 20, width: 150, height: 150, font: "mono", size: 40 }],
+    });
+    const wide = "HELLO\nTEST\nHELLO";
+    assert.throws(() => sample("pill", wide), /bounds/);
+    assert.match(sample("box", wide), /HELLO/);
+    assert.match(sample("pill", "X\nHELLO\nX"), /HELLO/);
+  });
+
+  it("compares the same paths it reads and replaces when a symlink precedes ..", () => {
+    const dir = mkdtempSync(join(tmpdir(), "alias-"));
+    try {
+      const nested = join(dir, "nested");
+      mkdirSync(join(nested, "child"), { recursive: true });
+      symlinkSync(join(nested, "child"), join(dir, "link"), "junction");
+      const input = join(dir, "input.json");
+      writeFileSync(input, JSON.stringify(drawing));
+      writeFileSync(join(nested, "input.json"), "{}");
+      const alt = join(dir, "link") + "/../input.json";
+      const run = (src: string, dst: string) =>
+        execFileSync(process.execPath, [CLI_PATH, "export", src, "--out", dst], { stdio: "pipe" });
+      assert.throws(() => run(alt, input));
+      assert.throws(() => run(input, alt));
+      assert.equal(readFileSync(input, "utf8"), JSON.stringify(drawing));
+      assert.equal(readFileSync(join(nested, "input.json"), "utf8"), "{}");
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 
   it("exports one light SVG with portable lettering and accessible text", () => {

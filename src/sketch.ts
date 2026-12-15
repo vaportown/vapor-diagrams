@@ -16,6 +16,7 @@ type Caption = {
   readonly font?: "draw" | "mono";
 };
 
+const BORDER = 6;
 const STACK_X = 19;
 const STACK_Y = 16;
 const LINE_HEIGHT = 1.26;
@@ -140,9 +141,13 @@ function connector(item: Extract<SketchItem, { kind: "arrow" }>): string {
   return line + `<path transform="translate(${x} ${y}) rotate(${angle.toFixed(3)})" d="M-15 -9L0 0 -15 9"/>`;
 }
 
+function radius(item: Bounds & { readonly kind: "box" | "pill" }): number {
+  return Math.min(item.kind === "pill" ? Infinity : 12, item.width / 2, item.height / 2);
+}
+
 function outline(item: Bounds & { readonly kind: "box" | "pill" }): string {
   const { width: w, height: h } = item;
-  const r = Math.min(item.kind === "pill" ? Infinity : 12, w / 2, h / 2);
+  const r = radius(item);
   // Shallow curves keep the pen stroke repeatable without a random seed.
   const corner = `a${r} ${r} 0 0 1`;
   return [
@@ -166,6 +171,7 @@ export interface SketchLine {
   readonly right: number;
   readonly top: number;
   readonly bottom: number;
+  readonly radius: number;
 }
 
 export function renderSketch(
@@ -204,7 +210,7 @@ export function paintSketch(
       const d = outline(item);
       const color = palette[item.color ?? "ink"];
       for (let i = (item.copies ?? 1) - 1; i >= 0; i--) {
-        svg.push(`<path data-layer="${i}" transform="translate(${item.x - STACK_X * i} ${item.y + STACK_Y * i})" d="${d}" stroke="${color}" stroke-width="6" fill="${paper}"/>`);
+        svg.push(`<path data-layer="${i}" transform="translate(${item.x - STACK_X * i} ${item.y + STACK_Y * i})" d="${d}" stroke="${color}" stroke-width="${BORDER}" fill="${paper}"/>`);
       }
     }
     const { x, y, anchor, space } = labelSpace(item, spec);
@@ -214,10 +220,11 @@ export function paintSketch(
       const baseline = y + size * (0.302 + (i - (lines.length - 1) / 2) * LINE_HEIGHT);
       svg.push(letter({
         value: line, font: item.font ?? "draw", color: palette.ink, x, baseline, space, size, anchor,
-        left: item.kind === "label" ? 0 : item.x + TEXT_INSET,
-        right: item.kind === "label" ? width : item.x + item.width - TEXT_INSET,
-        top: item.kind === "label" ? 0 : item.y,
-        bottom: item.kind === "label" ? height : item.y + item.height,
+        left: item.kind === "label" ? 0 : item.x + BORDER / 2,
+        right: item.kind === "label" ? width : item.x + item.width - BORDER / 2,
+        top: item.kind === "label" ? 0 : item.y + BORDER / 2,
+        bottom: item.kind === "label" ? height : item.y + item.height - BORDER / 2,
+        radius: item.kind === "label" ? 0 : Math.max(0, radius(item) - BORDER / 2),
       }));
     }
   }

@@ -9,35 +9,42 @@ import { escapeXml } from "./xml.ts";
 const faces = { draw, mono };
 
 /** Emit only the ink on the page. SVG viewers need neither fonts nor remote assets. */
-function outlines({ value, font, x, baseline, size, anchor, color, space, left, right, top, bottom }: SketchLine): string {
+function outlines(line: SketchLine): string {
+  const { font, size, value, anchor, x, baseline, color, radius: r } = line;
   const face = faces[font];
   const scale = size / 1000;
   if (scale === 0) throw new Error("Sketch size is too small to draw.");
   let advance = 0;
-  let minX = 0;
-  let maxX = 0;
-  const paths: string[] = [];
-  // Each glyph has an advance, an SVG path, and an ink rectangle in font units.
-  // Include overhangs so a wide stroke cannot leave the canvas or touch a box.
   for (const char of value) {
     const glyph = face[char];
     if (!glyph) {
       const code = char.codePointAt(0)!.toString(16).toUpperCase().padStart(4, "0");
       throw new Error(`No outline for U+${code}. Use render for labels in system fonts.`);
     }
-    const [width, path, x0, y0, x1, y1] = glyph;
-    minX = Math.min(minX, advance + x0);
-    maxX = Math.max(maxX, advance + x1);
-    advance += width;
-    if (advance * scale > space || baseline - y1 * scale < top || baseline - y0 * scale > bottom) {
+    advance += glyph[0];
+    if (advance * scale > line.space) {
       throw new Error("Sketch label exceeds its bounds. Give it more space or reduce its size.");
     }
-    if (path) paths.push(`<path d="${path}" transform="translate(${advance - width} 0)"/>`);
   }
   const factor = anchor === "start" ? 0 : anchor === "middle" ? 0.5 : 1;
   const start = x - factor * advance * scale;
-  if (start + minX * scale < left || start + maxX * scale > right) {
-    throw new Error("Sketch lettering extends beyond its bounds. Allow more room for the strokes.");
+  const paths: string[] = [];
+  let offset = 0;
+  for (const char of value) {
+    const [width, path, x0, y0, x1, y1] = face[char]!;
+    if (path) {
+      // A rounded rectangle is a smaller rectangle expanded by the corner
+      // radius. Test the farthest ink corner against its inside edge.
+      const dx = Math.max(0, line.left + r - (start + (offset + x0) * scale),
+        start + (offset + x1) * scale - (line.right - r));
+      const dy = Math.max(0, line.top + r - (baseline - y1 * scale),
+        baseline - y0 * scale - (line.bottom - r));
+      if (Math.hypot(dx, dy) > r) {
+        throw new Error("Sketch lettering extends beyond its bounds. Allow more room for the strokes.");
+      }
+      paths.push(`<path d="${path}" transform="translate(${offset} 0)"/>`);
+    }
+    offset += width;
   }
   return `<g role="group" aria-label="${escapeXml(value)}" fill="${color}" stroke="none" transform="translate(${start} ${baseline}) scale(${scale} ${-scale})">${paths.join("")}</g>`;
 }
