@@ -118,7 +118,7 @@ function labelSpace(item: Extract<SketchItem, Caption>, spec: SketchSpec) {
   if (item.kind !== "label") {
     return {
       x: item.x + item.width / 2, y: item.y + item.height / 2,
-      space: item.width - 2 * TEXT_INSET, height: item.height, anchor: "middle",
+      space: item.width - 2 * TEXT_INSET, height: item.height, anchor: "middle" as const,
     };
   }
   const { x, y, align: anchor = "middle" } = item;
@@ -153,9 +153,35 @@ function outline(item: Bounds & { readonly kind: "box" | "pill" }): string {
   ].join("");
 }
 
+export interface SketchLine {
+  readonly value: string;
+  readonly font: "draw" | "mono";
+  readonly color: string;
+  readonly x: number;
+  readonly baseline: number;
+  readonly size: number;
+  readonly anchor: "start" | "middle" | "end";
+  readonly space: number;
+  readonly left: number;
+  readonly right: number;
+  readonly top: number;
+  readonly bottom: number;
+}
+
 export function renderSketch(
   spec: SketchSpec, theme: VaporThemeName,
   fit: (value: string, width: number, size: number) => string,
+): string {
+  return paintSketch(spec, theme, ({ font, value, x, baseline, space, size, color, anchor }) => {
+    const family = font === "mono" ? VAPOR_FONT_FAMILY : "'Shantell Sans', 'Chalkboard SE', 'Comic Sans MS', cursive";
+    const text = fit(value, space, size);
+    return `<text x="${x}" y="${baseline}" fill="${color}" stroke="none" xml:space="preserve" text-anchor="${anchor}" font-family="${escapeXml(family)}" font-size="${size}">${escapeXml(text)}</text>`;
+  });
+}
+
+// Both exports share the canvas, shapes, order, and text geometry.
+export function paintSketch(
+  spec: SketchSpec, theme: VaporThemeName, letter: (line: SketchLine) => string,
 ): string {
   validateSketch(spec);
   const { width, height } = spec;
@@ -184,11 +210,15 @@ export function renderSketch(
     const { x, y, anchor, space } = labelSpace(item, spec);
     const lines = item.text.split(/\r?\n/);
     const size = item.size ?? 36;
-    const family = item.font === "mono" ? VAPOR_FONT_FAMILY : "'Shantell Sans', 'Chalkboard SE', 'Comic Sans MS', cursive";
     for (const [i, line] of lines.entries()) {
       const baseline = y + size * (0.302 + (i - (lines.length - 1) / 2) * LINE_HEIGHT);
-      const text = fit(line, space, size);
-      svg.push(`<text x="${x}" y="${baseline}" fill="${palette.ink}" stroke="none" xml:space="preserve" text-anchor="${anchor}" font-family="${escapeXml(family)}" font-size="${size}">${escapeXml(text)}</text>`);
+      svg.push(letter({
+        value: line, font: item.font ?? "draw", color: palette.ink, x, baseline, space, size, anchor,
+        left: item.kind === "label" ? 0 : item.x + TEXT_INSET,
+        right: item.kind === "label" ? width : item.x + item.width - TEXT_INSET,
+        top: item.kind === "label" ? 0 : item.y,
+        bottom: item.kind === "label" ? height : item.y + item.height,
+      }));
     }
   }
   return svg.join("\n") + "\n</svg>";

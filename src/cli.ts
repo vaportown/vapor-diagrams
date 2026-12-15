@@ -2,8 +2,8 @@
 // Copyright (c) 2026 XTE Industries LLC
 // SPDX-License-Identifier: MIT
 
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { mkdirSync, mkdtempSync, readFileSync, renameSync, rmdirSync, statSync, unlinkSync, writeFileSync } from "node:fs";
+import { dirname, resolve } from "node:path";
 import process from "node:process";
 
 import { CATALOG_IDS, DIAGRAM_CATALOG } from "./catalog.ts";
@@ -12,7 +12,8 @@ import type { IconMode } from "./icons.ts";
 import { renderDiagram } from "./render.ts";
 import { renderDiagramText } from "./text.ts";
 import type { DiagramInput } from "./types.ts";
-import { validateSketch, type SketchSpec } from "./sketch.ts";
+import { renderStandaloneSketch } from "./standalone.ts";
+import { isSketch, validateSketch, type SketchSpec } from "./sketch.ts";
 
 const VERSION = "0.1.0";
 
@@ -22,6 +23,7 @@ Zero-dependency Swiss-grid SVG architecture diagram engine for the Vapor ecosyst
 Usage:
   vapor-diagrams list
   vapor-diagrams text <id|spec.json>
+  vapor-diagrams export <sketch.json> --out <file.svg>
   vapor-diagrams render <id|spec.json> --out <dir> [--name <stem>] [--icon-mode vector|nerd-font]
   vapor-diagrams render-all --out <dir> [--icon-mode vector|nerd-font]
   vapor-diagrams --help | --version
@@ -29,10 +31,12 @@ Usage:
 Commands:
   list         List built-in canonical Vapor diagram IDs
   text         Print the diagram as a single-column outline with its connections
+  export       Write one light sketch with outlined lettering for slides or a README
   render       Render a built-in diagram ID or JSON spec file to <stem>-dark.svg & <stem>-light.svg
   render-all   Render all built-in catalog diagrams to <dir>/<id>-dark.svg & <dir>/<id>-light.svg
 
 Options:
+  --out <file.svg>             Output file for export
   --out <dir>                  Output directory (required for render / render-all)
   --name <stem>                Output filename stem (default: diagram id)
   --icon-mode <vector|nerd-font>  Icon rendering mode (default: vector)
@@ -175,6 +179,34 @@ function main(argv: readonly string[]): number {
     const [target] = rest;
     if (!target || rest.length !== 1) throw new Error("text requires one <id|spec.json>.");
     process.stdout.write(renderDiagramText(loadSpec(target)) + "\n");
+    return 0;
+  }
+
+  if (command === "export") {
+    const [target, flag, output] = rest;
+    if (rest.length !== 3 || !target || flag !== "--out" || !output) {
+      throw new Error("export requires <sketch.json> --out <file.svg>.");
+    }
+    const spec = loadSpec(target);
+    if (!isSketch(spec)) throw new Error("export requires a sketch. Use render for other diagrams.");
+    const svg = renderStandaloneSketch(spec);
+    const source = statSync(target);
+    const destination = statSync(output, { throwIfNoEntry: false });
+    if (destination?.dev === source.dev && destination.ino === source.ino) {
+      throw new Error("Choose a different file for the SVG to preserve the sketch JSON.");
+    }
+    const parent = dirname(resolve(output));
+    mkdirSync(parent, { recursive: true });
+    const staging = mkdtempSync(resolve(parent, ".sketch-"));
+    const temp = resolve(staging, "drawing.svg");
+    try {
+      writeFileSync(temp, svg + "\n", "utf8");
+      renameSync(temp, output);
+    } finally {
+      if (statSync(temp, { throwIfNoEntry: false })) unlinkSync(temp);
+      rmdirSync(staging);
+    }
+    process.stdout.write(`wrote ${resolve(output)}\n`);
     return 0;
   }
 
