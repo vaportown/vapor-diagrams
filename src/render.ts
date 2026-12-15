@@ -1,6 +1,8 @@
 // Copyright (c) 2026 XTE Industries LLC
 // SPDX-License-Identifier: MIT
 
+import { isSketch, renderSketch } from "./sketch.ts";
+import { escapeXml } from "./xml.ts";
 import { renderIcon } from "./icons.ts";
 import {
   resolveToneColor,
@@ -15,10 +17,12 @@ import type {
   DiagramColumn,
   DiagramFooter,
   DiagramRow,
-  DiagramSpec,
+  DiagramInput,
   DiagramSubcard,
   RenderDiagramOptions,
 } from "./types.ts";
+
+export { escapeXml };
 
 interface Rect {
   readonly x: number;
@@ -47,20 +51,6 @@ const ROW_H = 26;
 
 const ALL_TONES: readonly ToneName[] = ["accent", "ok", "warn", "err", "muted"];
 
-/**
- * Strict XML 1.0 escaping. Strips illegal control characters and escapes
- * all XML metacharacters so output is guaranteed well-formed XML.
- */
-export function escapeXml(value: string): string {
-  const cleaned = value.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g, "");
-  return cleaned
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&#39;");
-}
-
 function sanitizeId(raw: string): string {
   const cleaned = raw.replace(/[^a-zA-Z0-9_-]/g, "_");
   return cleaned.length > 0 ? cleaned : "diagram";
@@ -84,8 +74,10 @@ function fitText(text: string, maxWidthPx: number, fontSize: number): string {
   const maxChars = Math.max(1, Math.floor(maxWidthPx / charW));
   if (text.length <= maxChars) return text;
   clipped?.push({ text, maxChars });
-  if (maxChars <= 2) return text.slice(0, maxChars);
-  return `${text.slice(0, maxChars - 1)}…`;
+  // Count a surrogate pair against both cells, but never draw half a character.
+  const end = maxChars <= 2 ? maxChars : maxChars - 1;
+  const prefix = text.slice(0, end).replace(/[\ud800-\udbff]$/, "");
+  return maxChars > 2 || !prefix ? prefix + "…" : prefix;
 }
 
 function measureSubcardHeight(sub: DiagramSubcard): number {
@@ -554,12 +546,9 @@ function renderFooter(
   return parts.join("");
 }
 
-/**
- * Renders a declarative `DiagramSpec` to a deterministic, standalone SVG string.
- */
 /** The labels a diagram is too narrow to show in full, each with the length that would fit. */
 export function clippedLabels(
-  spec: DiagramSpec,
+  spec: DiagramInput,
   options: RenderDiagramOptions = {},
 ): { text: string; maxChars: number }[] {
   const found: { text: string; maxChars: number }[] = [];
@@ -572,11 +561,13 @@ export function clippedLabels(
   return found;
 }
 
+/** Renders a diagram or sketch as a deterministic, standalone SVG. */
 export function renderDiagram(
-  spec: DiagramSpec,
+  spec: DiagramInput,
   options: RenderDiagramOptions = {},
 ): string {
   const themeName = options.theme ?? "dark";
+  if (isSketch(spec)) return renderSketch(spec, themeName, fitText);
   const iconMode = options.iconMode ?? "vector";
   const theme = VAPOR_THEMES[themeName];
 

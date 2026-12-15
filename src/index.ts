@@ -33,10 +33,12 @@ export type {
   DiagramFooterItem,
   DiagramRow,
   DiagramSpec,
+  DiagramInput,
   DiagramSubcard,
   RenderDiagramOptions,
 } from "./types.ts";
 
+export type { SketchSpec, SketchItem } from "./sketch.ts";
 export { renderDiagramText } from "./text.ts";
 export { clippedLabels, escapeXml, renderDiagram } from "./render.ts";
 

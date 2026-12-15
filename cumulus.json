@@ -560,7 +560,7 @@
         {"path": "package.json", "pointer": "/dependencies", "equals": {}},
         {"path": "package.json", "pointer": "/scripts/render-all"},
         {"path": "src/cli.ts", "line": "if (raw === \"vector\" || raw === \"nerd-font\") return raw;"},
-        {"path": "src/cli.ts", "range": {"start": "function loadSpec(target: string): DiagramSpec {", "end": "const parsed: unknown = JSON.parse(raw);"}},
+        {"path": "src/cli.ts", "range": {"start": "function loadSpec(target: string): DiagramInput {", "end": "const parsed: unknown = JSON.parse(raw);"}},
         {"path": "src/cli.ts", "range": {"start": "function writeDiagramPair(", "end": "return { darkPath, lightPath };"}},
         {"path": "src/cli.ts", "range": {"start": "let iconMode: IconMode = \"vector\";", "end": "iconMode = parseIconMode(arg.slice(\"--icon-mode=\".length));"}},
         {"path": "src/cli.ts", "range": {"start": "if (command === \"list\") {", "end": "process.stdout.write(renderDiagramText(loadSpec(target)) + \"\\n\");"}},
