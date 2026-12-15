@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1464 796" width="1464" height="796" role="img" aria-label="An agent edits, runs local checks, and fixes failures. The local goal is under five seconds. On a pull request, the paths that changed select which formal checks to run.">
+<style>
+@media (prefers-color-scheme: dark) {
+  :root { --ink-dark:#efede8; --paper:#23221f; --accent:#f2784b; --ok:#4cc38a; --warn:#e6b34b }
+}
+</style>
+<rect width="100%" height="100%" fill="var(--paper, #f3f2ee)"/>
+<svg id="drawing" viewBox="0 0 1464 796" fill="none" stroke="var(--ink-dark, #171614)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" font-family="var(--font-mono, &#39;OpenMono Nerd&#39;, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace)" font-weight="700">
+<path data-layer="0" transform="translate(25 175)" d="M74.5 0Q143 -1.5 211.5 0a74.5 74.5 0 0 1 74.5 74.5V74.5a74.5 74.5 0 0 1 -74.5 74.5Q143 150.5 74.5 149a74.5 74.5 0 0 1 -74.5 -74.5V74.5a74.5 74.5 0 0 1 74.5 -74.5Z" stroke="var(--ink-dark, #171614)" stroke-width="6" fill="var(--paper, #f3f2ee)"/>
+<text x="168" y="236.38" fill="var(--ink-dark, #171614)" stroke="none" text-anchor="middle" font-size="40">Agent</text>
+<text x="168" y="286.78" fill="var(--ink-dark, #171614)" stroke="none" text-anchor="middle" font-size="40">edits</text>
+<rect x="411" y="76" width="402" height="380" stroke-dasharray="11 12"/>
+<text x="612" y="46.174" fill="var(--ink-dark, #171614)" stroke="none" text-anchor="middle" font-size="37">Local checks</text>
+<path data-layer="1" transform="translate(470 128)" d="M12 0Q137 -1.5 262 0a12 12 0 0 1 12 12V89a12 12 0 0 1 -12 12Q137 102.5 12 101a12 12 0 0 1 -12 -12V12a12 12 0 0 1 12 -12Z" stroke="var(--ok, #16643d)" stroke-width="6" fill="var(--paper, #f3f2ee)"/>
+<path data-layer="0" transform="translate(489 112)" d="M12 0Q137 -1.5 262 0a12 12 0 0 1 12 12V89a12 12 0 0 1 -12 12Q137 102.5 12 101a12 12 0 0 1 -12 -12V12a12 12 0 0 1 12 -12Z" stroke="var(--ok, #16643d)" stroke-width="6" fill="var(--paper, #f3f2ee)"/>
+<text x="626" y="173.674" fill="var(--ink-dark, #171614)" stroke="none" text-anchor="middle" font-size="37">Compiler</text>
+<path data-layer="2" transform="translate(451 307)" d="M12 0Q137 -1.5 262 0a12 12 0 0 1 12 12V89a12 12 0 0 1 -12 12Q137 102.5 12 101a12 12 0 0 1 -12 -12V12a12 12 0 0 1 12 -12Z" stroke="var(--ok, #16643d)" stroke-width="6" fill="var(--paper, #f3f2ee)"/>
+<path data-layer="1" transform="translate(470 291)" d="M12 0Q137 -1.5 262 0a12 12 0 0 1 12 12V89a12 12 0 0 1 -12 12Q137 102.5 12 101a12 12 0 0 1 -12 -12V12a12 12 0 0 1 12 -12Z" stroke="var(--ok, #16643d)" stroke-width="6" fill="var(--paper, #f3f2ee)"/>
+<path data-layer="0" transform="translate(489 275)" d="M12 0Q137 -1.5 262 0a12 12 0 0 1 12 12V89a12 12 0 0 1 -12 12Q137 102.5 12 101a12 12 0 0 1 -12 -12V12a12 12 0 0 1 12 -12Z" stroke="var(--ok, #16643d)" stroke-width="6" fill="var(--paper, #f3f2ee)"/>
+<text x="626" y="336.674" fill="var(--ink-dark, #171614)" stroke="none" text-anchor="middle" font-size="37">Tests</text>
+<path d="M334 249L390 249" stroke-dasharray="11 12"/><path transform="translate(390 249) rotate(0.000)" d="M-15 -9L0 0 -15 9"/>
+<path d="M612 477C611 679 165 685 165 339" stroke-dasharray="11 12"/><path transform="translate(165 339) rotate(-90.000)" d="M-15 -9L0 0 -15 9"/>
+<text x="382" y="529.57" fill="var(--ink-dark, #171614)" stroke="none" text-anchor="middle" font-size="35">Failing case</text>
+<text x="375" y="697.476" fill="var(--ink-dark, #171614)" stroke="none" text-anchor="middle" font-size="38">Local goal &lt; 5 seconds</text>
+<path d="M835 250L990 250" stroke-dasharray="11 12"/><path transform="translate(990 250) rotate(0.000)" d="M-15 -9L0 0 -15 9"/>
+<text x="913" y="214.268" fill="var(--ink-dark, #171614)" stroke="none" text-anchor="middle" font-size="34">pass</text>
+<rect x="1012" y="76" width="421" height="629" stroke-dasharray="11 12"/>
+<text x="1223" y="45.174" fill="var(--ink-dark, #171614)" stroke="none" text-anchor="middle" font-size="37">What changed?</text>
+<path data-layer="0" transform="translate(1059 116)" d="M12 0Q163.5 -1.5 315 0a12 12 0 0 1 12 12V89a12 12 0 0 1 -12 12Q163.5 102.5 12 101a12 12 0 0 1 -12 -12V12a12 12 0 0 1 12 -12Z" stroke="var(--accent, #aa3910)" stroke-width="6" fill="var(--paper, #f3f2ee)"/>
+<text x="1222.5" y="176.164" fill="var(--ink-dark, #171614)" stroke="none" text-anchor="middle" font-size="32">Terminal UI</text>
+<text x="1223" y="274.966" fill="var(--ink-dark, #171614)" stroke="none" text-anchor="middle" font-size="33">No formal job</text>
+<path data-layer="0" transform="translate(1059 311)" d="M12 0Q163.5 -1.5 315 0a12 12 0 0 1 12 12V89a12 12 0 0 1 -12 12Q163.5 102.5 12 101a12 12 0 0 1 -12 -12V12a12 12 0 0 1 12 -12Z" stroke="var(--accent, #aa3910)" stroke-width="6" fill="var(--paper, #f3f2ee)"/>
+<text x="1222.5" y="371.164" fill="var(--ink-dark, #171614)" stroke="none" text-anchor="middle" font-size="32">Terminal parser</text>
+<text x="1223" y="469.966" fill="var(--ink-dark, #171614)" stroke="none" text-anchor="middle" font-size="33">Kani</text>
+<path data-layer="0" transform="translate(1059 506)" d="M12 0Q163.5 -1.5 315 0a12 12 0 0 1 12 12V89a12 12 0 0 1 -12 12Q163.5 102.5 12 101a12 12 0 0 1 -12 -12V12a12 12 0 0 1 12 -12Z" stroke="var(--accent, #aa3910)" stroke-width="6" fill="var(--paper, #f3f2ee)"/>
+<text x="1222.5" y="566.164" fill="var(--ink-dark, #171614)" stroke="none" text-anchor="middle" font-size="32">Decision logic</text>
+<text x="1223" y="664.966" fill="var(--ink-dark, #171614)" stroke="none" text-anchor="middle" font-size="33">TLC and Lean</text>
+<text x="1223" y="764.966" fill="var(--ink-dark, #171614)" stroke="none" text-anchor="middle" font-size="33">Formal checks in CI</text>
+</svg>
+</svg>

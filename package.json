@@ -1,7 +1,7 @@
 {
   "name": "vapor-diagrams",
   "version": "0.1.0",
-  "description": "Zero-dependency Swiss-grid SVG architecture diagram engine and CLI for the Vapor ecosystem.",
+  "description": "Zero-dependency SVG sketch and architecture diagram renderer and CLI for the Vapor ecosystem.",
   "license": "MIT",
   "type": "module",
   "homepage": "https://vapor.town",

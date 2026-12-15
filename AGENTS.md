@@ -10,7 +10,9 @@ Prove the smallest useful change from start to finish before extending it. Try a
 
 # Vapor Diagrams (`vapor-diagrams`): agent and engineering guidelines
 
-`vapor-diagrams` (`vaportown/vapor-diagrams`) is the zero-dependency TypeScript library and CLI that renders deterministic light and dark Swiss-grid SVG architecture diagrams across the Vapor repositories and `vapor.town`.
+`vapor-diagrams` (`vaportown/vapor-diagrams`) is the zero-dependency TypeScript library and CLI that renders deterministic light and dark SVG sketches and architecture diagrams across the Vapor repositories and `vapor.town`.
+
+Start with [the drawing guide](DIAGRAMS.md) for new artwork.
 
 ## Verification & architecture
 
@@ -89,5 +91,7 @@ All coding and writing agents must read and obey synced [`WRITING.md`](WRITING.m
 - **Builder-to-builder register:** Lead with what the library or diagram shows in concrete developer English, state the mechanism in one sentence, and show a runnable CLI or TypeScript example immediately.
 - **Punctuation and casing:** Zero em dashes (`U+2014`) in authored prose, Oxford comma everywhere (`Claude Code, Codex, and Antigravity`), sentence case for headings, diagram card titles where prose-styled, and table headers, and zero exclamation marks or all-caps emphasis.
 - **Banned lexicon:** Never use AI-slop vocabulary (*delve, seamless, robust, powerful, unlock, empower, elevate, landscape, harness* as a verb, *battle-tested, first-class*), filler intensifiers (*simply, just, easily, effortlessly, cleanly, genuinely, really*), self-grading adjectives (*calm, honest, plain, clear, real, checked, lightweight, thoughtful*), or PR-diff markers (*now, no longer, still, existing, formerly, v0.2*) outside changelogs.
-- **Backstage vs. frontstage:** Keep internal test helpers and XML parser details inside `## Verification & architecture` or `## Development`, never in the README opening.
+- **Backstage vs. frontstage:** Keep internal test helpers and XML parser details inside `Start with [the drawing guide](DIAGRAMS.md) for new artwork.
+
+## Verification & architecture` or `## Development`, never in the README opening.
 - **Canonical names and URLs:** Write `Vapor` and `Vapor Diagrams` in prose (`vaportown` is the GitHub org; `vapor.town` is the domain). Point every repository URL to `vaportown/*` (never `hraness/*`).

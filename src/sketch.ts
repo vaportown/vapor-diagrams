@@ -27,7 +27,8 @@ const pens = {
   dark: { ink: "#f2f2f0", blue: "#91a5ff", orange: "#ffa16c", purple: "#da97fa" },
 } as const;
 
-export type SketchItem =
+// A named cue lets a video reveal a group without moving the remaining items.
+export type SketchItem = { readonly cue?: string } & (
   | (Position & Caption & { readonly kind: "label"; readonly align?: "start" | "middle" | "end" })
   | (Bounds & { readonly kind: "frame" })
   | (Bounds & Caption & {
@@ -42,7 +43,7 @@ export type SketchItem =
       readonly points: readonly [Point, Point] | readonly [Point, Point, Point] | readonly [Point, Point, Point, Point];
       readonly head?: "arrow" | "none";
       readonly dashed?: boolean;
-    };
+    });
 
 /** A fixed canvas with explicit coordinates. Items paint in the supplied order. */
 export interface SketchSpec {
@@ -76,6 +77,7 @@ export function validateSketch(s: SketchSpec): void {
 
   for (const item of s.items) {
     check(item !== null && typeof item === "object", "item");
+    check(item.cue === undefined || (typeof item.cue === "string" && /^[a-z][a-z0-9-]{0,47}$/.test(item.cue)), "cue");
     if (item.kind === "arrow") {
       const pts = item.points;
       check(Array.isArray(pts) && pts.length >= 2 && pts.length <= 4 &&
@@ -141,11 +143,11 @@ function connector(item: Extract<SketchItem, { kind: "arrow" }>): string {
   return line + `<path transform="translate(${x} ${y}) rotate(${angle.toFixed(3)})" d="M-15 -9L0 0 -15 9"/>`;
 }
 
-function radius(item: Bounds & { readonly kind: "box" | "pill" }): number {
+function radius(item: Pick<Bounds, "width" | "height"> & { readonly kind: "box" | "pill" }): number {
   return Math.min(item.kind === "pill" ? Infinity : 12, item.width / 2, item.height / 2);
 }
 
-function outline(item: Bounds & { readonly kind: "box" | "pill" }): string {
+export function outline(item: Pick<Bounds, "width" | "height"> & { readonly kind: "box" | "pill" }): string {
   const { width: w, height: h } = item;
   const r = radius(item);
   // Shallow curves keep the pen stroke repeatable without a random seed.
@@ -185,19 +187,55 @@ export function renderSketch(
   });
 }
 
-// Both exports share the canvas, shapes, order, and text geometry.
+/** A linked SVG inherits the host's palette, type, and timed cue opacities through <use>. */
+export function renderAdaptiveSketch(spec: SketchSpec): string {
+  return paintSketch(spec, "adaptive", ({ value, x, baseline, space, size, color, anchor }) => {
+    const cells = [...value].length || 1;
+    const fitted = Math.min(size, Math.floor(space / (0.62 * cells)));
+    if (fitted < size * 0.8) throw new Error("Shorten this sketch label: " + value);
+    return `<text x="${x}" y="${baseline}" fill="${color}" stroke="none" text-anchor="${anchor}" font-size="${fitted}">${escapeXml(value)}</text>`;
+  });
+}
+
+const adaptivePens = {
+  ink: "var(--ink-dark, #171614)",
+  blue: "var(--ok, #16643d)",
+  orange: "var(--accent, #aa3910)",
+  purple: "var(--warn, #7e4f00)",
+};
+
+// Only the standalone document owns the background. A host referencing #drawing
+// supplies its own paper, including a transparent stage for video.
+const standaloneStyle = `<style>
+@media (prefers-color-scheme: dark) {
+  :root { --ink-dark:#efede8; --paper:#23221f; --accent:#f2784b; --ok:#4cc38a; --warn:#e6b34b }
+}
+</style>`;
+
 export function paintSketch(
-  spec: SketchSpec, theme: VaporThemeName, letter: (line: SketchLine) => string,
+  spec: SketchSpec, theme: VaporThemeName | "adaptive", letter: (line: SketchLine) => string,
 ): string {
   validateSketch(spec);
   const { width, height } = spec;
-  const palette = pens[theme];
-  const paper = theme === "light" ? VAPOR_THEMES.light.card : VAPOR_THEMES.dark.canvas;
-  const svg = [
+  const adaptive = theme === "adaptive";
+  const palette = adaptive ? adaptivePens : pens[theme];
+  const paper = adaptive ? "var(--paper, #f3f2ee)" : theme === "light" ? VAPOR_THEMES.light.card : VAPOR_THEMES.dark.canvas;
+  const svg = adaptive ? [
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="img" aria-label="${escapeXml(spec.ariaLabel)}">`,
+    standaloneStyle,
+    `<rect width="100%" height="100%" fill="${paper}"/>`,
+    `<svg id="drawing" viewBox="0 0 ${width} ${height}" fill="none" stroke="${palette.ink}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" font-family="var(--font-mono, ${escapeXml(VAPOR_FONT_FAMILY)})" font-weight="700">`,
+  ] : [
     `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="${escapeXml(spec.ariaLabel)}" data-vapor-diagram="${escapeXml(spec.id)}" data-theme="${escapeXml(theme)}" fill="none" stroke="${palette.ink}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">`,
     `<rect width="100%" height="100%" stroke="none" fill="${paper}"/>`,
   ];
+  let cue: string | undefined;
   for (const item of spec.items) {
+    if (adaptive && item.cue !== cue) {
+      if (cue) svg.push("</g>");
+      cue = item.cue;
+      if (cue) svg.push(`<g opacity="var(--cue-${cue}, 1)">`);
+    }
     if (item.kind === "arrow") {
       svg.push(connector(item));
       continue;
@@ -228,5 +266,7 @@ export function paintSketch(
       }));
     }
   }
+  if (cue) svg.push("</g>");
+  if (adaptive) svg.push("</svg>");
   return svg.join("\n") + "\n</svg>";
 }

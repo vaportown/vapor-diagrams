@@ -1,7 +1,7 @@
 // Copyright (c) 2026 XTE Industries LLC
 // SPDX-License-Identifier: MIT
 
-import { isSketch, renderSketch } from "./sketch.ts";
+import { isSketch, outline, renderSketch } from "./sketch.ts";
 import { escapeXml } from "./xml.ts";
 import { renderIcon } from "./icons.ts";
 import {
@@ -31,15 +31,9 @@ interface Rect {
   readonly h: number;
 }
 
-/**
- * Tufte + Alexander layout constants:
- * - High data-ink ratio (no background grid, no nested badge/footer boxes)
- * - Generous positive whitespace around every center
- * - Sparse, legible icons (20px on primary cards only)
- */
 const DEFAULT_WIDTH = 980;
 const DEFAULT_HEIGHT = 460;
-const PAD_X = 32;
+const PAD_X = 24;
 const TOP_BAR_H = 48;
 const BODY_PAD_TOP = 26;
 const BODY_PAD_BOTTOM = 26;
@@ -98,7 +92,7 @@ function measureCardIntrinsicHeight(card: DiagramCard): number {
   const hasRows = (card.rows?.length ?? 0) > 0;
 
   if (hasSubcards || hasRows) {
-    h += 16; // hairline divider + breathing room
+    h += 16; // gap before the contents
   }
 
   if (card.subcards && card.subcards.length > 0) {
@@ -163,10 +157,6 @@ function computeColumnLayout(
   return result;
 }
 
-/**
- * Clean Tufte sub-section: left hairline tone bar + direct typography,
- * no nested boxes, no 12px micro-icons, no competing badge pills.
- */
 function renderSubcard(
   sub: DiagramSubcard,
   x: number,
@@ -179,12 +169,9 @@ function renderSubcard(
   const stripeColor = resolveToneColor(theme, tone);
   const parts: string[] = [];
 
-  // Subtle recessed fill + crisp 2px semantic left bar (no full border box)
+  const shape = outline({ kind: "box", width: Number(fmt(w)), height: h });
   parts.push(
-    `<rect x="${fmt(x)}" y="${fmt(y)}" width="${fmt(w)}" height="${fmt(h)}" rx="4" fill="${theme.subcard}" />`,
-  );
-  parts.push(
-    `<rect x="${fmt(x)}" y="${fmt(y)}" width="2.5" height="${fmt(h)}" rx="1.25" fill="${stripeColor}" />`,
+    `<path transform="translate(${fmt(x)} ${fmt(y)})" d="${shape}" fill="${theme.card}" stroke="${stripeColor}" stroke-width="2" />`,
   );
 
   const textX = x + 12;
@@ -272,12 +259,14 @@ function renderCard(
   const parts: string[] = [];
   const cardTone: ToneName = card.tone ?? (card.accent ? "accent" : "muted");
   const accentColor = resolveToneColor(theme, cardTone);
-  const borderColor = card.accent ? theme.accent : theme.border;
-  const borderWidth = card.accent ? "1.5" : "1";
-
+  const grouped = Boolean(card.subcards?.length || card.rows?.length);
+  const ink = card.accent || card.tone ? accentColor : theme.text;
+  const simple = !grouped && !card.subtitle && !card.eyebrow;
+  const radius = simple ? Math.min(rect.w, rect.h) / 2 : 12;
+  const dash = grouped ? ' stroke-dasharray="7 7"' : "";
   parts.push(`<g data-card-id="${escapeXml(card.id)}">`);
   parts.push(
-    `<rect x="${fmt(rect.x)}" y="${fmt(rect.y)}" width="${fmt(rect.w)}" height="${fmt(rect.h)}" rx="6" fill="${theme.card}" stroke="${borderColor}" stroke-width="${borderWidth}" />`,
+    `<rect x="${fmt(rect.x)}" y="${fmt(rect.y)}" width="${fmt(rect.w)}" height="${fmt(rect.h)}" rx="${fmt(radius)}" fill="${theme.card}" stroke="${ink}" stroke-width="2.4"${dash} />`,
   );
 
   let cursorY = rect.y + CARD_PAD_Y;
@@ -293,15 +282,17 @@ function renderCard(
     cursorY += 17;
   }
 
-  let titleX = innerX;
+  const iconSpace = card.icon ? 28 : 0;
+  const titleWidth = innerW - iconSpace;
+  const titleText = fitText(card.title, titleWidth, 14.5);
+  const offset = simple ? Math.max(0, (titleWidth - estimateTextWidth(titleText, 14.5)) / 2) : 0;
+  if (simple) cursorY = rect.y + rect.h / 2 - 10;
+  const titleX = innerX + offset + iconSpace;
   if (card.icon) {
     const iconColor = card.accent || card.tone ? accentColor : theme.muted;
-    parts.push(renderIcon(card.icon, innerX, cursorY, 20, iconColor, iconMode));
-    titleX += 28;
+    parts.push(renderIcon(card.icon, innerX + offset, cursorY, 20, iconColor, iconMode));
   }
 
-  const maxTitleW = innerW - (titleX - innerX);
-  const titleText = fitText(card.title, maxTitleW, 14.5);
   parts.push(
     `<text x="${fmt(titleX)}" y="${fmt(cursorY + 15)}" fill="${theme.text}" font-size="14.5" font-weight="700">${escapeXml(titleText)}</text>`,
   );
@@ -319,11 +310,7 @@ function renderCard(
   const hasRows = (card.rows?.length ?? 0) > 0;
 
   if (hasSubcards || hasRows) {
-    cursorY += 6;
-    parts.push(
-      `<line x1="${fmt(innerX)}" y1="${fmt(cursorY)}" x2="${fmt(innerX + innerW)}" y2="${fmt(cursorY)}" stroke="${theme.border}" stroke-width="0.75" />`,
-    );
-    cursorY += 10;
+    cursorY += 16;
   }
 
   if (card.subcards && card.subcards.length > 0) {
@@ -410,8 +397,8 @@ function renderArrow(
     (fromSide === "bottom" || fromSide === "top") &&
     (toSide === "top" || toSide === "bottom");
 
-  const endInset = 3;
-  const startInset = arrow.bidirectional ? 3 : 0;
+  const endInset = 7;
+  const startInset = 7;
 
   let x1 = p1.x;
   let y1 = p1.y;
@@ -437,7 +424,7 @@ function renderArrow(
     if (Math.abs(y1 - y2) <= 1) {
       pathD = `M ${fmt(x1)} ${fmt(y1)} L ${fmt(x2)} ${fmt(y2)}`;
     } else {
-      pathD = `M ${fmt(x1)} ${fmt(y1)} L ${fmt(midX)} ${fmt(y1)} L ${fmt(midX)} ${fmt(y2)} L ${fmt(x2)} ${fmt(y2)}`;
+      pathD = `M ${fmt(x1)} ${fmt(y1)} C ${fmt(midX)} ${fmt(y1)} ${fmt(midX)} ${fmt(y2)} ${fmt(x2)} ${fmt(y2)}`;
     }
     labelX = midX;
     labelY = (y1 + y2) / 2;
@@ -446,7 +433,7 @@ function renderArrow(
     if (Math.abs(x1 - x2) <= 1) {
       pathD = `M ${fmt(x1)} ${fmt(y1)} L ${fmt(x2)} ${fmt(y2)}`;
     } else {
-      pathD = `M ${fmt(x1)} ${fmt(y1)} L ${fmt(x1)} ${fmt(midY)} L ${fmt(x2)} ${fmt(midY)} L ${fmt(x2)} ${fmt(y2)}`;
+      pathD = `M ${fmt(x1)} ${fmt(y1)} C ${fmt(x1)} ${fmt(midY)} ${fmt(x2)} ${fmt(midY)} ${fmt(x2)} ${fmt(y2)}`;
     }
     labelX = (x1 + x2) / 2;
     labelY = midY;
@@ -458,7 +445,7 @@ function renderArrow(
     labelY = cornerY;
   }
 
-  const dashAttr = arrow.dashed ? ` stroke-dasharray="4 3"` : "";
+  const dashAttr = arrow.dashed !== false ? ` stroke-dasharray="5 6"` : "";
   const markerEnd = ` marker-end="url(#${safeId}-arrow-${tone})"`;
   const markerStart = arrow.bidirectional
     ? ` marker-start="url(#${safeId}-arrow-start-${tone})"`
@@ -466,7 +453,7 @@ function renderArrow(
 
   const parts: string[] = [];
   parts.push(
-    `<path d="${pathD}" fill="none" stroke="${color}" stroke-width="1.5" stroke-linejoin="round"${dashAttr}${markerStart}${markerEnd} />`,
+    `<path d="${pathD}" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"${dashAttr}${markerStart}${markerEnd} />`,
   );
 
   // Direct Tufte labeling: clean canvas knock-out halo, no enclosing border box
@@ -501,7 +488,7 @@ function renderArrow(
 }
 
 /**
- * Quiet Tufte caption strip: hairline separator + direct typographic columns,
+ * Caption strip with a hairline separator and typographic columns,
  * zero nested mini-boxes or micro-icons.
  */
 function renderFooter(
@@ -566,7 +553,7 @@ export function renderDiagram(
   spec: DiagramInput,
   options: RenderDiagramOptions = {},
 ): string {
-  const themeName = options.theme ?? "dark";
+  const themeName = options.theme ?? "light";
   if (isSketch(spec)) return renderSketch(spec, themeName, fitText);
   const iconMode = options.iconMode ?? "vector";
   const theme = VAPOR_THEMES[themeName];
@@ -576,7 +563,7 @@ export function renderDiagram(
   const safeId = sanitizeId(spec.id);
 
   const hasArrows = (spec.arrows?.length ?? 0) > 0;
-  const colGap = hasArrows ? 68 : 24;
+  const colGap = hasArrows ? 76 : 24;
   const colLayout = computeColumnLayout(spec.columns, width, colGap);
 
   const colIntrinsicHeights = colLayout.map(({ col }) => {
@@ -613,12 +600,11 @@ export function renderDiagram(
     const gapsH = CARD_GAP * (col.cards.length - 1);
     const extraH = Math.max(0, bodyH - sumIntrinsic - gapsH);
 
-    let cursorY = bodyTop;
+    // Center groups on their incoming arrows and leave the slack outside them.
+    let cursorY = bodyTop + extraH / 2;
     for (let i = 0; i < col.cards.length; i++) {
       const card = col.cards[i]!;
-      const baseH = intrinsicHeights[i]!;
-      const share = sumIntrinsic > 0 ? (extraH * baseH) / sumIntrinsic : extraH / col.cards.length;
-      const cardH = baseH + share;
+      const cardH = intrinsicHeights[i]!;
       const rect: Rect = { x, y: cursorY, w, h: cardH };
       bounds.set(card.id, rect);
       cardPlacements.push({ card, rect });
@@ -627,26 +613,23 @@ export function renderDiagram(
   }
 
   // Clean arrowhead markers only (no background grid chartjunk)
-  const markerDefs = ALL_TONES.map((tone) => {
+  const arrows = spec.arrows ?? [];
+  const tones = ALL_TONES.filter(tone => arrows.some(a => (a.tone ?? "accent") === tone));
+  const markerDefs = tones.map((tone) => {
     const color = resolveToneColor(theme, tone);
     return [
       `<marker id="${safeId}-arrow-${tone}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">`,
-      `<path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="${color}" />`,
+      `<path d="M 1 1.5 L 8.5 5 L 1 8.5" fill="none" stroke="${color}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />`,
       `</marker>`,
       `<marker id="${safeId}-arrow-start-${tone}" viewBox="0 0 10 10" refX="2" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">`,
-      `<path d="M 9 1.5 L 1.5 5 L 9 8.5 z" fill="${color}" />`,
+      `<path d="M 9 1.5 L 1.5 5 L 9 8.5" fill="none" stroke="${color}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />`,
       `</marker>`,
     ].join("");
   }).join("");
 
   const defs = `<defs>${markerDefs}</defs>`;
 
-  // Calm Tufte header: direct typography, subtle hairline rule, no boxed badges
   const headerParts: string[] = [];
-  headerParts.push(
-    `<line x1="${fmt(PAD_X)}" y1="${fmt(TOP_BAR_H)}" x2="${fmt(width - PAD_X)}" y2="${fmt(TOP_BAR_H)}" stroke="${theme.border}" stroke-width="0.75" />`,
-  );
-
   let badgeW = 0;
   if (spec.headerBadge) {
     const badgeText = fitText(spec.headerBadge, Math.min(280, width * 0.36), 10.5);
@@ -676,11 +659,10 @@ export function renderDiagram(
       : "";
 
   return [
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${fmt(width)} ${fmt(height)}" width="${fmt(width)}" height="${fmt(height)}" role="img" aria-label="${escapeXml(spec.ariaLabel)}" data-vapor-diagram="${escapeXml(spec.id)}" data-theme="${themeName}" data-icon-mode="${iconMode}">`,
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${fmt(width)} ${fmt(height)}" width="${fmt(width)}" height="${fmt(height)}" role="img" aria-label="${escapeXml(spec.ariaLabel)}" data-vapor-diagram="${escapeXml(spec.id)}" data-theme="${themeName}" data-icon-mode="${iconMode}" font-family="${escapeXml(VAPOR_FONT_FAMILY)}">`,
     defs,
-    `<style>text{font-family:${escapeXml(VAPOR_FONT_FAMILY)};}</style>`,
+
     `<rect x="0" y="0" width="${fmt(width)}" height="${fmt(height)}" rx="8" fill="${theme.canvas}" />`,
-    `<rect x="0.5" y="0.5" width="${fmt(width - 1)}" height="${fmt(height - 1)}" rx="8" fill="none" stroke="${theme.border}" stroke-width="1" />`,
     headerParts.join(""),
     cardsSvg,
     arrowsSvg,

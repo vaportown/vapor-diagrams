@@ -13,17 +13,17 @@ import { renderDiagram } from "./render.ts";
 import { renderDiagramText } from "./text.ts";
 import type { DiagramInput } from "./types.ts";
 import { renderStandaloneSketch } from "./standalone.ts";
-import { isSketch, validateSketch, type SketchSpec } from "./sketch.ts";
+import { renderAdaptiveSketch, isSketch, validateSketch, type SketchSpec } from "./sketch.ts";
 
 const VERSION = "0.1.0";
 
 const HELP_TEXT = `vapor-diagrams v${VERSION}
-Zero-dependency Swiss-grid SVG architecture diagram engine for the Vapor ecosystem.
+Zero-dependency SVG sketch and architecture diagram renderer for the Vapor ecosystem.
 
 Usage:
   vapor-diagrams list
   vapor-diagrams text <id|spec.json>
-  vapor-diagrams export <sketch.json> --out <file.svg>
+  vapor-diagrams export <sketch.json> --out <file.svg> [--adaptive]
   vapor-diagrams render <id|spec.json> --out <dir> [--name <stem>] [--icon-mode vector|nerd-font]
   vapor-diagrams render-all --out <dir> [--icon-mode vector|nerd-font]
   vapor-diagrams --help | --version
@@ -36,6 +36,7 @@ Commands:
   render-all   Render all built-in catalog diagrams to <dir>/<id>-dark.svg & <dir>/<id>-light.svg
 
 Options:
+  --adaptive                   Inherit the page palette, font, and video cues
   --out <file.svg>             Output file for export
   --out <dir>                  Output directory (required for render / render-all)
   --name <stem>                Output filename stem (default: diagram id)
@@ -183,13 +184,13 @@ function main(argv: readonly string[]): number {
   }
 
   if (command === "export") {
-    const [target, flag, file] = rest;
-    if (rest.length !== 3 || !target || flag !== "--out" || !file) {
-      throw new Error("export requires <sketch.json> --out <file.svg>.");
+    const [target, flag, file, mode] = rest;
+    if (!target || flag !== "--out" || !file || rest.length > 4 || (mode !== undefined && mode !== "--adaptive")) {
+      throw new Error("export requires <sketch.json> --out <file.svg> [--adaptive].");
     }
     const spec = loadSpec(target);
     if (!isSketch(spec)) throw new Error("export requires a sketch. Use render for other diagrams.");
-    const svg = renderStandaloneSketch(spec);
+    const svg = mode === "--adaptive" ? renderAdaptiveSketch(spec) : renderStandaloneSketch(spec);
     // loadSpec resolves the input before reading it. Normalize both names once,
     // including .. after a symlink, before comparing and writing the files.
     const output = resolve(file);
