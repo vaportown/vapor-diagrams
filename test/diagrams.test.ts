@@ -801,3 +801,21 @@ describe("Whiteboard sketches", () => {
     assert.doesNotMatch(renderDiagramText(source), /[\u0001\u001b]/);
   });
 });
+
+describe("Sketch label boundaries", () => {
+  it("requires space for a character and keeps Unicode intact when abbreviating", () => {
+    const spec = {
+      layout: "sketch", id: "narrow", ariaLabel: "A label near an edge", width: 320, height: 120,
+      items: [{ kind: "label", x: 10, y: 50, size: 90, text: "W" }],
+    } as const;
+    assert.throws(() => renderDiagram(spec), /label bounds/);
+    assert.throws(() => renderDiagramText(spec), /label bounds/);
+    for (const [x, text] of [[18, "🙂ABC"], [35, "A🙂BC"], [48, "AB🙂CD"]] as const) {
+      const narrow = { ...spec, items: [{ ...spec.items[0], x, size: 34, text }] };
+      const svg = renderDiagram(narrow);
+      assert.ok(svg.isWellFormed());
+      assert.doesNotMatch(svg, /\uFFFD/);
+      assert.equal(clippedLabels(narrow)[0]?.text, text);
+    }
+  });
+});

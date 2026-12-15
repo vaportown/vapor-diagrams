@@ -108,7 +108,9 @@ export function validateSketch(s: SketchSpec): void {
     check(item.size === undefined || (coordinate(item.size) && item.size > 0), "text size");
     const { space, height } = labelSpace(item, s);
     const rows = item.text.split(/\r?\n/).length;
-    check(space > 12 && (1 + (rows - 1) * LINE_HEIGHT) * (item.size ?? 36) <= height, "label bounds");
+    const size = item.size ?? 36;
+    // Even a single wide character needs room. Reject a label we cannot draw.
+    check(space > 12 && space >= size && (1 + (rows - 1) * LINE_HEIGHT) * size <= height, "label bounds");
   }
 }
 

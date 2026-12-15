@@ -74,8 +74,10 @@ function fitText(text: string, maxWidthPx: number, fontSize: number): string {
   const maxChars = Math.max(1, Math.floor(maxWidthPx / charW));
   if (text.length <= maxChars) return text;
   clipped?.push({ text, maxChars });
-  if (maxChars <= 2) return text.slice(0, maxChars);
-  return `${text.slice(0, maxChars - 1)}…`;
+  // Count a surrogate pair against both cells, but never draw half a character.
+  const end = maxChars <= 2 ? maxChars : maxChars - 1;
+  const prefix = text.slice(0, end).replace(/[\ud800-\udbff]$/, "");
+  return maxChars > 2 || !prefix ? prefix + "…" : prefix;
 }
 
 function measureSubcardHeight(sub: DiagramSubcard): number {
